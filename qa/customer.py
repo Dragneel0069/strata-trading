@@ -102,6 +102,8 @@ def dl(sel, i=0):
     with path.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))
     assert len(rows) > 1 and all(len(r) == len(rows[0]) for r in rows[1:]), name
+    if name.startswith("drill-") and name.endswith(".csv"):
+        item.save_as(out / Path(name).name)
     log("download", name, f"{len(rows) - 1} rows {len(rows[0])} columns")
     return rows
 
@@ -376,6 +378,37 @@ def backtest():
     click("#collapse")
     expect(q("#setup")).to_be_hidden()
     snap("mobile-backtester")
+
+
+@test
+def pagination():
+    goto("/backtest", "#results")
+    click("#instrumentSummary [data-open=nifty]")
+    check("#dialog", "NIFTY")
+    click("#closeDialog")
+    click("[data-market=Crypto]")
+    select("#source", "sample")
+    select("#strategy", "ema")
+    fill("#start", "2025-01-01")
+    fill("#end", "2026-12-01")
+    result = run("#submit", "/api/backtest")
+    check("#caption", "Generated")
+    assert len(result["trades"]) > 8
+    for table in ("events", "trades"):
+        click(f"[data-table={table}]")
+        pages = set()
+        while True:
+            label = check(".pagination span")
+            assert label not in pages
+            pages.add(label)
+            if q('[data-page="1"]').is_disabled():
+                break
+            click('[data-page="1"]')
+        snap("last-" + table)
+        while not q('[data-page="-1"]').is_disabled():
+            click('[data-page="-1"]')
+        check(".pagination span", "1–8")
+        log("verified", table + " pages", len(pages))
 
 
 @test
@@ -698,6 +731,84 @@ def monitor():
 
 
 @test
+def recovery():
+    goto("/monitor", "#step:enabled")
+    click("#viewDrill")
+    check("#stageTitle", "Paper entry")
+    check("#scope", "Drill · step 1")
+    check("#balance", "28.92")
+    check("#available", "971.08")
+    expect(q("#previousStep")).to_be_disabled()
+    click("#nextStep")
+    check("#stageTitle", "Quote lost")
+    check("#timeline", "price feed")
+    check("#available", "Waiting for a reliable mark")
+    click("#nextStep")
+    check("#alerts", "Stale")
+    click("#onlyAlerts")
+    expect(q("#alerts .good")).to_have_count(0)
+    check("#alerts", "Stale")
+    snap("quote-expired", True)
+    click("#recoveryHelp")
+    check("#checklist", "Keep new entries paused")
+    snap("checklist")
+    click("#closeRecovery")
+    click("#onlyAlerts")
+    click("#previousStep")
+    check("#stageTitle", "Quote lost")
+    for n, stage in enumerate(
+        (
+            "Paper entry",
+            "Quote lost",
+            "Heartbeat expired",
+            "Monitor restarted",
+            "Loss limit reached",
+            "Flat and halted",
+        )
+    ):
+        click("#steps button", n)
+        check("#stageTitle", stage)
+        check("#balance")
+        check("#verdict")
+        check("#available")
+        check("#alerts")
+        check("#timeline")
+        if n == 3:
+            check("#available", "119.58")
+            check("#alerts", "80%")
+            snap("recovered", True)
+        if n == 4:
+            check("#records", "SELL")
+            check("#alerts", "Kill switch active")
+    check("#balance", "1,288.35")
+    check("#used", "128.8% used")
+    check("#verdict", "Blocked")
+    check("#positions", "No open positions.")
+    assert q("#pending").is_hidden()
+    assert len(dl("#exportChecks")) == 8
+    assert len(dl("#exportHistory")) == 7
+    assert len(dl("#exportLedger")) == 3
+    click("#dailyTab")
+    check("#records", "-1288.35")
+    assert len(dl("#exportLedger")) == 2
+    click("#ordersTab")
+    snap("halt", True)
+    widths()
+    p.set_viewport_size(dict(width=390, height=844))
+    snap("halt-mobile", True)
+    click("#nextStep")
+    check("#stageTitle", "Paper entry")
+    click("#steps button", 5)
+    click("#viewLedger")
+    check("#health", "Disconnected")
+    expect(q("#report")).to_be_hidden()
+    click("#viewPaper")
+    check("#readings", "09:15")
+    click("#viewDrill")
+    check("#stageTitle", "Flat and halted")
+
+
+@test
 def ledger():
     goto("/monitor", "#step:enabled")
     click("#viewLedger")
@@ -705,6 +816,17 @@ def ledger():
     check("#records", "NIFTY")
     check("#balance", "Pending orders")
     check("#pending", "SUBMITTED")
+    check("#verdict", "Blocked")
+    check("#alerts", "unresolved order")
+    check("#alerts", "overdue")
+    expect(q("#exportHistory")).to_be_disabled()
+    click("#onlyAlerts")
+    check("#alerts", "Settlement")
+    click("#onlyAlerts")
+    dl("#exportChecks")
+    click("#recoveryHelp")
+    check("#checklist", "Zerodha")
+    click("#closeRecovery")
     snap("ledger", True)
     select("#poll", "0")
     click("#refresh")
@@ -718,6 +840,9 @@ def ledger():
     check("#records", "XAUUSD")
     select("#mode", "live")
     check("#context", "Live")
+    check("#scope", "Vantage MT5 · Live")
+    check("#alerts", "Intraday window")
+    expect(q("#exportHistory")).to_be_disabled()
     check("#records", "No records")
     expect(q("#exportLedger")).to_be_disabled()
     select("#mode", "dry_run")
@@ -746,6 +871,11 @@ def heartbeat():
     log("poll", "Latest heartbeat", data["heartbeat"])
     check("#context", "Last heartbeat")
     check("#records", "No records")
+    check("#timeline", "Monitor started.")
+    check("#verdict", "Review")
+    check("#available", "1,000.00")
+    dl("#exportHistory")
+    dl("#exportChecks")
     snap("heartbeat", True)
 
 

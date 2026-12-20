@@ -45,6 +45,12 @@ To try your own rules, set a stop in Quant Lab, rerun and select **Export paper 
 
 The **Broker ledger** tab is disconnected by default. For broker-fed paper testing and read-only monitoring, follow [Forward testing and the local dashboard](AUTOMATION.md#forward-testing-and-the-local-dashboard). See the [browser checks](qa/README.md) for reproducible customer workflows, downloads and screenshots.
 
+### Broker readiness, alerts and recovery
+
+Open **Monitor → Recovery drill** to try a lost quote, an expired heartbeat, a restart and a daily loss halt in an isolated paper ledger. Use **Broker ledger → Alerts only** to inspect a connected monitor. Export checks, monitor history and orders independently. The browser remains read-only for broker activity.
+
+The `preflight` command checks local configuration and risk limits. An optional `--probe` reads broker account status. A separate `alerts --watch` process detects outages even when the execution process has stopped. See the [risk checks and recovery runbook](AUTOMATION.md#phase-7--broker-readiness-and-risk-checks).
+
 ## Kraken replay
 
 Open [Kraken replay](http://127.0.0.1:3000/kraken) to explore the gold perpetual PF_XAUUSD. This instrument follows the Gold 24/7 Pyth Index. Prices can differ from spot XAU/USD and broker quotes. The snapshot works without credentials. The Kraken connector uses only public, read-only data requests.

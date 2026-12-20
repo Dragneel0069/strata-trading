@@ -157,6 +157,14 @@ def monitor_status(
     return dashboard(app.state.monitor_path, broker, mode)
 
 
+@app.post("/api/monitor/drill")
+def monitor_drill(obj: Session = Depends(session)):
+    from execution.drill import recovery_drill
+
+    with obj.lock:
+        return recovery_drill()
+
+
 @app.get("/api/rehearsal")
 def rehearsal_status(obj: Session = Depends(session)):
     from typing import get_args

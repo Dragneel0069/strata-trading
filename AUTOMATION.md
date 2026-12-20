@@ -62,6 +62,43 @@ For an offline check, point both commands at the `data/replay.sqlite3` created b
 
 The HTTP server opens only the database supplied on startup, through a read-only SQLite connection. Keep it on loopback. The browser workspace ID is not an account login. Do not publish this server, put it behind a forwarding proxy or share ledger exports. Closing the site leaves the CLI running.
 
+## Phase 7 · Broker readiness and risk checks
+
+Open **Monitor → Broker ledger**. The entry checks use one read-only snapshot of the selected mode and broker. They show settlement status, overdue positions, missing stops, entry halts, position and order caps, available marks and daily loss. The Live view adds the weekday entry window. An empty or older database can lack the new monitor fields. Restart the updated monitor with its original ledger after checking the account. Never create a replacement ledger to clear a warning.
+
+Use the CLI from the same environment as the monitor to include broker configuration. These examples read local settings and an existing ledger without contacting a broker.
+
+```sh
+python -m execution.cli --db data/nifty-paper.sqlite3 preflight --broker zerodha --mode paper
+python -m execution.cli --db data/vantage.sqlite3 preflight --broker vantage_mt5 --mode live
+```
+
+For **preflight** and **alerts**, `--mode live` selects a ledger partition only. Neither command starts execution. Adding `--probe` to **preflight** explicitly requests read-only account, position and working-order checks. This requires the expected account pin even when inspecting paper mode. The real account enquiry can show exposure unrelated to simulated positions. Zerodha's adapter covers NFO intraday positions and orders. MT5 checks the connected Vantage USD account and permissions. Account identity is rechecked after the reads. Results expose configuration field names and counts. Never paste secret values into a command or report.
+
+- **Blocked** (exit 1) indicates a failed prerequisite or unresolved risk. Investigate the indicated item first.
+- **Review** (exit 2) indicates a caution such as an unverified account, missing automated entry plan, broker exposure to reconcile or at least 80% of loss capacity used.
+- **Clear** (exit 0) means the checks in that snapshot passed. It does not authorize a trade or verify exchange holidays, margin, instrument liquidity, execution price or regulatory approval. A CLI account probe checks exposure counts. The live execution engine separately reconciles orders, quantities, accounts and position tickets before taking risk.
+
+The dashboard checks local data only. A healthy monitor poll can be up to 30 seconds old. The manual live order gate requires a successful poll no older than 20 seconds and matching limits. Entry checks distinguish these thresholds. A current mark is necessary for open positions. The loss indicator combines realized P&L including recorded fees with floating P&L. Positive returns do not increase the displayed budget. Usage above 100% is possible with gaps, slippage or fees. Older monitor versions without order caps cannot report full readiness.
+
+## Phase 8 · Local alerts and recovery
+
+**Alerts only** filters the current checks to actionable items. **Checks CSV** includes all checks. **Monitor history** shows up to 50 saved transitions per broker and mode, including interrupted polls, halts and submission attempts. **History CSV** exports that list. Verify the final order state in Orders. A submission is not proof of a fill. A stopped process cannot log its own crash, so the last recorded heartbeat also matters. Automatic refresh runs while the page is open. Manual refresh shows a point-in-time snapshot.
+
+Run an independent process to keep receiving local alerts if the execution monitor stops.
+
+```sh
+python -m execution.cli --db data/nifty-paper.sqlite3 alerts --broker zerodha --mode paper --watch
+```
+
+The watcher reads SQLite every three seconds. It prints a JSON line on startup and when health or alert conditions change. A missing ledger raises an alert without creating a file. A failed read never reports outstanding issues as cleared. Leave the watcher running in a separate terminal. It has no external delivery, trading or restart privileges. Ctrl+C stops only the watcher. Omit `--watch` for a single JSON snapshot with the same exit codes as preflight.
+
+### Practice a recovery
+
+Choose **Monitor → Recovery drill** or run `python -m execution.cli recovery-drill`. The paper engine creates a temporary database, buys a simulated NIFTY call, loses the quote and heartbeat, then reopens the same database. In the exercise a loss breaches the ₹1,000 limit, the position closes and a new order is rejected. The exercise uses fixed demonstration quotes. The scenario clock is 17 December 2026 IST. The export's `created_at` records when the test process wrote the order. Use the six step buttons to inspect each snapshot. **Start over** returns to the opening snapshot. The drill leaves your configured ledger and real accounts untouched.
+
+For a real incident, open the recovery checklist, confirm orders and exposure at the broker and follow [Emergency stop and restart](#emergency-stop-and-restart). The dashboard does not send cancellations, start trading or clear a halt.
+
 ## Continuous operation
 
 Use a dedicated account and a local SQLite file per broker and mode. All processes managing one account must use the **same absolute database path**. Separate copies cannot coordinate orders. Run one supervisor per account. Keep the terminal, machine and network awake, and synchronize the system clock. There is no installed background service. A process supervisor can restart the same command and database after a crash.

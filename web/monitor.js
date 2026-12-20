@@ -37,6 +37,7 @@ let ledger,
   seq = 0;
 async function api(path, body) {
   const reply = await fetch('/api/' + path, {
+    signal: path.startsWith('monitor?') ? AbortSignal.timeout(12000) : undefined,
     method: body ? 'POST' : 'GET',
     headers: { 'X-Workspace': sid, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
@@ -341,6 +342,8 @@ function display(db) {
     ? `${db.mode === 'dry_run' ? 'Paper' : 'Live'} · ${db.day} IST · ${db.age == null ? 'No active heartbeat' : `Last heartbeat ${db.age} s ago`} · ${db.issue_count ?? 0} reported issues`
     : 'No ledger configured. Paper replay is available offline.';
   if (!db.connected) return;
+  if (selectedView === 'viewLedger' && $('poll').value === '0')
+    $('context').textContent += ' · Manual snapshot, refresh to update';
   const inr = db.currency === 'INR';
   $('balance').innerHTML =
     metric('Realized today', money(db.realized, inr), db.realized) +
@@ -385,6 +388,16 @@ function display(db) {
     db.pending,
     '',
   );
+  if (
+    db.mode === 'live' &&
+    db.health === 'Healthy' &&
+    !db.halted &&
+    db.safety.checks.find((c) => c.code === 'watch')?.level === 'Blocked'
+  ) {
+    $('health').classList.add('warn');
+    $('health').textContent = 'Entry check expired';
+  }
+  renderChecks();
   records();
 }
 async function refresh(automatic = false) {
@@ -392,6 +405,7 @@ async function refresh(automatic = false) {
   const id = ++seq;
   if (automatic !== true) {
     $('report').hidden = true;
+    $('health').classList.add('warn');
     $('health').textContent = 'Checking';
     $('connect').hidden = true;
     $('context').textContent = '';
@@ -403,6 +417,7 @@ async function refresh(automatic = false) {
   } catch (e) {
     if (id === seq) {
       $('report').hidden = true;
+      $('health').classList.add('warn');
       $('health').textContent = 'Unavailable';
       $('context').textContent = '';
       error(e.message);
@@ -420,25 +435,161 @@ $('dailyTab').onclick = () => {
   tab = 'daily';
   records();
 };
-$('exportLedger').onclick = () => download([ledger.broker, ledger.mode, tab].join('-'), ledger[tab]);
+$('exportLedger').onclick = () =>
+  download(
+    [selectedView === 'viewDrill' ? 'drill-' + (stepNumber + 1) : ledger.broker, ledger.mode, tab].join(
+      '-',
+    ),
+    ledger[tab],
+  );
 $('refresh').onclick = refresh;
 for (const key of ['mode', 'broker', 'poll']) $(key).onchange = refresh;
-function view(useLedger) {
+let selectedView = 'viewPaper',
+  stages,
+  stepNumber = 0,
+  alertsOnly = false;
+const labelFor = (db) =>
+  selectedView === 'viewDrill'
+    ? 'Drill · step ' + (stepNumber + 1)
+    : (db.broker === 'zerodha' ? 'Zerodha' : 'Vantage MT5') +
+      ' · ' +
+      (db.mode === 'live' ? 'Live' : 'Paper');
+const levelClass = (l) => (l === 'Blocked' ? 'danger' : l === 'Review' ? 'caution' : 'good');
+function renderChecks() {
+  const db = ledger,
+    risk = db.safety,
+    inr = db.currency === 'INR';
+  const issues = risk.checks.filter((c) => c.level !== 'Pass');
+  $('verdict').textContent = risk.status;
+  $('verdict').className = levelClass(risk.status);
+  $('onlyAlerts').setAttribute('aria-pressed', String(alertsOnly));
+  $('onlyAlerts').textContent = alertsOnly ? 'All checks' : 'Alerts only (' + issues.length + ')';
+  $('scope').textContent = labelFor(db) + ' · ' + db.day + ' IST · Local checks only';
+  const visible = alertsOnly ? issues : risk.checks;
+  const html =
+    visible
+      .map(
+        (item) => `<div class="checkRow">
+     <span class="signalDot ${levelClass(item.level)}" aria-hidden="true">${icon(item.level === 'Pass' ? 'check' : 'circle-alert')}</span>
+     <div><h3>${esc(item.label)}</h3><p>${esc(item.reason)}</p>
+     ${item.action ? '<p class="resolution">' + esc(item.action) + '</p>' : ''}</div>
+     <span class="flag ${levelClass(item.level)}">${esc(item.level)}</span></div>`,
+      )
+      .join('') || '<p class="muted">No active alerts.</p>';
+  if ($('alerts').innerHTML !== html) $('alerts').innerHTML = html;
+  const pct = risk.remaining == null ? null : Math.max(0, (-100 * risk.marked) / db.max_loss);
+  $('used').textContent = pct == null ? 'Unknown' : fmt(pct, 1) + '% used';
+  $('budget').hidden = pct == null;
+  $('budget').value = Math.min(100, pct ?? 0);
+  $('budget').setAttribute('aria-valuetext', $('used').textContent);
+  $('budget').className = pct >= 100 ? 'danger' : pct >= 80 ? 'caution' : 'good';
+  $('available').textContent =
+    pct == null
+      ? 'Waiting for a reliable mark and loss limit.'
+      : money(risk.remaining, inr) +
+        ' remaining of ' +
+        money(db.max_loss, inr) +
+        ' · Net ' +
+        money(risk.marked, inr);
+  $('exportHistory').disabled = !db.incidents.length;
+  const trail = db.incidents
+    .map((i) => {
+      const date = new Date(i.time);
+      const at = Number.isNaN(date.valueOf())
+        ? '—'
+        : date.toLocaleString('en-GB', {
+            timeZone: 'Asia/Kolkata',
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+          });
+      return `<li><time>${esc(at)} IST</time>${esc(i.detail)}</li>`;
+    })
+    .join('');
+  $('timeline').innerHTML = trail
+    ? '<ol>' + trail + '</ol>'
+    : '<p class="muted">No monitor transitions recorded for this broker and mode.</p>';
+}
+$('onlyAlerts').onclick = () => {
+  alertsOnly = !alertsOnly;
+  renderChecks();
+};
+function exportSafety(type, rows) {
+  const db = ledger;
+  const source = selectedView === 'viewDrill' ? 'drill-' + (stepNumber + 1) : db.broker + '-' + db.mode;
+  download(
+    source + '-' + type,
+    rows.map((row) => ({ source, day: db.day, heartbeat: db.heartbeat, ...row })),
+  );
+}
+$('exportChecks').onclick = () => exportSafety('checks', ledger.safety.checks);
+$('exportHistory').onclick = () => exportSafety('history', ledger.incidents);
+$('recoveryHelp').onclick = () => {
+  $('recoveryContext').textContent = labelFor(ledger) + ' · ' + ledger.safety.status + ' at last check';
+  $('checklist').showModal();
+};
+$('closeRecovery').onclick = () => $('checklist').close();
+function showStage(index) {
+  stepNumber = index;
+  const stage = stages[index];
+  $('stageTitle').textContent = stage.title + ' · ' + stage.at + ' IST';
+  $('stageDetail').textContent = stage.explanation;
+  $('previousStep').disabled = index === 0;
+  $('nextStep').innerHTML =
+    index === stages.length - 1
+      ? icon('refresh-cw') + 'Start over'
+      : 'Next step' + icon('chevron-right');
+  Array.from($('steps').children).forEach((b, k) => b.setAttribute('aria-pressed', String(k === index)));
+  display(stage.snapshot);
+}
+$('previousStep').onclick = () => showStage(Math.max(0, stepNumber - 1));
+$('nextStep').onclick = () => showStage((stepNumber + 1) % stages.length);
+async function startDrill() {
+  const id = seq;
+  try {
+    if (!stages) {
+      const drill = await api('monitor/drill', {});
+      if (id !== seq) return;
+      if (!drill.paper_only || !drill.steps.length) throw Error('Paper drill unavailable.');
+      stages = drill.steps;
+      $('steps').replaceChildren(
+        ...stages.map((stage, j) => {
+          const b = document.createElement('button');
+          b.innerHTML = `<span>${j + 1}</span>${esc(stage.title)}`;
+          b.onclick = () => showStage(j);
+          return b;
+        }),
+      );
+    }
+    $('drill').hidden = false;
+    showStage(stepNumber);
+  } catch (e) {
+    if (id === seq) error(e.message);
+  }
+}
+function view(id) {
   pause();
   error();
   seq++;
   clearTimeout(refreshTimer);
-  $('paper').hidden = useLedger;
-  $('ledger').hidden = !useLedger;
-  for (const id of ['viewPaper', 'viewLedger']) {
-    const active = (id === 'viewLedger') === useLedger;
-    $(id).classList.toggle('active', active);
-    $(id).setAttribute('aria-pressed', String(active));
+  selectedView = id;
+  alertsOnly = false;
+  $('paper').hidden = id !== 'viewPaper';
+  $('ledger').hidden = id === 'viewPaper';
+  $('ledgerTop').hidden = id !== 'viewLedger';
+  $('report').hidden = $('connect').hidden = $('drill').hidden = true;
+  for (const b of $('views').querySelectorAll('button')) {
+    b.classList.toggle('active', b.id === id);
+    b.setAttribute('aria-pressed', String(b.id === id));
   }
-  if (useLedger) refresh();
+  if (id === 'viewLedger') refresh();
+  if (id === 'viewDrill') startDrill();
 }
-$('viewPaper').onclick = () => view(false);
-$('viewLedger').onclick = () => view(true);
+for (const b of $('views').querySelectorAll('button')) b.onclick = () => view(b.id);
+
 $('help').onclick = $('how').onclick = () => {
   pause();
   $('guide').showModal();

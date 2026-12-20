@@ -20,6 +20,10 @@ credentials.*
 *.log
 *.sqlite
 *.sqlite3
+*.sqlite*-wal
+*.sqlite*-shm
+*.db-wal
+*.db-shm
 *.db
 .cache/
 .pytest_cache/

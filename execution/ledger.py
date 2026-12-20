@@ -267,7 +267,8 @@ class TradeLedger:
         self.log_event("CRITICAL", "kill_switch", reason)
 
     def reset_kill_switch(self):
-        with self._connect() as c:
+        # Hold the same write lock across the exposure checks and the reset.
+        with self.atomic() as c:
             if (
                 c.execute("SELECT 1 FROM positions WHERE status='OPEN'").fetchone()
                 or c.execute(f"SELECT 1 FROM orders WHERE {OPEN_SQL}").fetchone()

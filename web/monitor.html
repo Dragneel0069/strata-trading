@@ -43,13 +43,16 @@
       <div class="heading">
         <div>
           <h1>Trading monitor</h1>
-          <p class="muted">Rehearse a session or follow your local trading ledger.</p>
+          <p class="muted">Replay a session, check risk or rehearse a recovery.</p>
         </div>
         <div class="segment" id="views">
           <button id="viewPaper" class="active" aria-pressed="true">
             <i data-icon="play"></i>Paper replay
           </button>
           <button id="viewLedger" aria-pressed="false"><i data-icon="database"></i>Broker ledger</button>
+          <button id="viewDrill" aria-pressed="false">
+            <i data-icon="shield-check"></i>Recovery drill
+          </button>
         </div>
       </div>
       <p id="error" role="alert" hidden></p>
@@ -152,7 +155,26 @@
         </div>
       </div>
       <div id="ledger" hidden>
-        <section class="panel ledgerTop">
+        <section id="drill" class="panel" hidden>
+          <div class="bar">
+            <h2>Recovery drill</h2>
+            <span class="demoTag">Isolated paper ledger · 17 Dec 2026</span>
+          </div>
+          <div id="steps" aria-label="Recovery scenarios"></div>
+          <div class="scenario">
+            <div aria-live="polite">
+              <h3 id="stageTitle"></h3>
+              <p id="stageDetail"></p>
+            </div>
+            <div class="actions">
+              <button class="secondary" id="previousStep">
+                <i data-icon="chevron-left"></i>Previous
+              </button>
+              <button class="primary" id="nextStep"></button>
+            </div>
+          </div>
+        </section>
+        <section class="panel ledgerTop" id="ledgerTop">
           <div class="actions">
             <div class="select">
               <select id="broker" aria-label="Broker">
@@ -196,6 +218,39 @@
             <div id="balance" class="readings"></div>
             <div id="limits"></div>
           </section>
+          <section id="safety" class="panel">
+            <div class="bar">
+              <h2>Entry checks <span id="verdict" role="status"></span></h2>
+              <div class="actions">
+                <button id="onlyAlerts" class="secondary small" aria-pressed="false">Alerts only</button>
+                <button id="exportChecks" class="link"><i data-icon="download"></i>Checks CSV</button>
+              </div>
+            </div>
+            <div class="safetyGrid">
+              <div class="audit">
+                <p class="scope muted" id="scope"></p>
+                <div id="alerts" aria-live="polite"></div>
+              </div>
+              <div class="trail">
+                <div class="budgetHeading">
+                  <h3>Daily loss budget</h3>
+                  <span id="used"></span>
+                </div>
+                <progress id="budget" max="100" value="0" aria-label="Loss budget used"></progress>
+                <p class="muted" id="available"></p>
+                <div class="budgetHeading">
+                  <h3>Monitor history</h3>
+                  <button id="exportHistory" class="link">
+                    <i data-icon="download"></i>History CSV
+                  </button>
+                </div>
+                <div id="timeline"></div>
+                <button class="secondary small" id="recoveryHelp">
+                  <i data-icon="circle-help"></i>Recovery checklist
+                </button>
+              </div>
+            </div>
+          </section>
           <section class="panel">
             <div class="bar"><h2>Open positions</h2></div>
             <div id="positions" class="scroll"></div>
@@ -214,6 +269,40 @@
         </div>
       </div>
     </main>
+    <dialog id="checklist" aria-labelledby="recoveryTitle">
+      <div class="bar">
+        <h2 id="recoveryTitle">Recovery checklist</h2>
+        <button class="bare iconbtn" id="closeRecovery" aria-label="Close checklist">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div class="instructions">
+        <p id="recoveryContext"></p>
+        <ol>
+          <li>Keep new entries paused. A process restart alone cannot close a broker position.</li>
+          <li>
+            Compare the broker's open orders, partial fills, positions and stops with the ledger. Verify
+            any missing exit directly at the broker.
+          </li>
+          <li>
+            Resolve uncertain orders before retrying. Preserve the original database and order
+            references.
+          </li>
+          <li>
+            Check the feed, account and session. Restart the monitor with the same ledger and mode after
+            reviewing any actions it can take.
+          </li>
+          <li>
+            Confirm the next heartbeat and all settlements. Keep the halt if the daily loss limit was
+            reached.
+          </li>
+        </ol>
+        <p>
+          The browser cannot send orders or reset the kill switch. The drill uses a separate temporary
+          ledger.
+        </p>
+      </div>
+    </dialog>
     <dialog id="guide">
       <div class="bar">
         <h2>Monitor guide</h2>
@@ -241,6 +330,13 @@
           >python -m execution.cli --db data/nifty-paper.sqlite3 monitor --broker zerodha --plan
           nifty.json</code
         >
+        <h3>Risk and recovery</h3>
+        <p>
+          Entry checks summarize the last local snapshot. A healthy poll does not guarantee eligibility
+          for an order. Manual live entries require a successful poll within 20 seconds. Alerts flag
+          missing marks, exposure, limits and stale data. Use the Recovery drill to walk through a
+          simulated outage and loss halt without a broker.
+        </p>
         <h3>Broker ledger</h3>
         <p>
           Pass the same database to the web app with --monitor-db. A heartbeat older than 30 seconds is

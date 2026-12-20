@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 from .engine import evaluate_exit
 from .ledger import IST
+from .safety import STALE_SECONDS, heartbeat_age
 
 
 class Monitor:
@@ -168,41 +169,89 @@ class Monitor:
             self.db.log_event("WARNING", "monitor", json.dumps(report["issues"]))
         return report
 
+    @property
+    def watch_key(self):
+        return f"watch:{self.engine.mode}:{self.broker}"
+
+    def publish(self, report, now=None):
+        """Commit the heartbeat and its sanitized transition history in one transaction."""
+        now = now or datetime.now(UTC)
+        stamp = now.isoformat()
+        issues = report["issues"]
+        limits = self.engine.risk.limits
+        strategy = self.plan.plan if self.plan else None
+        with self.db.atomic() as conn:
+            try:
+                previous = json.loads(self.db.state(self.watch_key) or "{}")
+            except ValueError:
+                previous = {}
+            if not isinstance(previous, dict):
+                previous = {}
+            halted = bool(self.db.kill_switch_reason(self.engine.mode))
+            pending = bool(self.db.pending(self.broker, self.engine.mode))
+            state = (
+                "halt"
+                if halted
+                else "pending"
+                if pending
+                else "quote"
+                if any(str(v).startswith("Quote/P&L unavailable") for v in issues.values())
+                else "issue"
+                if issues
+                else "healthy"
+            )
+            hb = {
+                "ok": not issues,
+                "issues": len(issues),
+                "floating": report.get("floating"),
+                "strategy": None
+                if not strategy
+                else {
+                    "market": strategy.market,
+                    "rules": strategy.rules,
+                    "required": strategy.required,
+                },
+                "stamp": stamp,
+                "max_loss": limits.max_daily_loss,
+                "max_qty": limits.max_order_qty,
+                "max_positions": limits.max_open_positions,
+                "max_orders": limits.max_orders_per_day,
+                "state": state,
+            }
+            age = heartbeat_age(previous, now)
+            codes = []
+            if not previous:
+                codes.append("started")
+            elif age is None or not 0 <= age <= STALE_SECONDS:
+                codes.append("restarted")
+            if state != previous.get("state") and (state != "healthy" or previous.get("state")):
+                codes.append(state)
+            codes.extend(
+                "entry" if reason == "entry" else "exit"
+                for _, reason, _ in report.get("orders", [])
+            )
+            for code in codes:
+                self._record(conn, code, stamp)
+            conn.execute(
+                "INSERT OR REPLACE INTO state VALUES (?,?,?)",
+                (self.watch_key, json.dumps(hb, allow_nan=False), stamp),
+            )
+
+    def _record(self, conn, code, stamp):
+        level = "WARNING" if code in ("quote", "halt", "issue", "pending", "restarted") else "INFO"
+        conn.execute(
+            "INSERT INTO events(level,kind,message,details_json,created_at) VALUES(?,?,?,'{}',?)",
+            (level, self.watch_key, code, stamp),
+        )
+
     def run(self, interval=3.0, once=False):
         if not 1 <= interval <= 10:
             raise ValueError("Use a polling interval of 1 to 10 seconds.")
-        key = f"watch:{self.engine.mode}:{self.broker}"
         try:
             while True:
                 report = self.cycle()
                 if not once:
-                    stamp = datetime.now(UTC).isoformat()
-                    with self.db.atomic() as conn:
-                        conn.execute(
-                            "INSERT OR REPLACE INTO state VALUES (?,?,?)",
-                            (
-                                key,
-                                json.dumps(
-                                    {
-                                        "ok": not report["issues"],
-                                        "issues": len(report["issues"]),
-                                        "floating": report.get("floating"),
-                                        "strategy": None
-                                        if not self.plan
-                                        else {
-                                            "market": self.plan.plan.market,
-                                            "rules": self.plan.plan.rules,
-                                            "required": self.plan.plan.required,
-                                        },
-                                        "stamp": stamp,
-                                        "max_loss": self.engine.risk.limits.max_daily_loss,
-                                        "max_qty": self.engine.risk.limits.max_order_qty,
-                                        "max_positions": self.engine.risk.limits.max_open_positions,
-                                    }
-                                ),
-                                stamp,
-                            ),
-                        )
+                    self.publish(report)
                 print(json.dumps(report), flush=True)
                 if once:
                     return int(bool(report["issues"]))
@@ -210,4 +259,5 @@ class Monitor:
         finally:
             if not once:
                 with self.db.atomic() as conn:
-                    conn.execute("DELETE FROM state WHERE key=?", (key,))
+                    conn.execute("DELETE FROM state WHERE key=?", (self.watch_key,))
+                    self._record(conn, "stopped", datetime.now(UTC).isoformat())

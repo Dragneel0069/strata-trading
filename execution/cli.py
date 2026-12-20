@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import os
+import time
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -28,6 +29,7 @@ from .kite_auth import (
 )
 from .ledger import TradeLedger
 from .models import ExecutionMode, OrderRequest, RiskLimits
+from .safety import alert_snapshot, changes, monitor_matches, preflight
 
 LIVE_CONFIRM_TOKEN = "I_UNDERSTAND_LIVE_RISK"
 DEFAULT_DB = Path("data/strata_ledger.sqlite3")
@@ -207,6 +209,38 @@ def cmd_fetch_mt5(args) -> int:
     return 0
 
 
+def cmd_preflight(args):
+    status = preflight(
+        args.db, args.broker, "live" if args.mode == "live" else "dry_run", args.probe
+    )
+    print(json.dumps(status, indent=2))
+    return {"Clear": 0, "Review": 2, "Blocked": 1}[status["status"]]
+
+
+def cmd_alerts(args):
+    mode = "live" if args.mode == "live" else "dry_run"
+    previous = None
+    try:
+        while True:
+            snapshot = alert_snapshot(args.db, args.broker, mode)
+            event = changes(previous, snapshot)
+            if event:
+                print(json.dumps(event), flush=True)
+            if not args.watch:
+                return {"Clear": 0, "Review": 2, "Blocked": 1}[snapshot["status"]]
+            previous = snapshot
+            time.sleep(3)
+    except KeyboardInterrupt:
+        return 0
+
+
+def cmd_drill(args):
+    from .drill import recovery_drill
+
+    print(json.dumps(recovery_drill(), indent=2))
+    return 0
+
+
 def cmd_forward_report(args):
     from .dashboard import dashboard
 
@@ -285,15 +319,12 @@ def cmd_place_order(args) -> int:
     ledger = TradeLedger(args.db)
     try:
         if args.live:
-            heartbeat = json.loads(ledger.state("watch:live:" + args.broker) or "{}")
-            if (
-                not heartbeat.get("ok")
-                or not 0
-                <= (datetime.now(UTC) - datetime.fromisoformat(heartbeat["stamp"])).total_seconds()
-                <= 20
-                or heartbeat["max_loss"] != args.max_daily_loss
-                or args.max_qty > heartbeat["max_qty"]
-                or args.max_positions > heartbeat["max_positions"]
+            try:
+                heartbeat = json.loads(ledger.state("watch:live:" + args.broker) or "{}")
+            except ValueError:
+                heartbeat = {}
+            if not monitor_matches(
+                heartbeat, datetime.now(UTC), args.max_daily_loss, args.max_qty, args.max_positions
             ):
                 raise SystemExit(
                     "Start a healthy, matching live monitor for this broker and ledger first."
@@ -423,6 +454,26 @@ def build_parser() -> argparse.ArgumentParser:
     pfetch.add_argument("--count", type=int, default=5000)
     pfetch.add_argument("--out", required=True)
 
+    alerts = sub.add_parser("alerts", help="Print active local risk alerts as JSON lines")
+    alerts.add_argument("--broker", choices=["zerodha", "vantage_mt5"], required=True)
+    alerts.add_argument("--mode", choices=["paper", "live"], default="paper")
+    alerts.add_argument(
+        "--watch", action="store_true", help="Stay open and report changes every three seconds"
+    )
+    safety = sub.add_parser(
+        "preflight",
+        help="Check local controls and optionally verify broker access without placing orders",
+    )
+    safety.add_argument("--broker", choices=["zerodha", "vantage_mt5"], required=True)
+    safety.add_argument("--mode", choices=["paper", "live"], default="paper")
+    safety.add_argument(
+        "--probe",
+        action="store_true",
+        help="Read the pinned broker account, open positions and working orders",
+    )
+    sub.add_parser(
+        "recovery-drill", help="Run a disposable paper recovery exercise without broker access"
+    )
     report = sub.add_parser(
         "forward-report", help="Read paper fills and daily results without broker access"
     )
@@ -483,6 +534,9 @@ def main(argv=None) -> int:
         "validate-plan": cmd_validate_plan,
         "audit-nifty": cmd_audit_nifty,
         "forward-report": cmd_forward_report,
+        "preflight": cmd_preflight,
+        "alerts": cmd_alerts,
+        "recovery-drill": cmd_drill,
         "kite-login": cmd_kite_login,
         "kite-check": cmd_kite_check,
         "kite-resolve": cmd_kite_resolve,
