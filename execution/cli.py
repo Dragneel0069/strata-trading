@@ -1,0 +1,280 @@
+"""CLI runner for Strata automated execution, ledger inspection, and dry-run demos."""
+
+import argparse
+import csv
+import json
+import os
+from datetime import date
+from pathlib import Path
+
+from core.quant import history, premiums
+from core.walkforward import option_bars_index, resolve_sl_tp_directional, resolve_sl_tp_long, spot_gold_sessions
+
+from .brokers import VantageMT5Adapter, ZerodhaKiteAdapter, build_kite_option_symbol
+from .engine import ExecutionEngine, signal_from_bars
+from .ledger import TradeLedger
+from .models import ExecutionMode, OrderRequest, RiskLimits
+
+LIVE_CONFIRM_TOKEN = "I_UNDERSTAND_LIVE_RISK"
+DEFAULT_DB = Path("data/strata_ledger.sqlite3")
+
+
+def _env_readiness() -> dict:
+    return {
+        "zerodha_api_key_set": bool(os.getenv("KITE_API_KEY")),
+        "zerodha_access_token_set": bool(os.getenv("KITE_ACCESS_TOKEN")),
+        "zerodha_static_ip_confirmed": os.getenv("KITE_STATIC_IP_CONFIRMED") == "1",
+        "mt5_enabled": os.getenv("ENABLE_MT5") == "1",
+    }
+
+
+def cmd_status(args) -> int:
+    ledger = TradeLedger(args.db)
+    try:
+        out = {
+            "ledger": ledger.summary(),
+            "open_positions": [p.__dict__ for p in ledger.list_open_positions()],
+            "recent_orders": ledger.recent_orders(10),
+            "env": _env_readiness(),
+        }
+        print(json.dumps(out, indent=2))
+    finally:
+        ledger.close()
+    return 0
+
+
+def cmd_kill(args) -> int:
+    ledger = TradeLedger(args.db)
+    try:
+        ledger.trigger_kill_switch(args.reason)
+        print(f"Kill switch activated: {args.reason}")
+    finally:
+        ledger.close()
+    return 0
+
+
+def cmd_reset_kill(args) -> int:
+    ledger = TradeLedger(args.db)
+    try:
+        ledger.reset_kill_switch()
+        print("Kill switch reset.")
+    finally:
+        ledger.close()
+    return 0
+
+
+def cmd_demo_run(args) -> int:
+    """Replay one real archived NIFTY and/or XAUUSD session end-to-end in DRY-RUN mode."""
+    ledger = TradeLedger(args.db)
+    try:
+        # 1. NIFTY: sweep+fvg+bos (2/3), SL -30%, no TP cap, 15:15 exit
+        nifty_limits = RiskLimits(max_daily_loss=10000.0, max_order_qty=195.0, max_open_positions=1)
+        nifty_engine = ExecutionEngine(ledger, limits=nifty_limits, mode=ExecutionMode.DRY_RUN)
+        nifty_series = history()["NIFTY"]
+        prem = premiums()
+        ob = option_bars_index()
+
+        target_nifty = None
+        for d in sorted(nifty_series, reverse=True):
+            if args.date and d != args.date:
+                continue
+            bars, _ = nifty_series[d]
+            hit = signal_from_bars(bars, "NIFTY", ["sweep", "fvg", "bos"], 2, day=date.fromisoformat(d))
+            if hit:
+                i, sign, _ = hit
+                entry_hm = bars[i + 1].t[11:16]
+                side = "CE" if sign > 0 else "PE"
+                q = prem.get((d, entry_hm, side, False))
+                if q and q["in_open"] and ob.get((d, q["expiry"], int(q["strike"]), side)):
+                    target_nifty = (d, entry_hm, side, q)
+                    break
+
+        if target_nifty:
+            d, entry_hm, side, q = target_nifty
+            symbol = build_kite_option_symbol(q["expiry"], int(q["strike"]), side)
+            raw_entry = float(q["in_open"])
+            qty = float(q["lot"])
+            req = OrderRequest(
+                broker="zerodha",
+                symbol=symbol,
+                side="BUY",
+                quantity=qty,
+                strategy_id="nifty_sweep_fvg_bos_2of3",
+                idempotency_key=f"demo:nifty:{d}:{symbol}",
+                order_type="LIMIT",
+                price=raw_entry,
+                reference_price=raw_entry,
+                sl_pct=30.0,
+                tp_pct=None,
+                exchange="NFO",
+            )
+            res = nifty_engine.submit_entry(req, trade_date=d)
+            print(f"[NIFTY {d}] ENTRY -> accepted={res.accepted} {res.message}")
+            if res.accepted:
+                contract = ob[(d, q["expiry"], int(q["strike"]), side)]
+                seq = [(hm, *contract[hm]) for hm in sorted(contract) if entry_hm <= hm <= "15:15"]
+                exit_hm, raw_exit, reason = resolve_sl_tp_long(seq, res.fill_price, sl_pct=30.0, tp_pct=None)
+                pos = ledger.list_open_positions("zerodha")[-1]
+                cres = nifty_engine.close_position(pos, raw_exit, reason, trade_date=d)
+                print(f"[NIFTY {d}] EXIT ({reason} @ {exit_hm}) -> accepted={cres.accepted} {cres.message}")
+        else:
+            print("[NIFTY] No eligible archived demo session found.")
+
+        # 2. XAUUSD: channel (1/1), SL 30 bps / TP 60 bps, 15:15 exit
+        gold_limits = RiskLimits(max_daily_loss=500.0, max_order_qty=2.0, max_open_positions=1)
+        gold_engine = ExecutionEngine(ledger, limits=gold_limits, mode=ExecutionMode.DRY_RUN)
+        gold_series = spot_gold_sessions()
+        target_gold = None
+        for d in sorted(gold_series, reverse=True):
+            if args.date and d != args.date:
+                continue
+            bars = gold_series[d]
+            hit = signal_from_bars(bars, "XAUUSD", ["channel"], 1, day=date.fromisoformat(d))
+            if hit:
+                target_gold = (d, bars, hit)
+                break
+        if target_gold:
+            d, bars, (i, sign, _) = target_gold
+            entry_idx = i + 1
+            raw_entry = bars[entry_idx].open
+            side = "BUY" if sign > 0 else "SELL"
+            req = OrderRequest(
+                broker="vantage_mt5",
+                symbol="XAUUSD",
+                side=side,
+                quantity=1.0,
+                strategy_id="xauusd_channel_sl30_tp60",
+                idempotency_key=f"demo:xauusd:{d}:{side}",
+                order_type="MARKET",
+                reference_price=raw_entry,
+                sl_bps=30.0,
+                tp_bps=60.0,
+                exchange="MT5",
+            )
+            res = gold_engine.submit_entry(req, trade_date=d)
+            print(f"[XAUUSD {d}] ENTRY -> accepted={res.accepted} {res.message}")
+            if res.accepted:
+                seq = [(b.t[11:16], b.open, b.high, b.low) for b in bars[entry_idx:]]
+                exit_hm, raw_exit, reason = resolve_sl_tp_directional(seq, sign, res.fill_price, 30.0, 60.0)
+                pos = ledger.list_open_positions("vantage_mt5")[-1]
+                cres = gold_engine.close_position(pos, raw_exit, reason, trade_date=d)
+                print(f"[XAUUSD {d}] EXIT ({reason} @ {exit_hm}) -> accepted={cres.accepted} {cres.message}")
+
+        print("\n=== LEDGER SUMMARY ===")
+        print(json.dumps(ledger.summary(), indent=2))
+    finally:
+        ledger.close()
+    return 0
+
+
+def cmd_fetch_mt5(args) -> int:
+    adapter = VantageMT5Adapter()
+    bars = adapter.fetch_bars(args.symbol, timeframe=args.timeframe, count=args.count)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["timestamp", "open", "high", "low", "close", "volume"])
+        w.writeheader()
+        w.writerows(bars)
+    print(f"Saved {len(bars)} {args.timeframe} bars for {args.symbol} -> {out}")
+    return 0
+
+
+def cmd_place_order(args) -> int:
+    mode = ExecutionMode.LIVE if args.live else ExecutionMode.DRY_RUN
+    if mode == ExecutionMode.LIVE and args.confirm_live != LIVE_CONFIRM_TOKEN:
+        raise SystemExit(
+            f"Refusing live execution without --confirm-live {LIVE_CONFIRM_TOKEN}"
+        )
+    ledger = TradeLedger(args.db)
+    try:
+        adapters = {"zerodha": ZerodhaKiteAdapter(), "vantage_mt5": VantageMT5Adapter()}
+        limits = RiskLimits(
+            max_daily_loss=args.max_daily_loss,
+            max_order_qty=args.max_qty,
+            max_open_positions=args.max_positions,
+        )
+        engine = ExecutionEngine(ledger, adapters=adapters, limits=limits, mode=mode)
+        req = OrderRequest(
+            broker=args.broker,
+            symbol=args.symbol,
+            side=args.side.upper(),
+            quantity=args.qty,
+            strategy_id=args.strategy,
+            idempotency_key=args.idempotency_key,
+            order_type=args.order_type.upper(),
+            price=args.price,
+            reference_price=args.price,
+            sl_pct=args.sl_pct,
+            tp_pct=args.tp_pct,
+            sl_bps=args.sl_bps,
+            tp_bps=args.tp_bps,
+            market_protection_pct=args.market_protection_pct,
+            exchange="NFO" if args.broker == "zerodha" else "MT5",
+        )
+        res = engine.submit_entry(req)
+        print(json.dumps(res.__dict__, indent=2))
+        return 0 if res.accepted else 1
+    finally:
+        ledger.close()
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Strata execution engine CLI (dry-run by default)")
+    p.add_argument("--db", default=str(DEFAULT_DB), help="Path to SQLite trade ledger DB")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("status", help="Show ledger summary, open positions, and env readiness")
+
+    pk = sub.add_parser("kill", help="Activate persistent kill switch")
+    pk.add_argument("--reason", default="Manual kill switch triggered via CLI")
+
+    sub.add_parser("reset-kill", help="Clear persistent kill switch")
+
+    pdemo = sub.add_parser("demo-run", help="Run dry-run NIFTY & XAUUSD replay into SQLite ledger")
+    pdemo.add_argument("--date", default=None, help="Optional YYYY-MM-DD session date")
+
+    pfetch = sub.add_parser("fetch-mt5", help="Fetch 24-hour bars from Vantage MT5 to CSV")
+    pfetch.add_argument("--symbol", required=True)
+    pfetch.add_argument("--timeframe", default="M5", choices=["M1", "M5", "M15", "H1"])
+    pfetch.add_argument("--count", type=int, default=5000)
+    pfetch.add_argument("--out", required=True)
+
+    pord = sub.add_parser("order", help="Submit a single order (dry-run unless --live confirmed)")
+    pord.add_argument("--broker", required=True, choices=["zerodha", "vantage_mt5"])
+    pord.add_argument("--symbol", required=True)
+    pord.add_argument("--side", required=True, choices=["BUY", "SELL"])
+    pord.add_argument("--qty", type=float, required=True)
+    pord.add_argument("--strategy", required=True)
+    pord.add_argument("--idempotency-key", required=True)
+    pord.add_argument("--order-type", default="LIMIT", choices=["LIMIT", "MARKET"])
+    pord.add_argument("--price", type=float, default=None)
+    pord.add_argument("--sl-pct", type=float, default=None)
+    pord.add_argument("--tp-pct", type=float, default=None)
+    pord.add_argument("--sl-bps", type=float, default=None)
+    pord.add_argument("--tp-bps", type=float, default=None)
+    pord.add_argument("--market-protection-pct", type=float, default=None)
+    pord.add_argument("--max-daily-loss", type=float, default=10000.0)
+    pord.add_argument("--max-qty", type=float, default=195.0)
+    pord.add_argument("--max-positions", type=int, default=2)
+    pord.add_argument("--live", action="store_true")
+    pord.add_argument("--confirm-live", default="")
+
+    return p
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    dispatch = {
+        "status": cmd_status,
+        "kill": cmd_kill,
+        "reset-kill": cmd_reset_kill,
+        "demo-run": cmd_demo_run,
+        "fetch-mt5": cmd_fetch_mt5,
+        "order": cmd_place_order,
+    }
+    return dispatch[args.command](args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
