@@ -1,0 +1,3 @@
+﻿trade_date,created_at,symbol,side,quantity,filled_qty,fill_price,status,fees,strategy_id,reason
+"2026-12-17","2026-12-20T15:48:43.504617+00:00","NIFTY26D2225550CE","SELL","65","65","162.9","FILLED","43.93","ema","kill"
+"2026-12-17","2026-12-20T15:48:43.427108+00:00","NIFTY26D2225550CE","BUY","65","65","181.6","FILLED","28.92","ema",""

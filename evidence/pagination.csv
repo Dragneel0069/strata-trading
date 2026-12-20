@@ -1,0 +1,36 @@
+Action,Control,Observed output
+open,/backtest,Strata · NIFTY options backtest
+click,#instrumentSummary [data-open=nifty],NIFTY assumptions
+result,#dialog,"NIFTY options guide Intraday NIFTY options All quantitative strategies use NIFTY 50 observations. The simulator buys a call (CE) on a bullish signal or a put (PE) on a bearish signal. A reversal closes the current leg before buying the opposite side. Only one leg is held at a time. The index has no trade volume or order book. Contract and fills ATM uses the nearest 50-point strike at the signal close and holds that strike until exit. Fixed mode buys the chosen strike. The next observation supplies the premium, using the ask for buys and bid for sells when available. Trade returns use the premium paid plus fees. The comparison line tracks the index return on initial capital. Session and risk Bar times are starts in IST. Indicators restart at 09:15. A stop or target watches the option premium, then exits on the next observation. Re-entry in the same direction waits for an opposite signal. The scheduled exit uses the first observation at or after your cutoff. Align it with your timeframe. A truncated replay closes at the last available price. Charges The Zerodha estimate uses ₹20 per fill plus estimated exchange, SEBI, GST, stamp and sell-side STT charges on premiums. This single schedule may differ from historical charges. Change it under Costs & risk limits. The simulator assumes the full quantity can fill. Data sources The Cloud example combines sampled NSE option charts with Yahoo Finance NIFTY 50 minute candles for one session. These are indicative observations and may miss trades between samples. The downloadable example is synthetic. For Kite, choose a listed expiry and a fixed strike. Older expired options require paired data from your own files."
+click,#closeDialog,Close
+click,[data-market=Crypto],Crypto
+select,#source,sample
+select,#strategy,ema
+input,#start,2025-01-01
+input,#end,2026-12-01
+click,#submit,Run backtest
+response,/api/backtest,200
+result,#caption,BTCUSD · 1 day · 700 bars · Generated sample
+click,[data-table=events],Order log
+result,.pagination span,1–8 of 30
+click,"[data-page=""1""]",Next
+result,.pagination span,9–16 of 30
+click,"[data-page=""1""]",Next
+result,.pagination span,17–24 of 30
+click,"[data-page=""1""]",Next
+result,.pagination span,25–30 of 30
+capture,last-events.jpg,
+click,"[data-page=""-1""]",Previous
+click,"[data-page=""-1""]",Previous
+click,"[data-page=""-1""]",Previous
+result,.pagination span,1–8 of 30
+verified,events pages,4
+click,[data-table=trades],Trade log 15
+result,.pagination span,1–8 of 15
+click,"[data-page=""1""]",Next
+result,.pagination span,9–15 of 15
+capture,last-trades.jpg,
+click,"[data-page=""-1""]",Previous
+result,.pagination span,1–8 of 15
+verified,trades pages,2
+PASS,pagination,

@@ -1,0 +1,7 @@
+﻿source,day,heartbeat,time,event,detail
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","2026-12-17T10:20:46+05:30","exit","Exit submitted to the execution engine. Check the order status."
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","2026-12-17T10:20:46+05:30","halt","Entry halt detected. Confirm outstanding exits and cancellations."
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","2026-12-17T10:20:41+05:30","healthy","A successful poll followed an issue. Verify any remaining exposure."
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","2026-12-17T10:20:41+05:30","restarted","Monitor resumed after an expired heartbeat. Check for missed events."
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","2026-12-17T10:20:05+05:30","quote","A reliable position mark is missing. Check the price feed."
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","2026-12-17T10:20:00+05:30","started","Monitor started."

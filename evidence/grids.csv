@@ -1,0 +1,185 @@
+Action,Control,Observed output
+open,/research,Strategy optimizer · Strata
+select,#market,XAUUSD
+select,#setup,ema
+grid,ema,"['3, 5, 8', '13, 21, 34']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Fast EMA 5 · Slow EMA 21
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -1.89% −$188.88 after costs Max drawdown 2.93% Daily closes Test trades 78 42.31% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,ema,"{'net': -188.88, 'pct': -1.889, 'trades': 78, 'dd': 2.93, 'sessions': 78, 'calendar': 78}"
+select,#setup,macd
+grid,macd,"['4, 6, 8', '12, 15, 21']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Fast EMA 4 · Slow EMA 12
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -0.92% −$91.95 after costs Max drawdown 1.58% Daily closes Test trades 78 47.44% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,macd,"{'net': -91.95, 'pct': -0.92, 'trades': 78, 'dd': 1.58, 'sessions': 78, 'calendar': 78}"
+select,#setup,supertrend
+grid,supertrend,"['9, 10, 11', '1.6, 2, 2.4']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · ATR period 10 · ATR multiplier 1.6
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -2.21% −$220.62 after costs Max drawdown 3.12% Daily closes Test trades 78 50.00% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,supertrend,"{'net': -220.62, 'pct': -2.206, 'trades': 78, 'dd': 3.12, 'sessions': 78, 'calendar': 78}"
+select,#setup,regression
+grid,regression,"['11, 12, 13', '0.4, 0.55, 0.7']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Lookback 11 · Minimum R² 0.7
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return 0.58% $57.86 after costs Max drawdown 1.98% Daily closes Test trades 78 50.00% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,regression,"{'net': 57.86, 'pct': 0.579, 'trades': 78, 'dd': 1.98, 'sessions': 78, 'calendar': 78}"
+select,#setup,efficiency
+grid,efficiency,"['9, 10, 11', '0.35, 0.45, 0.55']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Lookback 11 · Minimum ratio 0.45
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return 0.86% $85.48 after costs Max drawdown 1.46% Daily closes Test trades 78 47.44% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,efficiency,"{'net': 85.48, 'pct': 0.855, 'trades': 78, 'dd': 1.46, 'sessions': 78, 'calendar': 78}"
+select,#setup,keltner
+grid,keltner,"['14, 15, 16', '1.2, 1.5, 1.8']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · EMA & ATR period 16 · Band width 1.8
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return 0.88% $88.02 after costs Max drawdown 1.00% Daily closes Test trades 72 48.61% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,keltner,"{'net': 88.02, 'pct': 0.88, 'trades': 72, 'dd': 1.0, 'sessions': 78, 'calendar': 78}"
+select,#setup,orb
+grid,orb,"['15, 30, 45', '0, 2, 5']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Range minutes 45 · Buffer 5
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -0.88% −$88.29 after costs Max drawdown 2.38% Daily closes Test trades 77 42.86% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,orb,"{'net': -88.29, 'pct': -0.883, 'trades': 77, 'dd': 2.38, 'sessions': 78, 'calendar': 78}"
+select,#setup,channel
+grid,channel,"['5, 10, 20', '0, 2, 5']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Lookback 20 · Buffer 0
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return 0.67% $66.93 after costs Max drawdown 1.22% Daily closes Test trades 78 52.56% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,channel,"{'net': 66.93, 'pct': 0.669, 'trades': 78, 'dd': 1.22, 'sessions': 78, 'calendar': 78}"
+select,#setup,roc
+grid,roc,"['4, 5, 6', '0.12, 0.15, 0.18']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Lookback 6 · Threshold 0.18
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -0.71% −$70.55 after costs Max drawdown 1.40% Daily closes Test trades 78 41.03% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,roc,"{'net': -70.55, 'pct': -0.705, 'trades': 78, 'dd': 1.4, 'sessions': 78, 'calendar': 78}"
+select,#setup,cusum
+grid,cusum,"['9, 10, 11', '2.4, 3, 3.6']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Volatility period 9 · Trigger 3
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -1.79% −$179.10 after costs Max drawdown 2.19% Daily closes Test trades 78 43.59% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,cusum,"{'net': -179.1, 'pct': -1.791, 'trades': 78, 'dd': 2.19, 'sessions': 78, 'calendar': 78}"
+select,#setup,rsi
+grid,rsi,"['7, 10, 14', '20, 25, 30']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · RSI period 7 · RSI lower 30
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -0.42% −$42.44 after costs Max drawdown 2.53% Daily closes Test trades 78 51.28% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,rsi,"{'net': -42.44, 'pct': -0.424, 'trades': 78, 'dd': 2.53, 'sessions': 78, 'calendar': 78}"
+select,#setup,bollinger
+grid,bollinger,"['13, 14, 15', '1.44, 1.8, 2.16']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Band period 15 · Std deviations 1.44
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -1.29% −$128.90 after costs Max drawdown 2.20% Daily closes Test trades 78 47.44% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,bollinger,"{'net': -128.9, 'pct': -1.289, 'trades': 78, 'dd': 2.2, 'sessions': 78, 'calendar': 78}"
+select,#setup,nr7
+grid,nr7,"['6, 7, 8', '0.1, 0.3, 0.5']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · NR lookback 6 · Stop loss % 0.5
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return 0.06% $6.29 after costs Max drawdown 1.85% Daily closes Test trades 78 43.59% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,nr7,"{'net': 6.29, 'pct': 0.063, 'trades': 78, 'dd': 1.85, 'sessions': 78, 'calendar': 78}"
+select,#setup,adx
+grid,adx,"['24, 25, 26', '0.1, 0.3, 0.5']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · ADX minimum 25 · Stop loss % 0.5
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -0.79% −$78.93 after costs Max drawdown 1.08% Daily closes Test trades 55 41.82% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,adx,"{'net': -78.93, 'pct': -0.789, 'trades': 55, 'dd': 1.08, 'sessions': 78, 'calendar': 78}"
+select,#setup,squeeze
+grid,squeeze,"['2, 3, 4', '0.1, 0.3, 0.5']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Squeeze bars 3 · Stop loss % 0.5
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -0.38% −$37.90 after costs Max drawdown 1.12% Daily closes Test trades 44 45.45% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,squeeze,"{'net': -37.9, 'pct': -0.379, 'trades': 44, 'dd': 1.12, 'sessions': 78, 'calendar': 78}"
+select,#setup,sweep
+grid,sweep,"['0.1, 0.3, 0.5', '0.2, 0.6, 1']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Stop loss % 0.3 · Take profit % 1
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -0.54% −$54.02 after costs Max drawdown 2.29% Daily closes Test trades 78 35.90% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,sweep,"{'net': -54.02, 'pct': -0.54, 'trades': 78, 'dd': 2.29, 'sessions': 78, 'calendar': 78}"
+select,#setup,follow
+grid,follow,"['0.1, 0.3, 0.5', '0.2, 0.6, 1']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Stop loss % 0.5 · Take profit % 1
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return -2.38% −$238.37 after costs Max drawdown 2.98% Daily closes Test trades 78 43.59% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,follow,"{'net': -238.37, 'pct': -2.384, 'trades': 78, 'dd': 2.98, 'sessions': 78, 'calendar': 78}"
+select,#setup,bos
+grid,bos,"['0.1, 0.3, 0.5', '0.2, 0.6, 1']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Stop loss % 0.5 · Take profit % 1
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return 0.74% $74.35 after costs Max drawdown 1.08% Daily closes Test trades 33 51.52% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,bos,"{'net': 74.35, 'pct': 0.744, 'trades': 33, 'dd': 1.08, 'sessions': 78, 'calendar': 78}"
+select,#setup,fvg
+grid,fvg,"['0.1, 0.3, 0.5', '0.2, 0.6, 1']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Stop loss % 0.3 · Take profit % 1
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return 1.46% $146.33 after costs Max drawdown 0.99% Daily closes Test trades 78 42.31% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,fvg,"{'net': 146.33, 'pct': 1.463, 'trades': 78, 'dd': 0.99, 'sessions': 78, 'calendar': 78}"
+select,#setup,block
+grid,block,"['0.1, 0.3, 0.5', '0.2, 0.6, 1']"
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Stop loss % 0.3 · Take profit % 1
+result,#tableNote,19 Dec 2025 – 1 Sept 2026 · 180 of 180 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#metrics,Net return 0.55% $55.28 after costs Max drawdown 1.09% Daily closes Test trades 75 46.67% winners Test sessions 78 / 78 Included / total
+result,#coverage,2 Sept 2026 – 18 Dec 2026. All test sessions included.
+holdout,block,"{'net': 55.28, 'pct': 0.553, 'trades': 75, 'dd': 1.09, 'sessions': 78, 'calendar': 78}"
+verified,Optimizer presets,20
+PASS,grids,

@@ -1,0 +1,30 @@
+Action,Control,Observed output
+open,/,Strata · NIFTY options backtest
+click,[data-market=NSE],NSE
+click,#submit,Run backtest
+result,#caption,RELIANCE · 1 day · 249 bars · Yahoo Finance
+result,#metrics,"Net profit ₹5,965.13 +5.97% Max drawdown −12.09% Peak to trough Win rate 40.00% 2 of 5 trades Profit factor 1.56 Gross profit / loss"
+click,#bench,"Buy & hold ₹129,266.99"
+click,[data-n],30 bars
+click,[data-n],90 bars
+click,[data-n],180 bars
+click,[data-n],All
+click,[data-market=Crypto],Crypto
+click,#submit,Run backtest
+result,#caption,BTCUSDT · 1 day · 365 bars · Binance spot
+result,#metrics,Net profit ₮91.15 +0.91% Max drawdown −19.59% Peak to trough Win rate 25.00% 2 of 8 trades Profit factor 1.04 Gross profit / loss
+click,#bench,"Buy & hold ₮9,366.53"
+click,[data-n],30 bars
+click,[data-n],90 bars
+click,[data-n],180 bars
+click,[data-n],All
+click,[data-market=Forex],Forex
+click,#submit,Run backtest
+result,#caption,EURUSD · 1 day · 257 bars · Yahoo Finance
+result,#metrics,Net profit $663.04 +6.63% Max drawdown −3.88% Peak to trough Win rate 60.00% 3 of 5 trades Profit factor 5.68 Gross profit / loss
+click,#bench,"Buy & hold $11,348.00"
+click,[data-n],30 bars
+click,[data-n],90 bars
+click,[data-n],180 bars
+click,[data-n],All
+PASS,public,

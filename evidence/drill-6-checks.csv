@@ -1,0 +1,8 @@
+﻿source,day,heartbeat,code,label,level,reason,action
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","watch","Monitor","Pass","Latest poll succeeded.",""
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","halt","Entry protection","Blocked","Kill switch active.","Verify fills and exposure at the broker. Keep the halt until reconciliation is complete."
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","pending","Settlement","Pass","No pending orders.",""
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","exposure","Open positions","Pass","0 of 2 positions in use.",""
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","orders","Order limits","Pass","2 of 10 today · max 65 units per order.",""
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","loss","Daily loss","Blocked","The loss limit has been reached.","Keep entries halted. Verify fills, costs and any remaining exposure at the broker."
+"drill-6","2026-12-17","2026-12-17T10:20:51+05:30","strategy","Entry plan","Review","No automated entry plan reported.","For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone."
