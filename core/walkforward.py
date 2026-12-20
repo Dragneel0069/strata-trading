@@ -3,9 +3,10 @@
 import csv
 import io
 import zipfile
+from collections import Counter
 from datetime import date
 from functools import lru_cache
-from math import floor
+from math import floor, isfinite
 from pathlib import Path
 
 from .engine import Bar
@@ -23,22 +24,103 @@ from .strategies import PRICE_STRATEGIES
 ROOT = Path(__file__).resolve().parent.parent
 
 
-@lru_cache(maxsize=1)
-def option_bars_index():
-    """Load 5-minute NIFTY option OHLC bars keyed by (day, expiry, strike_int, side) -> {hm: bar}."""
+def index_options(rows):
+    """No last-row-wins duplicates, invalid OHLC or cross-contract splicing."""
     index = {}
-    path = ROOT / "web" / "intraday" / "option_bars.csv"
-    with path.open(encoding="utf-8-sig", newline="") as fh:
-        reader = csv.DictReader(fh)
-        for row in reader:
-            key = (row["day"], row["expiry"], int(float(row["strike"])), row["side"])
-            index.setdefault(key, {})[row["hm"]] = (
-                float(row["open"]),
-                float(row["high"]),
-                float(row["low"]),
-                float(row["close"]),
-            )
-    return index
+    identities = {}
+    valid_times = {"09:15", *ENTRY_TIMES, "15:15", "15:20", "15:25"}
+    for row in rows:
+        strike = float(row["strike"])
+        lot = int(row["lot"])
+        if (
+            not strike.is_integer()
+            or strike <= 0
+            or lot <= 0
+            or not row["token"].strip()
+            or row["side"] not in {"CE", "PE"}
+        ):
+            raise ValueError("Invalid option identity.")
+        key = (row["day"], row["expiry"], int(strike), row["side"])
+        hm = row["hm"]
+        if hm not in valid_times or row["expiry"] < row["day"]:
+            raise ValueError(f"Invalid option time or expired contract at {key} {hm}")
+        contract = index.setdefault(key, {})
+        identity = (row["token"], lot)
+        if identities.setdefault(key, identity) != identity or hm in contract:
+            raise ValueError(f"Duplicate or inconsistent contract at {key} {hm}")
+        o, h, l, c = (float(row[n]) for n in ("open", "high", "low", "close"))
+        if not (all(map(isfinite, (o, h, l, c))) and 0 < l <= min(o, c) <= max(o, c) <= h):
+            raise ValueError(f"Invalid option OHLC at {key} {hm}")
+        contract[hm] = (o, h, l, c)
+    return index, identities
+
+
+@lru_cache(maxsize=1)
+def option_archive():
+    with (ROOT / "web/intraday/option_bars.csv").open(encoding="utf-8-sig", newline="") as f:
+        return index_options(csv.DictReader(f))
+
+
+def option_bars_index():
+    return option_archive()[0]
+
+
+def option_path(day, entry, side, q, exit_time="15:15"):
+    """Verify the same expiry, strike, token, lot and entire holding window."""
+    key = (day, q["expiry"], int(q["strike"]), side)
+    grid = (*ENTRY_TIMES, "15:15")
+    needed = grid[grid.index(entry) : grid.index(exit_time) + 1]
+    index, identity = option_archive()
+    path = index.get(key)
+    if not path:
+        return None, "no contract candles"
+    if identity[key] != (q["token"], int(q["lot"])):
+        return None, "contract identity mismatch"
+    for hm in needed:
+        if hm not in path:
+            return None, "missing candle " + hm
+    if path[entry][0] != float(q["in_open"]) or (
+        exit_time == "15:15" and (not q["out_open"] or path[exit_time][0] != float(q["out_open"]))
+    ):
+        return None, "inconsistent boundary price"
+    return [(hm, *path[hm]) for hm in needed], None
+
+
+def audit_nifty(by_month=False):
+    """Account for each possible front-expiry entry once, even absent records."""
+    sessions = history()["NIFTY"]
+    book = premiums()
+    totals = Counter()
+    months = {}
+    for day in sorted(sessions):
+        bars, _ = sessions[day]
+        month = months.setdefault(day[:7], Counter())
+        for i, hm in enumerate(ENTRY_TIMES):
+            for side in ("CE", "PE"):
+                q = book.get((day, hm, side, False))
+                if not q or not q["in_open"]:
+                    problem = "missing entry"
+                elif not q["out_open"]:
+                    problem = "missing exit"
+                elif int(q["strike"]) != 50 * int((bars[i].close + 25) / 50):
+                    problem = "strike mismatch"
+                else:
+                    _, problem = option_path(day, hm, side, q)
+                category = problem or "complete"
+                if problem and problem.startswith("missing candle "):
+                    category = "missing candle"
+                totals[category] += 1
+                month[category] += 1
+    result = dict(
+        index_sessions=len(sessions),
+        possible_entries=totals.total(),
+        priced_entries=totals.total() - totals["missing entry"] - totals["missing exit"],
+        complete_paths=totals["complete"],
+        coverage=totals,
+    )
+    if by_month:
+        result["months"] = months
+    return result
 
 
 @lru_cache(maxsize=1)
@@ -166,7 +248,7 @@ def summarize_trades(pnls, capital=100000.0, reasons=None):
         net=round(equity - capital, 2),
         win=round(100.0 * wins / n, 1) if n else None,
         dd=round(worst_dd, 2),
-        pf=pf,
+        pf=pf if pf is not None and isfinite(pf) else None,
     )
     if reasons is not None:
         out["sl"] = reasons.count("sl")
@@ -205,7 +287,6 @@ def evaluate_nifty_sl_tp(
     series = history()["NIFTY"]
     days = sorted(d for d in series if start.isoformat() <= d <= end.isoformat())
     settings = {k: cfg.signal_config(k) for k in cfg.rules if k in PRICE_STRATEGIES}
-    ob = option_bars_index()
     prem = premiums()
     folds = chronological_folds(days, n_folds)
 
@@ -236,20 +317,16 @@ def evaluate_nifty_sl_tp(
             missed_entry += 1
             excluded[d] = "missing entry"
             continue
-        expiry = q["expiry"]
-        strike = int(q["strike"])
         qty = int(q["lot"])
         raw_entry = float(q["in_open"])
         buy = fill_price(raw_entry, True, slip, 0.05)
         if use_bars:
-            contract = ob.get((d, expiry, strike, side), {})
-            needed = grid[grid.index(entry_hm) : grid.index(exit_time) + 1]
-            if any(hm not in contract for hm in needed) or contract[entry_hm][0] != raw_entry:
+            seq, problem = option_path(d, entry_hm, side, q, exit_time)
+            if problem:
                 missing_bars += 1
-                excluded[d] = "incomplete or inconsistent five-minute contract"
+                excluded[d] = problem
                 continue
-            seq = [(hm, *contract[hm]) for hm in needed]
-            timed_exit = contract[exit_time][0]
+            timed_exit = seq[-1][1]
             _, raw_exit, reason = resolve_sl_tp_long(seq, buy, sl_pct, tp_pct, exit_time=exit_time)
         else:
             if not q["out_open"]:
@@ -421,6 +498,11 @@ def walk_forward(
         )
         missing.update(result.get("excluded", {}))
         scores.append(result["daily"])
+    return score_windows(market, candidates, folds, scores, missing, capital)
+
+
+def score_windows(market, candidates, folds, scores, missing, capital):
+    """Select on earlier folds. Score each winner on untouched common sessions."""
     trials = []
     past = []
     pnl = []
@@ -437,8 +519,9 @@ def walk_forward(
                 dict(
                     train_start=past[0],
                     train_end=past[-1],
-                    test_start=usable[0],
-                    test_end=usable[-1],
+                    test_start=fold[0],
+                    test_end=fold[-1],
+                    available_sessions=len(fold),
                     test_sessions=len(usable),
                     selected=winner,
                     training_net=train,

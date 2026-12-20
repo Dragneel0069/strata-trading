@@ -14,7 +14,7 @@ python -m unittest discover -s tests -v
 
 The demo simulates one historical NIFTY trade and one gold trade where data permits. It uses one NIFTY lot and 0.01 gold lots at 100 ounces per lot. Use another database for a new replay because the same session key cannot be executed twice.
 
-To check a paper exit with your own quotes, create `quotes.json` containing `{"NIFTY26D2225600CE": 70}`. The contract name is an example. Paper orders simulate fills at a reference price with slippage. They do not model a resting order queue.
+To check a paper exit with your own quotes, create `quotes.json` containing `{"NIFTY26D2225600CE": 70}`. The contract name is an example. Paper market orders apply adverse slippage to a reference price. Limits assume immediate fills within the stated limit. Resting queues, available size and missed fills are outside this model.
 
 ```sh
 python -m execution.cli --db data/test.sqlite3 order --broker zerodha --symbol NIFTY26D2225600CE --side BUY --qty 65 --price 100 --sl-pct 20 --strategy offline --idempotency-key test-1
@@ -22,7 +22,20 @@ python -m execution.cli --db data/test.sqlite3 monitor --broker zerodha --paper-
 python -m execution.cli --db data/test.sqlite3 status
 ```
 
-A time exit takes precedence if this runs after 15:15 IST. Offline MT5 paper orders need the actual `--contract-size` in underlying units per lot and assume USD profit currency.
+A time exit takes precedence if this runs after 15:15 IST. Offline MT5 paper orders need the actual `--contract-size` in underlying units per lot. Paper FX accounting supports a USD quote currency or a USD base with a symbol beginning with `USD`.
+
+## Transfer a Quant Lab result to paper trading
+
+1. Open `/quant`, set a stop loss, use nearest expiry, disable the research drawdown halt and run the test. Review the excluded dates and the walk-forward windows. Click the combined strategy or a single component in the comparison.
+2. Click **Export paper plan**. Specify NIFTY lots or MT5 lots and an optional maximum spread percentage. Save the JSON file. The example below assumes you saved it as `nifty.json` in the project root.
+3. Run `python -m execution.cli validate-plan --plan nifty.json` for a local check of the rules, parameter values, timing and size. This command does not verify broker availability, instrument listings or margin.
+4. After checking the broker requirements below, start a paper monitor with a dedicated ledger. The monitor needs current broker quotes. An exported file has `"paper_only":true`. The CLI, monitor and strategy reject that plan in live mode. Keep the flag in place.
+
+```sh
+python -m execution.cli --db data/nifty-paper.sqlite3 monitor --broker zerodha --plan nifty.json --max-qty 65 --max-daily-loss 1000
+```
+
+A component export uses one vote from that rule. The combined export keeps the chosen vote threshold. Both carry tuned parameters, entry times and protective percentages. The monitor reads the broker’s current bid and ask. Historical coverage, dates, simulated fees and slippage remain research settings. Confirm the lot size and precise MT5 symbol, including any suffix, before use. A 0.01-lot gold position equals one ounce only if a lot contains 100 ounces. The quantity and loss limits above are examples.
 
 ## Continuous operation
 
@@ -30,22 +43,41 @@ Use a dedicated account and a local SQLite file per broker and mode. All process
 
 - `monitor` polls orders and positions every three seconds by default. Configure `--interval` between one and ten seconds. Without `--plan` it only manages existing exposure. `--once` performs one pass and exits.
 - `--plan` explicitly enables automatic entries for the selected mode. Paper trading with a plan reads broker data and simulates all submissions. An offline quote file cannot be combined with a plan.
-- The monitor uses the 09:15–15:15 IST weekday window for both brokers. It accepts fresh five-minute signals from 09:20 through 15:10. It rejects incomplete sessions and ignores signals over one minute old. Holidays, special sessions and broker maintenance require operator checks.
+- The monitor uses the 09:15–15:15 IST weekday window for both brokers. It accepts fresh five-minute signals from 09:20 through 15:10. It rejects incomplete sessions and ignores signals at least one minute old. Holidays, special sessions and broker maintenance require operator checks.
 - The first eligible signal can start one automated order per mode, broker, market and IST day. The plan uses the same voting rules as Quant Lab. The strategy uses only complete candles and never retries a missed historical signal.
-- NIFTY plans use the index close, nearest 50-point strike, nearest listed expiry, calls on bullish signals and puts on bearish signals. Only long MIS option entries are accepted. Plan size is whole lots. CLI quantities and limits are option units. Orders above the configured single-order freeze bound are rejected. Actual exchange limits can change.
-- Vantage plans use the exact terminal symbol and size in lots. A protective stop is required for live entries. Pending limits and market deals use distinct MT5 operations. MT5 closes specify the confirmed position ticket. The ledger uses deal profit and available commissions, fees and swap. Paper plans require USD-quoted instruments.
+- By default, NIFTY plans use the index close, nearest 50-point strike, nearest listed expiry, calls on bullish signals and puts on bearish signals. Only long MIS option entries are accepted. Plan size is whole lots. CLI quantities and limits are option units. Orders above the configured single-order freeze bound are rejected. Actual exchange limits can change.
+- Vantage plans use the exact terminal symbol and size in lots. A protective stop is required for live entries. Pending limits and market deals use distinct MT5 operations. MT5 closes specify the confirmed position ticket. The ledger uses deal profit and available commissions, fees and swap. For USD-base forex pairs such as USDJPY, paper mode converts marks and realized P&L to dollars at the mark and exit price respectively.
 
-Example paper strategy file `nifty.json` for testing only
+### Optional plan controls
+
+For a manually configured NIFTY paper plan, the following example uses nearest expiry, permits same-day expiry, and requests the at-the-money strike. The spread and premium filters are execution settings. Archived candles cannot validate these filters.
 
 ```json
-{"market":"NIFTY","rules":["sweep","fvg","bos"],"required":2,"size":1,"stop_pct":30}
+{
+  "market": "NIFTY",
+  "rules": ["ema", "rsi"],
+  "required": 2,
+  "parameters": {"fast": 5, "slow": 13},
+  "first_entry": "09:30",
+  "last_entry": "15:10",
+  "size": 1,
+  "stop_pct": 20,
+  "target_pct": 40,
+  "expiry": "nearest",
+  "skip_zero_dte": false,
+  "strike_offset": 0,
+  "max_premium": 200,
+  "max_spread_pct": 1,
+  "paper_only": true
+}
 ```
 
-```sh
-python -m execution.cli --db data/nifty-paper.sqlite3 monitor --broker zerodha --plan nifty.json --max-qty 65 --max-daily-loss 1000
-```
+- `skip_zero_dte` removes contracts expiring today before `expiry` chooses the first (`nearest`) or second (`next`) remaining expiry. The strike uses the NIFTY close rounded to 50 points with ties up. Each offset from −4 to +4 represents 50 points. Positive means further out of the money for either side. A missing or ambiguous contract blocks the trade.
+- `max_premium` caps the NIFTY ask in rupees per unit. If eligible, the monitor uses a buy limit at that ask. Without a cap, it uses a market order with the existing protection setting. The monitor requests cancellation of outstanding automated entries at the first poll 60 seconds after the candle boundary. A fill can still race the cancellation. Only a terminal broker report clears the order.
+- `max_spread_pct` applies to either broker and measures the bid–ask gap as a percentage of the midpoint. Quotes must have both sides and be at most 30 seconds old. The broker adapter checks the spread again before submission. Quotes can change after this check. A rejected signal is skipped. Monitor reports show the votes, direction and chosen instrument when available.
+- A paper monitor can observe different signals and exits from a historical test because broker feeds and intrabar paths vary. NIFTY stops use the bid. Bearish NIFTY signals buy puts. A bearish MT5 signal sells the configured instrument.
 
-For gold, an example plan is `{"market":"XAUUSD","rules":["channel"],"required":1,"size":0.01,"stop_pct":0.3,"target_pct":0.6}`. Use `--broker vantage_mt5` and adjust size and limits to the actual broker specification. Examples illustrate syntax, with no assurance of suitability or profit.
+For gold, an example plan is `{"market":"XAUUSD","rules":["channel"],"required":1,"size":0.01,"stop_pct":0.3,"target_pct":0.6,"paper_only":true}`. Use `--broker vantage_mt5` and adjust size and limits to the actual broker specification. Examples illustrate syntax, with no assurance of suitability or profit.
 
 ## Account checks and live boundaries
 

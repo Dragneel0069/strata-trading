@@ -35,6 +35,8 @@ const fields = [
   'last_entry',
   'slip',
   'halt',
+  'stop_pct',
+  'target_pct',
   'required',
 ];
 let defaults,
@@ -98,9 +100,16 @@ function error(msg = '') {
 function updateMarket() {
   const option = draft.market === 'NIFTY';
   $('contracts').hidden = !option;
+  $('riskHint').textContent = option
+    ? 'Stops use the option premium. Stops, targets and common dates require complete five-minute candles.'
+    : 'Stops and targets use the adjusted entry price. Common dates exclude missing data for every strategy.';
   $('fx').hidden = option;
   $('assumptions').textContent =
-    (option ? '₹1,00,000 start · 1 lot · fees added separately.' : '$10,000 start · ~$9,500 per trade.') +
+    (option
+      ? '₹1,00,000 start · 1 lot · fees added separately.'
+      : draft.market === 'XAUUSD'
+        ? '$10,000 start · 1 oz of spot gold.'
+        : '$10,000 start · ~$9,500 per trade.') +
     ' 1 bp = 0.01%. A halt of 0 disables the limit. Fixed sizing can exhaust capital.';
 }
 function controls() {
@@ -157,7 +166,8 @@ function fresh() {
   return { ...defaults, rules: [...defaults.rules], slip: 5 };
 }
 function setDraft(c, preset = 'custom') {
-  draft = structuredClone(c);
+  draft = { ...defaults, ...structuredClone(c) };
+  $('coverageMode').value = draft.coverage;
   $('template').value = preset;
   controls();
   for (const id of fields) $(id).value = draft[id];
@@ -199,10 +209,21 @@ $('builder').oninput = (e) => {
   if (t.dataset.param !== undefined) {
     const i = +t.dataset.param;
     draft[t.id] = t.valueAsNumber;
-    $('setting' + i).textContent = t.validity.valid ? summary(draft, draft.rules[i]) : 'Check parameters';
+    $('setting' + i).textContent = t.validity.valid
+      ? summary(draft, draft.rules[i])
+      : 'Check parameters';
     $('template').value = 'custom';
+  } else if (t.id === 'coverageMode') {
+    draft.coverage = t.value;
   } else if (fields.includes(t.id)) {
-    draft[t.id] = t.type === 'number' ? t.valueAsNumber : t.id === 'required' ? +t.value : t.value;
+    draft[t.id] =
+      t.type === 'number'
+        ? t.value === ''
+          ? null
+          : t.valueAsNumber
+        : t.id === 'required'
+          ? +t.value
+          : t.value;
     if (t.id === 'market') {
       draft.slip = t.value === 'NIFTY' ? 5 : 1;
       $('slip').value = draft.slip;
@@ -372,7 +393,7 @@ function choose(i) {
     ) +
     metric('Win rate', percent(r.win), r.ledger.filter((t) => t.pnl > 0).length + ' winning trades') +
     metric('Max drawdown', r.trades ? percent(r.dd) : '—', 'Session close') +
-    metric('Trades', r.trades, priced ? r.missed + ' unpriced' : 'No signals');
+    metric('Trades', r.trades, priced ? r.missed + ' excluded' : 'No signals');
   const key = (j) => `<i class="swatch" style="--shade:${color(j)}"></i>${label(results[j].key)}`;
   $('keys').innerHTML = results
     .map(
@@ -387,19 +408,30 @@ function choose(i) {
     .join('');
   const notes = [];
   if (!priced) notes.push('No signals in this window. Try a longer time range or adjust the rules.');
-  if (r.missed) notes.push(`${r.missed} of ${priced} signals lacked a price. Results exclude them.`);
+  if (r.missed)
+    notes.push(r.missed + ' of ' + priced + ' signals excluded. See the signal log for details.');
+  if (c.stop_pct || c.target_pct)
+    notes.push(
+      r.stopped +
+        ' stops · ' +
+        r.targets +
+        ' targets · ' +
+        cash(r.risk_delta) +
+        ' vs time exits on the same trades',
+    );
   if (nifty() && c.expiry === 'mixed') notes.push(`${r.fallback} fills used an alternate expiry.`);
   if (c.market === 'USDINR') notes.push('Partial USD/INR history from 29 Sep 2026.');
   if (r.halt) notes.push('Drawdown halt reached on ' + day(r.halt) + '.');
   if (r.dd >= 100 || r.curve.some((x) => x <= 0))
     notes.push('Fixed sizing continued despite depleted capital.');
   $('coverage').innerHTML =
-    `<div>${icon('info')}<span>${cash(capital, 0)} start · ${cash(r.cost)} costs · ${c.first_entry}–${c.last_entry} IST entries · ${nifty() ? (c.expiry === 'nearest' ? 'Nearest expiry' : 'Mixed expiries') : 'Indicative FX'}</span></div>` +
+    `<div>${icon('info')}<span>${cash(capital, 0)} start · ${cash(r.cost)} costs · ${c.first_entry}–${c.last_entry} IST entries · ${nifty() ? (c.expiry === 'nearest' ? 'Nearest expiry' : 'Mixed expiries') : c.market === 'XAUUSD' ? 'Spot gold · 1 oz' : 'Indicative FX'}</span></div>` +
     (notes.length
       ? `<div class="notice">${icon('circle-alert')}<span>${notes.join(' ')}</span></div>`
       : '');
   $('filter').querySelector('[value=fallback]').disabled = !nifty() || c.expiry !== 'mixed';
   renderLedger();
+  validation();
   chart();
 }
 for (const id of ['rows', 'keys'])
@@ -420,15 +452,18 @@ const filtered = () => {
     .ledger.filter(
       (r) =>
         status === 'all' ||
-        (status === 'unpriced'
-          ? r.status !== 'filled'
-          : status === 'fallback'
-            ? r.fallback
-            : r.status === 'filled'),
+        (['sl', 'tp', 'time'].includes(status)
+          ? r.reason === status
+          : status === 'unpriced'
+            ? r.status !== 'filled'
+            : status === 'fallback'
+              ? r.fallback
+              : r.status === 'filled'),
     )
     .reverse();
 };
 const priceSources = {
+  xau: 'Archived spot XAU/USD',
   tt: 'India index options · 1 min',
   ub: 'Upstox via umangbhm · 1 min',
   mb: 'Upstox via manishbaliii · 1 min',
@@ -447,7 +482,7 @@ function renderLedger() {
       .slice(offset, offset + 8)
       .map(
         (r, j) =>
-          `<tr data-log="${offset + j}"><td><button type="button">${day(r.day)}</button></td><td>${side(r)}</td><td>${r.entry}</td><td>${r.exit}</td>${r.status === 'filled' ? `<td>${quote(r.buy)}</td><td>${quote(r.sell)}</td><td class="${tone(r.pnl)}">${cash(r.pnl)}</td>` : `<td colspan="3" class="warn">${r.status}</td>`}<td>${icon('chevron-right')}</td></tr>`,
+          `<tr data-log="${offset + j}"><td><button type="button">${day(r.day)}</button></td><td>${side(r)}</td><td>${r.entry}</td><td>${r.exit}${r.reason === 'sl' ? ' · SL' : r.reason === 'tp' ? ' · TP' : ''}</td>${r.status === 'filled' ? `<td>${quote(r.buy)}</td><td>${quote(r.sell)}</td><td class="${tone(r.pnl)}">${cash(r.pnl)}</td>` : `<td colspan="3" class="warn">${r.status}</td>`}<td>${icon('chevron-right')}</td></tr>`,
       )
       .join('') || '<tr><td colspan="8" class="empty">No signals match this filter.</td></tr>';
   $('count').textContent = entries.length
@@ -493,8 +528,13 @@ $('ledger').onclick = (e) => {
         : `<p>Only ${label(current().key)} determines this trade. Other votes are shown for context.</p>`) +
       (t.expiry ? pair('Expiry', day(t.expiry) + (t.fallback ? ' · alternate' : '')) : '') +
       pair('Price source', priceSources[t.source] || t.source || 'Unavailable') +
-      pair('Planned entry / exit', t.entry + ' / ' + t.exit + ' IST') +
-      (t.entry_print ? pair('Observed prints', t.entry_print + ' / ' + t.exit_print) : '') +
+      (t.reason
+        ? pair('Exit rule', { sl: 'Stop loss', tp: 'Target', time: 'Session close' }[t.reason])
+        : '') +
+      pair('Entry / exit bar', t.entry + ' / ' + t.exit + ' IST') +
+      (t.entry_print && t.exit_print
+        ? pair('Observed prints', t.entry_print + ' / ' + t.exit_print)
+        : '') +
       (t.status !== 'filled'
         ? `<p class="warn">Skipped · ${t.status}. No P&amp;L recorded.</p>`
         : pair('Units', t.qty) +
@@ -508,7 +548,9 @@ $('ledger').onclick = (e) => {
 function csv(name, rows) {
   const cols = [...new Set(rows.flatMap(Object.keys))];
   const encode = (v) => '"' + String(v ?? '').replaceAll('"', '""') + '"';
-  const text = [cols.join(','), ...rows.map((o) => cols.map((k) => encode(o[k])).join(','))].join('\r\n');
+  const text = [cols.join(','), ...rows.map((o) => cols.map((k) => encode(o[k])).join(','))].join(
+    '\r\n',
+  );
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\uFEFF', text], { type: 'text/csv;charset=utf-8' }));
   a.download = `Strata-${result.config.market}-${name}.csv`;
@@ -543,6 +585,8 @@ $('exportTrades').onclick = () =>
       signal_close: t.signal_close,
       entry: t.entry,
       exit: t.exit,
+      exit_reason: t.reason,
+      matched_time_exit_pnl: t.baseline_pnl,
       contract_expiry: expiry,
       strike: t.strike,
       token: t.token,
@@ -568,11 +612,11 @@ $('help').onclick = $('method').onclick = () =>
     'How Quant Lab works',
     `
 <h3>Build a rule</h3><p>Choose a starting point or a single signal. Open the settings beneath a signal to change its parameters. Set how many signals must agree. A tied vote is skipped. Each comparison runs independently. Select a chart label or table row to see that strategy’s signal log.</p>
-<h3>Execution</h3><p>Indicators start fresh at 09:15 IST every day. The first eligible five-minute close determines direction. Entry uses the next bar open and the exit uses the 15:15 IST open. The log lists planned times. A missing entry or exit skips that signal for the day. Missing prices can bias results.</p>
+<h3>Execution</h3><p>Indicators start fresh at 09:15 IST every day. The first eligible five-minute close determines direction. Entry uses the next bar open and the scheduled exit uses the 15:15 IST open unless an earlier stop or target triggers. The log lists planned times. A missing entry or exit skips that signal for the day. Missing prices can bias results.</p>
 <h3>NIFTY 50 options</h3><p>Buy one lot of the nearest listed at-the-money call for bullish signals or put for bearish signals. Strike uses the index close. Both trades exit the same contract. Mixed expiries can use an archived later contract (*) if the nearest entry is unavailable. Public Upstox, Kite and tick data supply premiums. Some ticks are a few seconds after the target. NSE contract files identify listings.</p>
 <p>Default slippage is 5 basis points per side with adverse ₹0.05 tick rounding. Estimated fees include ₹20 per order, transaction charges, GST, stamp duty and date-dependent STT.</p>
-<h3>Forex</h3><p>Trade long or short with roughly $9,500 exposure and 1 basis point of adverse costs per side by default. Prices are indicative, from OANDA-labelled public data and Yahoo Finance. Vantage execution and variable spreads can differ. USD/INR history is partial.</p>
-<h3>Risk and data limits</h3><p>Fixed size ignores funding limits. Drawdowns use daily balances and can exceed 100%. A positive halt stops future entries after the limit is reached. The loss on the triggering trade can exceed the limit. No intraday stops are simulated.</p><p>The archive spans 19 Dec 2025 to 18 Dec 2026. Templates illustrate rules. Testing many settings on the same data can overfit. Reserve separate dates for validation.</p>
+<h3>Spot gold and forex</h3><p>XAU/USD uses one ounce of spot gold. Forex trades go long or short with roughly $9,500 exposure and 1 basis point of adverse costs per side by default. Prices are indicative, from OANDA-labelled public data and Yahoo Finance. Vantage execution and variable spreads can differ. USD/INR history is partial.</p>
+<h3>Risk and data limits</h3><p>Fixed size ignores funding limits. Drawdowns use daily balances and can exceed 100%. A positive halt stops future entries after the limit is reached. The loss on the triggering trade can exceed the limit. Optional stops and targets use five-minute highs and lows. An opening gap fills at the open. Stops take priority when both levels are crossed in one bar. The 15:15 candle contributes only its open.</p><p>The archive spans 19 Dec 2025 to 18 Dec 2026. Templates illustrate rules. Testing many settings on the same data can overfit. Reserve separate dates for validation.</p>
 <a class="link" href="/static/intraday/report.html">See the study and data sources ↗</a>`,
   );
 async function start() {
@@ -637,3 +681,118 @@ start().catch((e) => {
   error(e.message);
   $('busy').hidden = true;
 });
+
+function validation() {
+  const v = result.validation;
+  const n = Object.keys(result.excluded).length;
+  const kept = result.days.length - n;
+  $('excludedDates').textContent = n ? 'Download ' + n + ' excluded dates' : 'No dates excluded';
+  $('excludedDates').disabled = !n;
+  $('foldPanel').hidden = $('downloadFolds').hidden = !!v.unavailable;
+  $('validationStats').hidden = !!v.unavailable;
+  $('validationNote').textContent =
+    v.unavailable ||
+    'The first window ranks the strategies. Each later window tests the strategy with the highest net P&L on all earlier common dates. No-signal days count as zero.';
+  if (v.unavailable) return;
+  if (n)
+    $('validationNote').textContent +=
+      ' Missing prices exclude the entire date from this test and can bias results.';
+  const a = v.out_of_sample;
+  $('validationStats').innerHTML =
+    metric('Out-of-sample net', a.trades ? cash(a.net) : '—', a.trades + ' trades', tone(a.net)) +
+    metric('Test drawdown', percent(a.dd), 'Session close') +
+    metric('Common dates', kept + ' / ' + result.days.length, 'Across all windows');
+  $('foldRows').innerHTML = v.folds
+    .map(
+      (f) =>
+        `<tr><td>${day(f.train_end)}</td><td>${day(f.test_start, false)} – ${day(f.test_end)}</td><td>${label(v.candidates[f.selected])}</td><td>${f.test_sessions} / ${f.available_sessions}</td><td>${f.results.trades}</td><td class="${tone(f.results.net)}">${cash(f.results.net)}</td></tr>`,
+    )
+    .join('');
+}
+$('downloadFolds').onclick = () =>
+  csv(
+    'walk-forward',
+    result.validation.folds.map((f) => ({
+      ...metadata(),
+      train_from: f.train_start,
+      train_to: f.train_end,
+      test_from: f.test_start,
+      test_to: f.test_end,
+      common_test_sessions: f.test_sessions,
+      total_test_sessions: f.available_sessions,
+      selected: result.validation.candidates[f.selected],
+      ...Object.fromEntries(
+        result.validation.candidates.map((k, i) => ['training_net_' + k, f.training_net[i]]),
+      ),
+      ...f.results,
+    })),
+  );
+$('excludedDates').onclick = () =>
+  csv(
+    'excluded',
+    Object.entries(result.excluded).flatMap(([d, rows]) =>
+      Object.entries(rows).map(([k, reason]) => {
+        const entry = result.results.find((s) => s.key === k)?.ledger.find((t) => t.day === d);
+        return {
+          day: d,
+          market: result.config.market,
+          key: k,
+          reason,
+          entry_ist: entry?.entry,
+          side: entry?.side,
+          expiry: entry?.expiry,
+          strike: entry?.strike,
+          token: entry?.token,
+        };
+      }),
+    ),
+  );
+$('paperPlan').onclick = () => {
+  const config = structuredClone(result.config),
+    selected = current().key;
+  if (!config.stop_pct || config.halt || config.expiry !== 'nearest') {
+    modal(
+      'Export paper plan',
+      '<p>Set a stop loss, choose nearest expiry and turn off the research drawdown halt. Run the backtest again to export the tested settings.</p>',
+    );
+    return;
+  }
+  modal(
+    'Export paper plan',
+    `<form id="planForm">
+ <h3>${marketName(config.market)} · ${label(selected)}</h3>
+ <p>The file uses the last completed run. It contains the selected signals, parameters, entry times and exits. The monitor uses current broker quotes and the lot size below. Historical costs and dates stay in Quant Lab.</p>
+ <div class="double"><div><label for="planSize">${nifty() ? 'NIFTY lots' : 'MT5 lots'}</label><input type="number" id="planSize" min="${nifty() ? 1 : 0.0001}" step="${nifty() ? 1 : 'any'}" required value="${nifty() ? 1 : 0.01}"/></div>
+ <div><label for="planSpread">Max spread %</label><input type="number" id="planSpread" min="0.001" max="99" step="any" placeholder="Optional"/></div></div>
+ <p>Paper trading only. Downloading a plan starts no service and sends no orders.</p>
+ <p class="warn" role="alert" id="planError"></p>
+ <button type="submit" class="primary">Download JSON</button></form>`,
+  );
+  $('planForm').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('/api/quant/paper-plan', {
+        method: 'POST',
+        headers: { 'X-Workspace': sid, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          config,
+          selected,
+          size: $('planSize').valueAsNumber,
+          max_spread_pct: $('planSpread').valueAsNumber || null,
+        }),
+      });
+      const plan = await response.json();
+      if (!response.ok || plan.paper_only !== true) throw Error(plan.error || 'Plan validation failed.');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' }),
+      );
+      a.download = 'Strata-' + config.market + '-' + selected + '-paper.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      $('modal').close();
+    } catch (err) {
+      if ($('planError')) $('planError').textContent = err.message;
+    }
+  };
+};

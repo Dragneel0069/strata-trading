@@ -44,6 +44,7 @@ def signal_from_bars(
     day=None,
     *,
     replay=False,
+    parameters=None,
 ):
     """Only completed bars. For streaming, emit the first signal on its closing bar only."""
     if not bars:
@@ -66,6 +67,7 @@ def signal_from_bars(
         end=d,
         first_entry=first_entry,
         last_entry=last_entry,
+        **(parameters or {}),
     )
     settings = {k: cfg.signal_config(k) for k in cfg.rules if k in PRICE_STRATEGIES}
     hit = decisions(bars, cfg, settings, closed_only=not replay).get(
@@ -130,7 +132,7 @@ class ExecutionEngine:
                 and self.live
                 and (
                     self.now().astimezone(IST).strftime("%H:%M") >= "15:15"
-                    or (req.valid_until and self.now() > datetime.fromisoformat(req.valid_until))
+                    or (req.valid_until and self.now() >= datetime.fromisoformat(req.valid_until))
                 )
             ):
                 result = reject("Entry expired during preflight.")
@@ -186,7 +188,7 @@ class ExecutionEngine:
                 return reject("Over size limit.")
         if req.valid_until:
             stamp = datetime.fromisoformat(req.valid_until)
-            if stamp.tzinfo is None or now > stamp:
+            if stamp.tzinfo is None or now >= stamp:
                 return reject("Stale signal.")
         if any(
             sum(v is not None for v in levels) > 1

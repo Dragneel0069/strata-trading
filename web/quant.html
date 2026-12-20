@@ -69,6 +69,7 @@
             <div class="select">
               <select id="market">
                 <option value="NIFTY">NIFTY 50 options</option>
+                <option value="XAUUSD">XAU/USD · spot</option>
                 <optgroup label="Forex · spot">
                   <option value="EURUSD">EUR/USD</option>
                   <option value="GBPUSD">GBP/USD</option>
@@ -95,7 +96,7 @@
           </div>
           <div id="fx" hidden><label>Position</label><span>Long / short</span></div>
           <div class="timing">
-            <span><i data-icon="clock-3"></i>5 min bars</span><span>Exit 15:15 IST</span>
+            <span><i data-icon="clock-3"></i>5 min bars</span><span>Flat by 15:15 IST</span>
           </div>
         </div>
         <div class="desk">
@@ -123,6 +124,40 @@
                 <label for="required">Entry rule</label>
                 <div class="select"><select id="required"></select></div>
                 <p class="hint" id="logic"></p>
+              </div>
+              <div class="riskControls">
+                <div class="double">
+                  <div>
+                    <label for="stop_pct">Stop loss %</label
+                    ><input
+                      id="stop_pct"
+                      type="number"
+                      min="0.001"
+                      max="99.999"
+                      step="any"
+                      placeholder="Off"
+                    />
+                  </div>
+                  <div>
+                    <label for="target_pct">Target %</label
+                    ><input
+                      id="target_pct"
+                      type="number"
+                      min="0.001"
+                      max="99.999"
+                      step="any"
+                      placeholder="Off"
+                    />
+                  </div>
+                </div>
+                <label for="coverageMode">Price coverage</label>
+                <div class="select">
+                  <select id="coverageMode">
+                    <option value="available">Available dates per strategy</option>
+                    <option value="common">Common dates across strategies</option>
+                  </select>
+                </div>
+                <p class="hint" id="riskHint"></p>
               </div>
               <details id="more">
                 <summary>
@@ -194,7 +229,7 @@
                       <tr>
                         <th>Strategy</th>
                         <th>Trades</th>
-                        <th>Unpriced</th>
+                        <th>Excluded</th>
                         <th>Win rate</th>
                         <th>Max DD</th>
                         <th>Net P&amp;L</th>
@@ -205,6 +240,37 @@
                   </table>
                 </div>
               </section>
+              <section class="panel validation">
+                <div class="lineup">
+                  <h2>Walk-forward test</h2>
+                  <button type="button" id="downloadFolds" class="link">
+                    <i data-icon="download"></i>CSV
+                  </button>
+                </div>
+                <div class="verifyGrid" id="validationStats"></div>
+                <p class="hint" id="validationNote"></p>
+                <div class="pan" id="foldPanel">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Prior data through</th>
+                        <th>Test window</th>
+                        <th>Selected strategy</th>
+                        <th>Common dates</th>
+                        <th>Trades</th>
+                        <th>Net P&amp;L</th>
+                      </tr>
+                    </thead>
+                    <tbody id="foldRows"></tbody>
+                  </table>
+                </div>
+                <div class="lineup checks">
+                  <button type="button" id="excludedDates" class="link"></button>
+                  <button type="button" id="paperPlan" class="secondary small">
+                    <i data-icon="file-down"></i>Export paper plan
+                  </button>
+                </div>
+              </section>
               <section class="panel log">
                 <div class="lineup">
                   <h2>Signal log</h2>
@@ -213,7 +279,10 @@
                       <select id="filter" aria-label="Filter signal log">
                         <option value="all">All signals</option>
                         <option value="filled">Filled</option>
-                        <option value="unpriced">Unpriced</option>
+                        <option value="sl">Stop loss</option>
+                        <option value="tp">Target</option>
+                        <option value="time">Time exit</option>
+                        <option value="unpriced">Excluded</option>
                         <option value="fallback">Alternate expiry</option>
                       </select>
                     </div>

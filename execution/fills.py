@@ -124,6 +124,12 @@ def apply_report(ledger, row, result, max_loss):
                 * qty
                 * pos.contract_size
             )
+            if (
+                row["mode"] == "dry_run"
+                and req.broker == "vantage_mt5"
+                and req.symbol.startswith("USD")
+            ):
+                gross /= price
             if not isfinite(gross):
                 raise ValueError("Invalid realized profit.")
             pnl = pos.realized_pnl + (gross - row["gross"]) - (fees - row["fees"])
