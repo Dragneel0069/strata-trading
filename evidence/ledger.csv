@@ -1,0 +1,48 @@
+Action,Control,Observed output
+open,/monitor,Trading monitor · Strata
+click,#viewLedger,Broker ledger
+result,#health,Stale
+result,#records,Session Symbol Side Status Filled Requested Price Fees Exit rule 2026-12-17 NIFTY26D2225550PE BUY SUBMITTED 0 65 — 0 — 2026-12-17 NIFTY26D2225550CE BUY FILLED 65 65 181.6 28.92 — 2026-12-17 NIFTY26D2225650CE SELL FILLED 65 65 158.3 43.36 time 2026-12-17 NIFTY26D2225650CE BUY FILLED 65 65 168.8 28.54 —
+result,#balance,Realized today ₹0.00 Floating P&L — Open positions 1 Pending orders 1
+result,#pending,Pending Side Qty Filled Status Cancel sent NIFTY26D2225550PE BUY 65 0 SUBMITTED 0
+result,#verdict,Blocked
+result,#alerts,"Monitor Stale · no reliable heartbeat. Inspect the CLI and confirm positions at the broker before restarting. Blocked Entry protection No active halt for this mode. Pass Settlement 1 unresolved order(s). Verify each order and partial fill. A cancellation request is not a confirmed cancellation. Do not resubmit. Blocked Open positions 1 overdue · 0 without a stop. Check the broker’s open quantity and protection immediately. Verify any exit before recovery. Blocked Order limits Incomplete order limits. Check the monitor version, daily order cap and maximum size. Blocked Daily loss A current mark or daily loss limit is missing. Restore the quote feed and confirm the loss limit. Unpriced exposure may still move. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+result,#alerts,"Monitor Stale · no reliable heartbeat. Inspect the CLI and confirm positions at the broker before restarting. Blocked Entry protection No active halt for this mode. Pass Settlement 1 unresolved order(s). Verify each order and partial fill. A cancellation request is not a confirmed cancellation. Do not resubmit. Blocked Open positions 1 overdue · 0 without a stop. Check the broker’s open quantity and protection immediately. Verify any exit before recovery. Blocked Order limits Incomplete order limits. Check the monitor version, daily order cap and maximum size. Blocked Daily loss A current mark or daily loss limit is missing. Restore the quote feed and confirm the loss limit. Unpriced exposure may still move. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+click,#onlyAlerts,Alerts only (6)
+result,#alerts,"Monitor Stale · no reliable heartbeat. Inspect the CLI and confirm positions at the broker before restarting. Blocked Settlement 1 unresolved order(s). Verify each order and partial fill. A cancellation request is not a confirmed cancellation. Do not resubmit. Blocked Open positions 1 overdue · 0 without a stop. Check the broker’s open quantity and protection immediately. Verify any exit before recovery. Blocked Order limits Incomplete order limits. Check the monitor version, daily order cap and maximum size. Blocked Daily loss A current mark or daily loss limit is missing. Restore the quote feed and confirm the loss limit. Unpriced exposure may still move. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+click,#onlyAlerts,All checks
+click,#exportChecks,Checks CSV
+download,zerodha-dry_run-checks.csv,7 rows 8 columns
+click,#recoveryHelp,Recovery checklist
+result,#checklist,"Recovery checklist Zerodha · Paper · Blocked at last check Keep new entries paused. A process restart alone cannot close a broker position. Compare the broker's open orders, partial fills, positions and stops with the ledger. Verify any missing exit directly at the broker. Resolve uncertain orders before retrying. Preserve the original database and order references. Check the feed, account and session. Restart the monitor with the same ledger and mode after reviewing any actions it can take. Confirm the next heartbeat and all settlements. Keep the halt if the daily loss limit was reached. The browser cannot send orders or reset the kill switch. The drill uses a separate temporary ledger."
+click,#closeRecovery,Close checklist
+capture,ledger.jpg,
+select,#poll,0
+click,#refresh,Refresh
+result,#health,Stale
+click,#exportLedger,Export CSV
+download,zerodha-dry_run-orders.csv,4 rows 11 columns
+click,#dailyTab,Daily results
+result,#records,Session Closed Wins Realized P&L 2026-12-17 1 0 -783.32
+click,#exportLedger,Export CSV
+download,zerodha-dry_run-daily.csv,1 rows 4 columns
+click,#ordersTab,Orders
+select,#broker,vantage_mt5
+result,#records,Session Symbol Side Status Filled Requested Price Fees Exit rule 2026-12-18 XAUUSD SELL FILLED 0.01 0.01 3667.04573 0 sl 2026-12-18 XAUUSD BUY FILLED 0.01 0.01 3678.44781 0 —
+select,#mode,live
+result,#context,"Live · 2026-12-21 IST · No active heartbeat · 0 reported issues · Manual snapshot, refresh to update"
+result,#scope,Vantage MT5 · Live · 2026-12-21 IST · Local checks only
+result,#alerts,"Monitor Stopped · no reliable heartbeat. Inspect the CLI and confirm positions at the broker before restarting. Blocked Entry protection No active halt for this mode. Pass Settlement No pending orders. Pass Open positions Position cap unavailable. Start a matching monitor and check the configured maximum positions. Blocked Order limits Incomplete order limits. Check the monitor version, daily order cap and maximum size. Blocked Daily loss A current mark or daily loss limit is missing. Restore the quote feed and confirm the loss limit. Unpriced exposure may still move. Blocked Intraday window Outside weekday 09:15–15:15 IST. Wait for the next trading session. Verify holidays and broker availability. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+result,#records,No records in this broker and mode.
+select,#mode,dry_run
+result,#context,"Paper · 2026-12-21 IST · No active heartbeat · 0 reported issues · Manual snapshot, refresh to update"
+select,#broker,zerodha
+result,#health,Stale
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+click,#viewPaper,Paper replay
+PASS,ledger,

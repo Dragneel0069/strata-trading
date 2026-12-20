@@ -1,0 +1,1018 @@
+Action,Control,Observed output
+open,/quant,Quant Lab · Strata
+click,#ledger button,18 Dec 2026
+result,#modalTitle,18 Dec 2026 · 25750 PE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 25729.75 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 22 Dec 2026 Price source Upstox · 5 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 131.40 / 76.00 Adjusted entry / exit 131.50 / 75.95 Total costs incl. fees ₹70.28 Net P&L −₹3,671.28 Closing balance ₹1,30,650.55"
+click,#closeModal,Close
+click,#ledger button,17 Dec 2026
+result,#modalTitle,17 Dec 2026 · 25600 PE
+result,#content,"Combined signal · NIFTY options 11:55–12:00 IST signal bar · close 25616.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 22 Dec 2026 Price source Upstox · 5 min Exit rule Session close Entry / exit bar 12:00 / 15:15 IST Units 65 Raw entry / exit 128.35 / 111.30 Adjusted entry / exit 128.45 / 111.20 Total costs incl. fees ₹77.84 Net P&L −₹1,186.09 Closing balance ₹1,34,321.83"
+click,#closeModal,Close
+click,#ledger button,16 Dec 2026
+result,#modalTitle,16 Dec 2026 · 25750 CE
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 25730.05 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 22 Dec 2026 Price source Upstox · 5 min Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Units 65 Raw entry / exit 183.40 / 158.40 Adjusted entry / exit 183.50 / 158.30 Total costs incl. fees ₹85.33 Net P&L −₹1,710.33 Closing balance ₹1,35,507.92"
+click,#closeModal,Close
+click,#ledger button,15 Dec 2026
+result,#modalTitle,15 Dec 2026 · 25900 PE
+result,#content,"Combined signal · NIFTY options 12:15–12:20 IST signal bar · close 25912.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 15 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 12:20 / 15:15 IST Observed prints 12:20:00 / 15:15:00 Units 65 Raw entry / exit 34.40 / 1.60 Adjusted entry / exit 34.45 / 1.55 Total costs incl. fees ₹54.90 Net P&L −₹2,186.90 Closing balance ₹1,37,218.25"
+click,#closeModal,Close
+click,#ledger button,14 Dec 2026
+result,#modalTitle,14 Dec 2026 · 25850 CE
+result,#content,"Combined signal · NIFTY options 12:00–12:05 IST signal bar · close 25842.25 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 15 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 12:05 / 15:15 IST Observed prints 12:05:00 / 15:15:00 Units 65 Raw entry / exit 96.45 / 105.25 Adjusted entry / exit 96.50 / 105.15 Total costs incl. fees ₹72.91 Net P&L ₹499.09 Closing balance ₹1,39,405.15"
+click,#closeModal,Close
+click,#ledger button,11 Dec 2026
+result,#modalTitle,11 Dec 2026 · 25750 PE
+result,#content,"Combined signal · NIFTY options 12:15–12:20 IST signal bar · close 25746.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 15 Dec 2026 Price source Unavailable Entry / exit bar 12:20 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,38,906.06"
+click,#closeModal,Close
+click,#ledger button,10 Dec 2026
+result,#modalTitle,10 Dec 2026 · 25800 CE
+result,#content,"Combined signal · NIFTY options 13:05–13:10 IST signal bar · close 25822.95 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 15 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 13:10 / 15:15 IST Observed prints 13:10:01 / 15:15:01 Units 65 Raw entry / exit 185.20 / 152.00 Adjusted entry / exit 185.30 / 151.90 Total costs incl. fees ₹84.59 Net P&L −₹2,242.59 Closing balance ₹1,38,906.06"
+click,#closeModal,Close
+click,#ledger button,9 Dec 2026
+result,#modalTitle,9 Dec 2026 · 25900 CE
+result,#content,"Combined signal · NIFTY options 13:10–13:15 IST signal bar · close 25899.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 15 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 13:15 / 15:15 IST Observed prints 13:15:01 / 15:15:00 Units 65 Raw entry / exit 216.85 / 239.65 Adjusted entry / exit 217.00 / 239.50 Total costs incl. fees ₹102.95 Net P&L ₹1,379.05 Closing balance ₹1,41,148.65"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,8 Dec 2026
+result,#modalTitle,8 Dec 2026 · 26100 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 26077.60 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 8 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Observed prints 10:25:01 / 15:15:00 Units 65 Raw entry / exit 60.85 / 160.65 Adjusted entry / exit 60.90 / 160.55 Total costs incl. fees ₹78.77 Net P&L ₹6,408.23 Closing balance ₹1,39,769.60"
+click,#closeModal,Close
+click,#ledger button,7 Dec 2026
+result,#modalTitle,7 Dec 2026 · 25750 PE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 25774.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 8 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Observed prints 11:05:00 / 15:15:01 Units 65 Raw entry / exit 81.90 / 43.05 Adjusted entry / exit 81.95 / 43.00 Total costs incl. fees ₹61.47 Net P&L −₹2,586.72 Closing balance ₹1,33,361.37"
+click,#closeModal,Close
+click,#ledger button,4 Dec 2026
+result,#modalTitle,4 Dec 2026 · 25700 CE
+result,#content,"Combined signal · NIFTY options 14:25–14:30 IST signal bar · close 25681.20 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 8 Dec 2026 Price source Unavailable Entry / exit bar 14:30 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,35,948.09"
+click,#closeModal,Close
+click,#ledger button,3 Dec 2026
+result,#modalTitle,3 Dec 2026 · 25650 PE
+result,#content,"Combined signal · NIFTY options 11:20–11:25 IST signal bar · close 25654.50 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 8 Dec 2026 Price source Unavailable Entry / exit bar 11:25 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,35,948.09"
+click,#closeModal,Close
+click,#ledger button,2 Dec 2026
+result,#modalTitle,2 Dec 2026 · 25550 CE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 25560.85 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 8 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Observed prints 10:50:00 / 15:15:01 Units 65 Raw entry / exit 232.70 / 248.70 Adjusted entry / exit 232.85 / 248.55 Total costs incl. fees ₹104.55 Net P&L ₹935.45 Closing balance ₹1,35,948.09"
+click,#closeModal,Close
+click,#ledger button,1 Dec 2026
+result,#modalTitle,1 Dec 2026 · 25850 CE
+result,#content,"Combined signal · NIFTY options 11:25–11:30 IST signal bar · close 25873.50 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 1 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:30 / 15:15 IST Observed prints 11:30:01 / 15:15:00 Units 65 Raw entry / exit 64.20 / 168.65 Adjusted entry / exit 64.25 / 168.55 Total costs incl. fees ₹79.87 Net P&L ₹6,709.38 Closing balance ₹1,35,012.64"
+click,#closeModal,Close
+click,#ledger button,30 Nov 2026
+result,#modalTitle,30 Nov 2026 · 25850 PE
+result,#content,"Combined signal · NIFTY options 12:00–12:05 IST signal bar · close 25868.90 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 1 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 12:05 / 15:15 IST Observed prints 12:05:00 / 15:15:01 Units 65 Raw entry / exit 90.00 / 42.70 Adjusted entry / exit 90.05 / 42.65 Total costs incl. fees ₹61.66 Net P&L −₹3,136.16 Closing balance ₹1,28,303.26"
+click,#closeModal,Close
+click,#ledger button,27 Nov 2026
+result,#modalTitle,27 Nov 2026 · 25750 CE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 25768.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 1 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Observed prints 10:35:00 / 15:15:00 Units 65 Raw entry / exit 163.00 / 84.15 Adjusted entry / exit 163.10 / 84.10 Total costs incl. fees ₹72.23 Net P&L −₹5,197.48 Closing balance ₹1,31,439.42"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,26 Nov 2026
+result,#modalTitle,26 Nov 2026 · 25900 PE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 25906.35 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 1 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Observed prints 10:30:00 / 15:15:01 Units 65 Raw entry / exit 195.50 / 158.80 Adjusted entry / exit 195.60 / 158.70 Total costs incl. fees ₹85.74 Net P&L −₹2,471.24 Closing balance ₹1,36,636.90"
+click,#closeModal,Close
+click,#ledger button,25 Nov 2026
+result,#modalTitle,25 Nov 2026 · 25850 PE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 25839.15 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 1 Dec 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Observed prints 10:40:01 / 15:15:01 Units 65 Raw entry / exit 216.40 / 230.00 Adjusted entry / exit 216.55 / 229.85 Total costs incl. fees ₹101.73 Net P&L ₹782.27 Closing balance ₹1,39,108.14"
+click,#closeModal,Close
+click,#ledger button,23 Nov 2026
+result,#modalTitle,23 Nov 2026 · 25550 CE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 25571.30 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 23 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Observed prints 10:55:00 / 15:15:01 Units 65 Raw entry / exit 79.10 / 2.15 Adjusted entry / exit 79.15 / 2.10 Total costs incl. fees ₹56.28 Net P&L −₹5,058.03 Closing balance ₹1,38,325.87"
+click,#closeModal,Close
+click,#ledger button,20 Nov 2026
+result,#modalTitle,20 Nov 2026 · 25550 PE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 25557.20 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 23 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Observed prints 10:50:01 / 15:15:01 Units 65 Raw entry / exit 125.05 / 39.70 Adjusted entry / exit 125.15 / 39.65 Total costs incl. fees ₹65.56 Net P&L −₹5,613.31 Closing balance ₹1,43,383.90"
+click,#closeModal,Close
+click,#ledger button,19 Nov 2026
+result,#modalTitle,19 Nov 2026 · 25300 PE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 25314.60 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 23 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Observed prints 10:55:00 / 15:15:01 Units 65 Raw entry / exit 127.95 / 54.80 Adjusted entry / exit 128.05 / 54.75 Total costs incl. fees ₹67.53 Net P&L −₹4,822.28 Closing balance ₹1,48,997.21"
+click,#closeModal,Close
+click,#ledger button,18 Nov 2026
+result,#modalTitle,18 Nov 2026 · 25200 CE
+result,#content,"Combined signal · NIFTY options 12:30–12:35 IST signal bar · close 25202.40 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 23 Nov 2026 Price source Unavailable Entry / exit bar 12:35 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,53,819.49"
+click,#closeModal,Close
+click,#ledger button,17 Nov 2026
+result,#modalTitle,17 Nov 2026 · 25450 PE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 25429.35 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 17 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Observed prints 11:10:00 / 15:15:01 Units 65 Raw entry / exit 60.00 / 30.65 Adjusted entry / exit 60.05 / 30.60 Total costs incl. fees ₹59.28 Net P&L −₹1,967.03 Closing balance ₹1,53,819.49"
+click,#closeModal,Close
+click,#ledger button,16 Nov 2026
+result,#modalTitle,16 Nov 2026 · 25200 CE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 25216.55 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 17 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Observed prints 10:35:01 / 15:15:01 Units 65 Raw entry / exit 110.20 / 109.70 Adjusted entry / exit 110.30 / 109.60 Total costs incl. fees ₹77.11 Net P&L −₹109.61 Closing balance ₹1,55,786.52"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,13 Nov 2026
+result,#modalTitle,13 Nov 2026 · 25250 PE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 25229.45 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 17 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Observed prints 10:45:01 / 15:15:01 Units 65 Raw entry / exit 160.65 / 192.80 Adjusted entry / exit 160.75 / 192.70 Total costs incl. fees ₹88.96 Net P&L ₹2,000.79 Closing balance ₹1,55,896.13"
+click,#closeModal,Close
+click,#ledger button,12 Nov 2026
+result,#modalTitle,12 Nov 2026 · 25300 CE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 25296.40 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 17 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Observed prints 11:15:00 / 15:15:01 Units 65 Raw entry / exit 200.45 / 173.40 Adjusted entry / exit 200.60 / 173.30 Total costs incl. fees ₹90.95 Net P&L −₹1,849.20 Closing balance ₹1,53,895.34"
+click,#closeModal,Close
+click,#ledger button,11 Nov 2026
+result,#modalTitle,11 Nov 2026 · 25300 CE
+result,#content,"Combined signal · NIFTY options 12:10–12:15 IST signal bar · close 25323.65 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 17 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 12:15 / 15:15 IST Observed prints 12:15:00 / 15:15:00 Units 65 Raw entry / exit 251.05 / 176.45 Adjusted entry / exit 251.20 / 176.35 Total costs incl. fees ₹92.81 Net P&L −₹4,941.81 Closing balance ₹1,55,744.54"
+click,#closeModal,Close
+click,#ledger button,9 Nov 2026
+result,#modalTitle,9 Nov 2026 · 24850 CE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 24845.75 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 9 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Observed prints 10:45:00 / 15:15:00 Units 65 Raw entry / exit 66.25 / 185.15 Adjusted entry / exit 66.30 / 185.05 Total costs incl. fees ₹81.99 Net P&L ₹7,646.51 Closing balance ₹1,60,686.35"
+click,#closeModal,Close
+click,#ledger button,6 Nov 2026
+result,#modalTitle,6 Nov 2026 · 24650 PE
+result,#content,"Combined signal · NIFTY options 12:10–12:15 IST signal bar · close 24662.20 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 9 Nov 2026 Price source Unavailable Entry / exit bar 12:15 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,53,039.84"
+click,#closeModal,Close
+click,#ledger button,5 Nov 2026
+result,#modalTitle,5 Nov 2026 · 24400 PE
+result,#content,"Combined signal · NIFTY options 11:30–11:35 IST signal bar · close 24411.35 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 9 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:35 / 15:15 IST Observed prints 11:35:01 / 15:15:00 Units 65 Raw entry / exit 136.80 / 91.75 Adjusted entry / exit 136.90 / 91.70 Total costs incl. fees ₹72.41 Net P&L −₹3,000.66 Closing balance ₹1,53,039.84"
+click,#closeModal,Close
+click,#ledger button,4 Nov 2026
+result,#modalTitle,4 Nov 2026 · 23850 CE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 23843.45 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 9 Nov 2026 Price source Kite archive · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 168.65 / 204.65 Adjusted entry / exit 168.75 / 204.50 Total costs incl. fees ₹93.92 Net P&L ₹2,246.08 Closing balance ₹1,56,040.50"
+click,#closeModal,Close
+click,#ledger button,3 Nov 2026
+result,#modalTitle,3 Nov 2026 · 23650 PE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 23667.00 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 3 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Observed prints 10:35:00 / 15:15:00 Units 65 Raw entry / exit 52.15 / 2.45 Adjusted entry / exit 52.20 / 2.40 Total costs incl. fees ₹55.53 Net P&L −₹3,286.03 Closing balance ₹1,53,794.42"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,2 Nov 2026
+result,#modalTitle,2 Nov 2026 · 23350 PE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 23348.50 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 3 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Observed prints 10:45:01 / 15:15:01 Units 65 Raw entry / exit 96.65 / 98.45 Adjusted entry / exit 96.70 / 98.40 Total costs incl. fees ₹68.81 Net P&L ₹48.19 Closing balance ₹1,57,080.45"
+click,#closeModal,Close
+click,#ledger button,30 Oct 2026
+result,#modalTitle,30 Oct 2026 · 23000 PE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 22988.80 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 3 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Observed prints 11:05:01 / 15:15:00 Units 65 Raw entry / exit 151.85 / 111.85 Adjusted entry / exit 151.95 / 111.75 Total costs incl. fees ₹78.60 Net P&L −₹2,678.60 Closing balance ₹1,57,032.26"
+click,#closeModal,Close
+click,#ledger button,29 Oct 2026
+result,#modalTitle,29 Oct 2026 · 22800 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 22822.05 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 3 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Observed prints 10:25:01 / 15:15:01 Units 65 Raw entry / exit 138.70 / 73.60 Adjusted entry / exit 138.80 / 73.55 Total costs incl. fees ₹70.19 Net P&L −₹4,301.69 Closing balance ₹1,59,710.86"
+click,#closeModal,Close
+click,#ledger button,28 Oct 2026
+result,#modalTitle,28 Oct 2026 · 22650 PE
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 22655.70 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 3 Nov 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Observed prints 12:10:01 / 15:15:00 Units 65 Raw entry / exit 185.50 / 150.00 Adjusted entry / exit 185.60 / 149.90 Total costs incl. fees ₹84.34 Net P&L −₹2,391.84 Closing balance ₹1,64,012.55"
+click,#closeModal,Close
+click,#ledger button,27 Oct 2026
+result,#modalTitle,27 Oct 2026 · 22800 PE
+result,#content,"Combined signal · NIFTY options 12:35–12:40 IST signal bar · close 22781.50 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 27 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 12:40 / 15:15 IST Observed prints 12:40:00 / 15:15:00 Units 65 Raw entry / exit 53.50 / 40.40 Adjusted entry / exit 53.55 / 40.35 Total costs incl. fees ₹60.31 Net P&L −₹911.81 Closing balance ₹1,66,404.39"
+click,#closeModal,Close
+click,#ledger button,26 Oct 2026
+result,#modalTitle,26 Oct 2026 · 22550 CE
+result,#content,"Combined signal · NIFTY options 11:30–11:35 IST signal bar · close 22536.00 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 27 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:35 / 15:15 IST Observed prints 11:35:00 / 15:15:00 Units 65 Raw entry / exit 139.10 / 251.25 Adjusted entry / exit 139.20 / 251.10 Total costs incl. fees ₹98.87 Net P&L ₹7,190.88 Closing balance ₹1,67,316.20"
+click,#closeModal,Close
+click,#ledger button,23 Oct 2026
+result,#modalTitle,23 Oct 2026 · 22400 CE
+result,#content,"Combined signal · NIFTY options 12:45–12:50 IST signal bar · close 22395.60 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 27 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 12:50 / 15:15 IST Observed prints 12:50:01 / 15:15:01 Units 65 Raw entry / exit 179.65 / 240.05 Adjusted entry / exit 179.75 / 239.90 Total costs incl. fees ₹98.66 Net P&L ₹3,827.34 Closing balance ₹1,60,125.32"
+click,#closeModal,Close
+click,#ledger button,22 Oct 2026
+result,#modalTitle,22 Oct 2026 · 22750 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 22726.10 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 27 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Observed prints 10:25:00 / 15:15:01 Units 65 Raw entry / exit 164.20 / 174.25 Adjusted entry / exit 164.30 / 174.15 Total costs incl. fees ₹86.75 Net P&L ₹566.50 Closing balance ₹1,56,297.98"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,21 Oct 2026
+result,#modalTitle,21 Oct 2026 · 22900 CE
+result,#content,"Combined signal · NIFTY options 11:20–11:25 IST signal bar · close 22882.85 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 27 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:25 / 15:15 IST Observed prints 11:25:00 / 15:15:00 Units 65 Raw entry / exit 174.30 / 99.70 Adjusted entry / exit 174.40 / 99.65 Total costs incl. fees ₹74.50 Net P&L −₹4,923.50 Closing balance ₹1,55,731.48"
+click,#closeModal,Close
+click,#ledger button,19 Oct 2026
+result,#modalTitle,19 Oct 2026 · 23000 CE
+result,#content,"Combined signal · NIFTY options 11:30–11:35 IST signal bar · close 23021.70 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 19 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:35 / 15:15 IST Observed prints 11:35:00 / 15:15:01 Units 65 Raw entry / exit 64.70 / 1.75 Adjusted entry / exit 64.75 / 1.70 Total costs incl. fees ₹55.81 Net P&L −₹4,147.56 Closing balance ₹1,60,654.98"
+click,#closeModal,Close
+click,#ledger button,16 Oct 2026
+result,#modalTitle,16 Oct 2026 · 23100 CE
+result,#content,"Combined signal · NIFTY options 14:20–14:25 IST signal bar · close 23082.50 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 19 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 14:25 / 15:15 IST Observed prints 14:25:01 / 15:15:01 Units 65 Raw entry / exit 79.80 / 87.10 Adjusted entry / exit 79.85 / 87.05 Total costs incl. fees ₹66.91 Net P&L ₹407.59 Closing balance ₹1,64,802.54"
+click,#closeModal,Close
+click,#ledger button,15 Oct 2026
+result,#modalTitle,15 Oct 2026 · 22950 PE
+result,#content,"Combined signal · NIFTY options 11:25–11:30 IST signal bar · close 22954.95 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 19 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:30 / 15:15 IST Observed prints 11:30:00 / 15:15:00 Units 65 Raw entry / exit 131.20 / 117.55 Adjusted entry / exit 131.30 / 117.45 Total costs incl. fees ₹78.70 Net P&L −₹965.95 Closing balance ₹1,64,394.95"
+click,#closeModal,Close
+click,#ledger button,14 Oct 2026
+result,#modalTitle,14 Oct 2026 · 22750 PE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 22744.75 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 19 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Observed prints 11:00:00 / 15:15:00 Units 65 Raw entry / exit 145.55 / 212.00 Adjusted entry / exit 145.65 / 211.85 Total costs incl. fees ₹94.15 Net P&L ₹4,225.10 Closing balance ₹1,65,360.90"
+click,#closeModal,Close
+click,#ledger button,13 Oct 2026
+result,#modalTitle,13 Oct 2026 · 22550 PE
+result,#content,"Combined signal · NIFTY options 12:30–12:35 IST signal bar · close 22547.80 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 13 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 12:35 / 15:15 IST Observed prints 12:35:01 / 15:15:01 Units 65 Raw entry / exit 35.60 / 0.85 Adjusted entry / exit 35.65 / 0.80 Total costs incl. fees ₹54.84 Net P&L −₹2,313.59 Closing balance ₹1,61,135.80"
+click,#closeModal,Close
+click,#ledger button,12 Oct 2026
+result,#modalTitle,12 Oct 2026 · 22450 CE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 22442.15 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 13 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Observed prints 10:55:00 / 15:15:00 Units 65 Raw entry / exit 91.15 / 31.60 Adjusted entry / exit 91.20 / 31.55 Total costs incl. fees ₹60.31 Net P&L −₹3,931.06 Closing balance ₹1,63,449.39"
+click,#closeModal,Close
+click,#ledger button,9 Oct 2026
+result,#modalTitle,9 Oct 2026 · 22550 PE
+result,#content,"Combined signal · NIFTY options 11:15–11:20 IST signal bar · close 22527.55 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 13 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:20 / 15:15 IST Observed prints 11:20:00 / 15:15:00 Units 65 Raw entry / exit 121.00 / 96.10 Adjusted entry / exit 121.10 / 96.05 Total costs incl. fees ₹72.49 Net P&L −₹1,690.99 Closing balance ₹1,67,380.45"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,8 Oct 2026
+result,#modalTitle,8 Oct 2026 · 22450 CE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 22427.00 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 13 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Observed prints 10:40:00 / 15:15:00 Units 65 Raw entry / exit 124.15 / 62.15 Adjusted entry / exit 124.25 / 62.10 Total costs incl. fees ₹68.34 Net P&L −₹4,098.34 Closing balance ₹1,69,071.44"
+click,#closeModal,Close
+click,#ledger button,7 Oct 2026
+result,#modalTitle,7 Oct 2026 · 22650 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 22667.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 13 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Observed prints 10:25:00 / 15:15:00 Units 65 Raw entry / exit 146.80 / 158.55 Adjusted entry / exit 146.90 / 158.45 Total costs incl. fees ₹84.28 Net P&L ₹679.47 Closing balance ₹1,73,169.78"
+click,#closeModal,Close
+click,#ledger button,6 Oct 2026
+result,#modalTitle,6 Oct 2026 · 22700 PE
+result,#content,"Combined signal · NIFTY options 11:45–11:50 IST signal bar · close 22699.50 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 6 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 11:50 / 15:15 IST Observed prints 11:50:00 / 15:15:00 Units 65 Raw entry / exit 50.55 / 11.55 Adjusted entry / exit 50.60 / 11.50 Total costs incl. fees ₹56.62 Net P&L −₹2,591.62 Closing balance ₹1,72,490.31"
+click,#closeModal,Close
+click,#ledger button,5 Oct 2026
+result,#modalTitle,5 Oct 2026 · 22500 CE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 22504.80 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 6 Oct 2026 Price source Kite tick archive Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Observed prints 10:25:00 / 15:15:00 Units 65 Raw entry / exit 115.00 / 111.85 Adjusted entry / exit 115.10 / 111.75 Total costs incl. fees ₹77.52 Net P&L −₹282.27 Closing balance ₹1,75,081.93"
+click,#closeModal,Close
+click,#ledger button,1 Oct 2026
+result,#modalTitle,1 Oct 2026 · 22500 CE
+result,#content,"Combined signal · NIFTY options 12:15–12:20 IST signal bar · close 22501.05 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 6 Oct 2026 Price source Unavailable Entry / exit bar 12:20 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,75,364.20"
+click,#closeModal,Close
+click,#ledger button,30 Sept 2026
+result,#modalTitle,30 Sept 2026 · 22750 PE
+result,#content,"Combined signal · NIFTY options 11:55–12:00 IST signal bar · close 22737.10 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 6 Oct 2026 Price source Unavailable Entry / exit bar 12:00 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,75,364.20"
+click,#closeModal,Close
+click,#ledger button,29 Sept 2026
+result,#modalTitle,29 Sept 2026 · 22700 PE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 22683.75 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 29 Sept 2026 Price source Unavailable Entry / exit bar 11:15 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,75,364.20"
+click,#closeModal,Close
+click,#ledger button,28 Sept 2026
+result,#modalTitle,28 Sept 2026 · 22850 PE
+result,#content,"Combined signal · NIFTY options 12:25–12:30 IST signal bar · close 22853.80 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 29 Sept 2026 Price source Unavailable Entry / exit bar 12:30 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,75,364.20"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,25 Sept 2026
+result,#modalTitle,25 Sept 2026 · 23050 CE
+result,#content,"Combined signal · NIFTY options 12:45–12:50 IST signal bar · close 23048.75 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 29 Sept 2026 Price source Unavailable Entry / exit bar 12:50 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,75,364.20"
+click,#closeModal,Close
+click,#ledger button,24 Sept 2026
+result,#modalTitle,24 Sept 2026 · 23200 CE
+result,#content,"Combined signal · NIFTY options 12:30–12:35 IST signal bar · close 23175.45 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 29 Sept 2026 Price source Unavailable Entry / exit bar 12:35 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,75,364.20"
+click,#closeModal,Close
+click,#ledger button,23 Sept 2026
+result,#modalTitle,23 Sept 2026 · 23400 PE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 23410.20 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 29 Sept 2026 Price source Unavailable Entry / exit bar 10:40 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,75,364.20"
+click,#closeModal,Close
+click,#ledger button,22 Sept 2026
+result,#modalTitle,22 Sept 2026 · 23400 CE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 23422.25 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 22 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Units 65 Raw entry / exit 56.45 / 12.55 Adjusted entry / exit 56.50 / 12.50 Total costs incl. fees ₹56.91 Net P&L −₹2,910.41 Closing balance ₹1,75,364.20"
+click,#closeModal,Close
+click,#ledger button,21 Sept 2026
+result,#modalTitle,21 Sept 2026 · 23350 CE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 23362.20 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 22 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Units 65 Raw entry / exit 80.05 / 121.75 Adjusted entry / exit 80.10 / 121.65 Total costs incl. fees ₹74.49 Net P&L ₹2,636.01 Closing balance ₹1,78,274.61"
+click,#closeModal,Close
+click,#ledger button,18 Sept 2026
+result,#modalTitle,18 Sept 2026 · 23300 PE
+result,#content,"Combined signal · NIFTY options 11:50–11:55 IST signal bar · close 23321.30 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 22 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:55 / 15:15 IST Units 65 Raw entry / exit 86.85 / 65.35 Adjusted entry / exit 86.90 / 65.30 Total costs incl. fees ₹64.39 Net P&L −₹1,461.89 Closing balance ₹1,75,638.60"
+click,#closeModal,Close
+click,#ledger button,17 Sept 2026
+result,#modalTitle,17 Sept 2026 · 23250 CE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 23238.40 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 22 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Units 65 Raw entry / exit 126.00 / 149.45 Adjusted entry / exit 126.10 / 149.35 Total costs incl. fees ₹82.53 Net P&L ₹1,441.72 Closing balance ₹1,77,100.49"
+click,#closeModal,Close
+click,#ledger button,16 Sept 2026
+result,#modalTitle,16 Sept 2026 · 23250 PE
+result,#content,"Combined signal · NIFTY options 12:30–12:35 IST signal bar · close 23250.25 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 22 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 12:35 / 15:15 IST Units 65 Raw entry / exit 148.85 / 159.75 Adjusted entry / exit 148.95 / 159.65 Total costs incl. fees ₹84.49 Net P&L ₹624.01 Closing balance ₹1,75,658.77"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,15 Sept 2026
+result,#modalTitle,15 Sept 2026 · 23300 CE
+result,#content,"Combined signal · NIFTY options 13:10–13:15 IST signal bar · close 23294.95 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 15 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 13:15 / 15:15 IST Units 65 Raw entry / exit 44.15 / 17.10 Adjusted entry / exit 44.20 / 17.05 Total costs incl. fees ₹57.12 Net P&L −₹1,815.37 Closing balance ₹1,75,034.76"
+click,#closeModal,Close
+click,#ledger button,11 Sept 2026
+result,#modalTitle,11 Sept 2026 · 23300 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 23300.20 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 15 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 102.35 / 53.10 Adjusted entry / exit 102.45 / 53.05 Total costs incl. fees ₹66.57 Net P&L −₹3,267.82 Closing balance ₹1,76,850.13"
+click,#closeModal,Close
+click,#ledger button,10 Sept 2026
+result,#modalTitle,10 Sept 2026 · 23450 PE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 23448.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 15 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Units 65 Raw entry / exit 88.35 / 116.15 Adjusted entry / exit 88.40 / 116.05 Total costs incl. fees ₹74.03 Net P&L ₹1,732.97 Closing balance ₹1,80,117.95"
+click,#closeModal,Close
+click,#ledger button,9 Sept 2026
+result,#modalTitle,9 Sept 2026 · 23550 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 23537.80 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 15 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 106.25 / 132.00 Adjusted entry / exit 106.35 / 131.90 Total costs incl. fees ₹79.77 Net P&L ₹1,593.98 Closing balance ₹1,78,384.98"
+click,#closeModal,Close
+click,#ledger button,8 Sept 2026
+result,#modalTitle,8 Sept 2026 · 23650 CE
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 23644.35 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 8 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Units 65 Raw entry / exit 46.85 / 30.35 Adjusted entry / exit 46.90 / 30.30 Total costs incl. fees ₹58.85 Net P&L −₹1,131.35 Closing balance ₹1,76,791.00"
+click,#closeModal,Close
+click,#ledger button,7 Sept 2026
+result,#modalTitle,7 Sept 2026 · 23750 CE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 23774.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 8 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Units 65 Raw entry / exit 111.85 / 106.35 Adjusted entry / exit 111.95 / 106.25 Total costs incl. fees ₹76.74 Net P&L −₹434.24 Closing balance ₹1,77,922.35"
+click,#closeModal,Close
+click,#ledger button,4 Sept 2026
+result,#modalTitle,4 Sept 2026 · 24000 PE
+result,#content,"Combined signal · NIFTY options 11:20–11:25 IST signal bar · close 23979.90 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 8 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:25 / 15:15 IST Units 65 Raw entry / exit 96.00 / 100.75 Adjusted entry / exit 96.05 / 100.65 Total costs incl. fees ₹72.32 Net P&L ₹236.43 Closing balance ₹1,78,356.59"
+click,#closeModal,Close
+click,#ledger button,3 Sept 2026
+result,#modalTitle,3 Sept 2026 · 23950 CE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 23967.05 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 8 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Units 65 Raw entry / exit 138.15 / 108.30 Adjusted entry / exit 138.25 / 108.20 Total costs incl. fees ₹77.76 Net P&L −₹2,018.01 Closing balance ₹1,78,120.16"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,2 Sept 2026
+result,#modalTitle,2 Sept 2026 · 23900 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 23876.10 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 8 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 128.30 / 116.00 Adjusted entry / exit 128.40 / 115.90 Total costs incl. fees ₹78.43 Net P&L −₹877.93 Closing balance ₹1,80,138.17"
+click,#closeModal,Close
+click,#ledger button,1 Sept 2026
+result,#modalTitle,1 Sept 2026 · 24100 PE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 24107.05 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 1 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 31.35 / 101.65 Adjusted entry / exit 31.40 / 101.55 Total costs incl. fees ₹70.55 Net P&L ₹4,498.95 Closing balance ₹1,81,016.10"
+click,#closeModal,Close
+click,#ledger button,31 Aug 2026
+result,#modalTitle,31 Aug 2026 · 24000 PE
+result,#content,"Combined signal · NIFTY options 11:40–11:45 IST signal bar · close 24024.85 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 1 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:45 / 15:15 IST Units 65 Raw entry / exit 46.05 / 35.70 Adjusted entry / exit 46.10 / 35.65 Total costs incl. fees ₹59.50 Net P&L −₹732.25 Closing balance ₹1,76,517.15"
+click,#closeModal,Close
+click,#ledger button,28 Aug 2026
+result,#modalTitle,28 Aug 2026 · 24100 CE
+result,#content,"Combined signal · NIFTY options 11:25–11:30 IST signal bar · close 24117.85 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 1 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:30 / 15:15 IST Units 65 Raw entry / exit 148.40 / 168.60 Adjusted entry / exit 148.50 / 168.50 Total costs incl. fees ₹85.58 Net P&L ₹1,227.42 Closing balance ₹1,77,249.40"
+click,#closeModal,Close
+click,#ledger button,27 Aug 2026
+result,#modalTitle,27 Aug 2026 · 24150 CE
+result,#content,"Combined signal · NIFTY options 11:15–11:20 IST signal bar · close 24146.35 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 1 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:20 / 15:15 IST Units 65 Raw entry / exit 134.50 / 137.80 Adjusted entry / exit 134.60 / 137.70 Total costs incl. fees ₹81.33 Net P&L ₹133.17 Closing balance ₹1,76,021.98"
+click,#closeModal,Close
+click,#ledger button,26 Aug 2026
+result,#modalTitle,26 Aug 2026 · 24300 CE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 24302.40 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 1 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 155.45 / 148.65 Adjusted entry / exit 155.55 / 148.55 Total costs incl. fees ₹83.29 Net P&L −₹525.29 Closing balance ₹1,75,888.81"
+click,#closeModal,Close
+click,#ledger button,25 Aug 2026
+result,#modalTitle,25 Aug 2026 · 24150 PE
+result,#content,"Combined signal · NIFTY options 11:50–11:55 IST signal bar · close 24163.15 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 25 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:55 / 15:15 IST Units 65 Raw entry / exit 18.55 / 2.15 Adjusted entry / exit 18.60 / 2.10 Total costs incl. fees ₹54.50 Net P&L −₹1,120.50 Closing balance ₹1,76,414.10"
+click,#closeModal,Close
+click,#ledger button,24 Aug 2026
+result,#modalTitle,24 Aug 2026 · 24250 CE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 24243.25 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 25 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Units 65 Raw entry / exit 73.35 / 40.95 Adjusted entry / exit 73.40 / 40.90 Total costs incl. fees ₹60.96 Net P&L −₹2,166.96 Closing balance ₹1,77,534.60"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,21 Aug 2026
+result,#modalTitle,21 Aug 2026 · 24250 PE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 24264.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 25 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Units 65 Raw entry / exit 59.75 / 63.75 Adjusted entry / exit 59.80 / 63.70 Total costs incl. fees ₹63.40 Net P&L ₹196.60 Closing balance ₹1,79,701.56"
+click,#closeModal,Close
+click,#ledger button,20 Aug 2026
+result,#modalTitle,20 Aug 2026 · 24250 PE
+result,#content,"Combined signal · NIFTY options 12:45–12:50 IST signal bar · close 24241.45 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 25 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 12:50 / 15:15 IST Units 65 Raw entry / exit 65.05 / 72.05 Adjusted entry / exit 65.10 / 72.00 Total costs incl. fees ₹64.60 Net P&L ₹390.40 Closing balance ₹1,79,504.96"
+click,#closeModal,Close
+click,#ledger button,19 Aug 2026
+result,#modalTitle,19 Aug 2026 · 24050 CE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 24065.05 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 25 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 159.75 / 152.15 Adjusted entry / exit 159.85 / 152.05 Total costs incl. fees ₹83.86 Net P&L −₹577.86 Closing balance ₹1,79,114.56"
+click,#closeModal,Close
+click,#ledger button,18 Aug 2026
+result,#modalTitle,18 Aug 2026 · 24200 CE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 24204.75 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 18 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 40.55 / 17.35 Adjusted entry / exit 40.60 / 17.30 Total costs incl. fees ₹57.05 Net P&L −₹1,565.05 Closing balance ₹1,79,692.42"
+click,#closeModal,Close
+click,#ledger button,17 Aug 2026
+result,#modalTitle,17 Aug 2026 · 24250 CE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 24252.70 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 18 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 74.25 / 145.90 Adjusted entry / exit 74.30 / 145.80 Total costs incl. fees ₹77.33 Net P&L ₹4,579.92 Closing balance ₹1,81,257.47"
+click,#closeModal,Close
+click,#ledger button,14 Aug 2026
+result,#modalTitle,14 Aug 2026 · 24350 PE
+result,#content,"Combined signal · NIFTY options 12:10–12:15 IST signal bar · close 24341.45 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 18 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 12:15 / 15:15 IST Units 65 Raw entry / exit 77.15 / 51.20 Adjusted entry / exit 77.20 / 51.15 Total costs incl. fees ₹62.34 Net P&L −₹1,749.09 Closing balance ₹1,76,677.55"
+click,#closeModal,Close
+click,#ledger button,13 Aug 2026
+result,#modalTitle,13 Aug 2026 · 24300 CE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 24319.15 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 18 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Units 65 Raw entry / exit 147.55 / 189.00 Adjusted entry / exit 147.65 / 188.90 Total costs incl. fees ₹88.10 Net P&L ₹2,606.15 Closing balance ₹1,78,426.64"
+click,#closeModal,Close
+click,#ledger button,12 Aug 2026
+result,#modalTitle,12 Aug 2026 · 24300 CE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 24318.65 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 18 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Units 65 Raw entry / exit 174.00 / 208.30 Adjusted entry / exit 174.10 / 208.15 Total costs incl. fees ₹94.53 Net P&L ₹2,134.97 Closing balance ₹1,75,820.49"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,11 Aug 2026
+result,#modalTitle,11 Aug 2026 · 24450 CE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 24452.00 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 11 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Units 65 Raw entry / exit 59.60 / 42.90 Adjusted entry / exit 59.65 / 42.85 Total costs incl. fees ₹60.80 Net P&L −₹1,146.30 Closing balance ₹1,73,685.52"
+click,#closeModal,Close
+click,#ledger button,10 Aug 2026
+result,#modalTitle,10 Aug 2026 · 24550 CE
+result,#content,"Combined signal · NIFTY options 13:10–13:15 IST signal bar · close 24573.55 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 11 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 13:15 / 15:15 IST Units 65 Raw entry / exit 112.85 / 110.80 Adjusted entry / exit 112.95 / 110.70 Total costs incl. fees ₹77.33 Net P&L −₹210.58 Closing balance ₹1,74,831.82"
+click,#closeModal,Close
+click,#ledger button,7 Aug 2026
+result,#modalTitle,7 Aug 2026 · 24550 CE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 24574.60 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 11 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 153.75 / 142.20 Adjusted entry / exit 153.85 / 142.10 Total costs incl. fees ₹82.44 Net P&L −₹833.19 Closing balance ₹1,75,042.40"
+click,#closeModal,Close
+click,#ledger button,6 Aug 2026
+result,#modalTitle,6 Aug 2026 · 24650 PE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 24652.45 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 11 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 119.40 / 109.15 Adjusted entry / exit 119.50 / 109.05 Total costs incl. fees ₹77.31 Net P&L −₹743.56 Closing balance ₹1,75,875.59"
+click,#closeModal,Close
+click,#ledger button,5 Aug 2026
+result,#modalTitle,5 Aug 2026 · 24650 PE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 24643.50 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 11 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Units 65 Raw entry / exit 121.10 / 157.50 Adjusted entry / exit 121.20 / 157.40 Total costs incl. fees ₹83.40 Net P&L ₹2,282.60 Closing balance ₹1,76,619.15"
+click,#closeModal,Close
+click,#ledger button,4 Aug 2026
+result,#modalTitle,4 Aug 2026 · 24550 CE
+result,#content,"Combined signal · NIFTY options 11:30–11:35 IST signal bar · close 24568.80 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 4 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:35 / 15:15 IST Units 65 Raw entry / exit 49.00 / 32.85 Adjusted entry / exit 49.05 / 32.80 Total costs incl. fees ₹59.23 Net P&L −₹1,108.98 Closing balance ₹1,74,336.55"
+click,#closeModal,Close
+click,#ledger button,3 Aug 2026
+result,#modalTitle,3 Aug 2026 · 24600 PE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 24598.15 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 4 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Units 65 Raw entry / exit 66.59 / 75.30 Adjusted entry / exit 66.65 / 75.25 Total costs incl. fees ₹65.69 Net P&L ₹500.46 Closing balance ₹1,75,445.53"
+click,#closeModal,Close
+click,#ledger button,31 Jul 2026
+result,#modalTitle,31 Jul 2026 · 24400 PE
+result,#content,"Combined signal · NIFTY options 12:10–12:15 IST signal bar · close 24382.10 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 4 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 12:15 / 15:15 IST Units 65 Raw entry / exit 102.30 / 93.70 Adjusted entry / exit 102.40 / 93.65 Total costs incl. fees ₹71.64 Net P&L −₹630.64 Closing balance ₹1,74,945.07"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,30 Jul 2026
+result,#modalTitle,30 Jul 2026 · 24250 CE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 24232.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 4 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Units 65 Raw entry / exit 94.15 / 127.85 Adjusted entry / exit 94.20 / 127.75 Total costs incl. fees ₹75.66 Net P&L ₹2,114.84 Closing balance ₹1,75,575.71"
+click,#closeModal,Close
+click,#ledger button,29 Jul 2026
+result,#modalTitle,29 Jul 2026 · 24250 PE
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 24244.70 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 4 Aug 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Units 65 Raw entry / exit 135.60 / 137.70 Adjusted entry / exit 135.70 / 137.60 Total costs incl. fees ₹81.35 Net P&L ₹55.15 Closing balance ₹1,73,460.87"
+click,#closeModal,Close
+click,#ledger button,28 Jul 2026
+result,#modalTitle,28 Jul 2026 · 24000 CE
+result,#content,"Combined signal · NIFTY options 13:10–13:15 IST signal bar · close 23983.05 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 28 Jul 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 13:15 / 15:15 IST Units 65 Raw entry / exit 16.80 / 0.05 Adjusted entry / exit 16.85 / 0.05 Total costs incl. fees ₹50.95 Net P&L −₹1,139.70 Closing balance ₹1,73,405.72"
+click,#closeModal,Close
+click,#ledger button,27 Jul 2026
+result,#modalTitle,27 Jul 2026 · 23900 CE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 23892.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 28 Jul 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 81.90 / 143.45 Adjusted entry / exit 81.95 / 143.35 Total costs incl. fees ₹77.24 Net P&L ₹3,923.51 Closing balance ₹1,74,545.42"
+click,#closeModal,Close
+click,#ledger button,24 Jul 2026
+result,#modalTitle,24 Jul 2026 · 23650 PE
+result,#content,"Combined signal · NIFTY options 11:20–11:25 IST signal bar · close 23670.20 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 28 Jul 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:25 / 15:15 IST Units 65 Raw entry / exit 104.50 / 55.00 Adjusted entry / exit 104.60 / 54.95 Total costs incl. fees ₹66.87 Net P&L −₹3,284.37 Closing balance ₹1,70,621.91"
+click,#closeModal,Close
+click,#ledger button,23 Jul 2026
+result,#modalTitle,23 Jul 2026 · 24000 PE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 23986.70 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 28 Jul 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Units 65 Raw entry / exit 133.45 / 196.05 Adjusted entry / exit 133.55 / 195.95 Total costs incl. fees ₹88.57 Net P&L ₹3,980.43 Closing balance ₹1,73,906.28"
+click,#closeModal,Close
+click,#ledger button,22 Jul 2026
+result,#modalTitle,22 Jul 2026 · 24000 CE
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 23999.45 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 28 Jul 2026 Price source Upstox via manishbaliii · 1 min Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Units 65 Raw entry / exit 148.60 / 153.20 Adjusted entry / exit 148.70 / 153.10 Total costs incl. fees ₹83.66 Net P&L ₹215.34 Closing balance ₹1,69,925.85"
+click,#closeModal,Close
+click,#ledger button,21 Jul 2026
+result,#modalTitle,21 Jul 2026 · 24200 CE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 24192.40 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 21 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 37.20 / 0.25 Adjusted entry / exit 37.25 / 0.20 Total costs incl. fees ₹54.81 Net P&L −₹2,456.56 Closing balance ₹1,69,710.51"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,20 Jul 2026
+result,#modalTitle,20 Jul 2026 · 24200 CE
+result,#content,"Combined signal · NIFTY options 11:45–11:50 IST signal bar · close 24191.95 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 21 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:50 / 15:15 IST Units 65 Raw entry / exit 68.40 / 102.70 Adjusted entry / exit 68.45 / 102.60 Total costs incl. fees ₹71.76 Net P&L ₹2,157.74 Closing balance ₹1,72,167.07"
+click,#closeModal,Close
+click,#ledger button,17 Jul 2026
+result,#modalTitle,17 Jul 2026 · 24300 PE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 24281.55 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 21 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Units 65 Raw entry / exit 158.60 / 126.30 Adjusted entry / exit 158.70 / 126.20 Total costs incl. fees ₹80.60 Net P&L −₹2,180.10 Closing balance ₹1,70,009.33"
+click,#closeModal,Close
+click,#ledger button,16 Jul 2026
+result,#modalTitle,16 Jul 2026 · 24150 PE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 24146.35 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 21 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 127.40 / 161.05 Adjusted entry / exit 127.50 / 160.95 Total costs incl. fees ₹84.02 Net P&L ₹2,103.23 Closing balance ₹1,72,189.43"
+click,#closeModal,Close
+click,#ledger button,15 Jul 2026
+result,#modalTitle,15 Jul 2026 · 24150 CE
+result,#content,"Combined signal · NIFTY options 12:35–12:40 IST signal bar · close 24145.75 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 21 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:40 / 15:15 IST Units 65 Raw entry / exit 143.50 / 112.50 Adjusted entry / exit 143.60 / 112.40 Total costs incl. fees ₹78.43 Net P&L −₹2,093.43 Closing balance ₹1,70,086.20"
+click,#closeModal,Close
+click,#ledger button,14 Jul 2026
+result,#modalTitle,14 Jul 2026 · 24050 CE
+result,#content,"Combined signal · NIFTY options 12:25–12:30 IST signal bar · close 24059.60 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 14 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:30 / 15:15 IST Units 65 Raw entry / exit 35.35 / 5.10 Adjusted entry / exit 35.40 / 5.05 Total costs incl. fees ₹55.37 Net P&L −₹2,021.62 Closing balance ₹1,72,179.63"
+click,#closeModal,Close
+click,#ledger button,13 Jul 2026
+result,#modalTitle,13 Jul 2026 · 24150 PE
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 24156.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 14 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Units 65 Raw entry / exit 99.05 / 58.55 Adjusted entry / exit 99.10 / 58.50 Total costs incl. fees ₹63.90 Net P&L −₹2,696.40 Closing balance ₹1,74,201.25"
+click,#closeModal,Close
+click,#ledger button,10 Jul 2026
+result,#modalTitle,10 Jul 2026 · 24200 CE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 24180.00 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 14 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 99.65 / 102.45 Adjusted entry / exit 99.70 / 102.35 Total costs incl. fees ₹72.65 Net P&L ₹109.35 Closing balance ₹1,76,897.65"
+click,#closeModal,Close
+click,#ledger button,9 Jul 2026
+result,#modalTitle,9 Jul 2026 · 24100 PE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 24077.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 14 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Units 65 Raw entry / exit 151.25 / 236.00 Adjusted entry / exit 151.35 / 235.85 Total costs incl. fees ₹97.32 Net P&L ₹5,411.43 Closing balance ₹1,76,788.30"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,8 Jul 2026
+result,#modalTitle,8 Jul 2026 · 24300 PE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 24283.30 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 14 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 161.25 / 459.55 Adjusted entry / exit 161.35 / 459.30 Total costs incl. fees ₹132.00 Net P&L ₹19,257.50 Closing balance ₹1,71,376.87"
+click,#closeModal,Close
+click,#ledger button,7 Jul 2026
+result,#modalTitle,7 Jul 2026 · 24500 PE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 24504.55 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 7 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Units 65 Raw entry / exit 38.05 / 95.70 Adjusted entry / exit 38.10 / 95.65 Total costs incl. fees ₹66.76 Net P&L ₹3,680.49 Closing balance ₹1,52,119.37"
+click,#closeModal,Close
+click,#ledger button,6 Jul 2026
+result,#modalTitle,6 Jul 2026 · 24400 PE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 24405.95 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 7 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Units 65 Raw entry / exit 71.15 / 48.40 Adjusted entry / exit 71.20 / 48.35 Total costs incl. fees ₹61.82 Net P&L −₹1,540.57 Closing balance ₹1,48,438.88"
+click,#closeModal,Close
+click,#ledger button,3 Jul 2026
+result,#modalTitle,3 Jul 2026 · 24350 PE
+result,#content,"Combined signal · NIFTY options 11:55–12:00 IST signal bar · close 24353.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 7 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:00 / 15:15 IST Units 65 Raw entry / exit 90.05 / 127.90 Adjusted entry / exit 90.10 / 127.80 Total costs incl. fees ₹75.54 Net P&L ₹2,384.71 Closing balance ₹1,49,979.45"
+click,#closeModal,Close
+click,#ledger button,2 Jul 2026
+result,#modalTitle,2 Jul 2026 · 24050 CE
+result,#content,"Combined signal · NIFTY options 11:35–11:40 IST signal bar · close 24074.20 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 7 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:40 / 15:15 IST Units 65 Raw entry / exit 138.75 / 200.95 Adjusted entry / exit 138.85 / 200.80 Total costs incl. fees ₹92.59 Net P&L ₹3,950.41 Closing balance ₹1,47,594.74"
+click,#closeModal,Close
+click,#ledger button,1 Jul 2026
+result,#modalTitle,1 Jul 2026 · 24000 PE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 24019.50 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 7 Jul 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 137.50 / 132.35 Adjusted entry / exit 137.60 / 132.25 Total costs incl. fees ₹80.74 Net P&L −₹415.49 Closing balance ₹1,43,644.33"
+click,#closeModal,Close
+click,#ledger button,30 Jun 2026
+result,#modalTitle,30 Jun 2026 · 23950 PE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 23938.05 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 30 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 48.00 / 84.45 Adjusted entry / exit 48.05 / 84.40 Total costs incl. fees ₹65.65 Net P&L ₹2,303.60 Closing balance ₹1,44,059.82"
+click,#closeModal,Close
+click,#ledger button,29 Jun 2026
+result,#modalTitle,29 Jun 2026 · 24050 CE
+result,#content,"Combined signal · NIFTY options 11:30–11:35 IST signal bar · close 24027.90 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 30 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:35 / 15:15 IST Units 65 Raw entry / exit 77.35 / 42.25 Adjusted entry / exit 77.40 / 42.20 Total costs incl. fees ₹61.24 Net P&L −₹2,342.74 Closing balance ₹1,41,756.22"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,25 Jun 2026
+result,#modalTitle,25 Jun 2026 · 24200 PE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 24199.20 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 30 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 105.10 / 158.00 Adjusted entry / exit 105.20 / 157.90 Total costs incl. fees ₹82.99 Net P&L ₹3,355.51 Closing balance ₹1,44,098.96"
+click,#closeModal,Close
+click,#ledger button,24 Jun 2026
+result,#modalTitle,24 Jun 2026 · 23950 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 23945.80 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 30 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 154.25 / 103.55 Adjusted entry / exit 154.35 / 103.45 Total costs incl. fees ₹77.63 Net P&L −₹3,373.13 Closing balance ₹1,40,743.45"
+click,#closeModal,Close
+click,#ledger button,23 Jun 2026
+result,#modalTitle,23 Jun 2026 · 24100 CE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 24093.85 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 23 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Units 65 Raw entry / exit 31.65 / 0.10 Adjusted entry / exit 31.70 / 0.05 Total costs incl. fees ₹54.64 Net P&L −₹2,105.39 Closing balance ₹1,44,116.58"
+click,#closeModal,Close
+click,#ledger button,22 Jun 2026
+result,#modalTitle,22 Jun 2026 · 24150 CE
+result,#content,"Combined signal · NIFTY options 11:50–11:55 IST signal bar · close 24134.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 23 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:55 / 15:15 IST Units 65 Raw entry / exit 67.55 / 49.50 Adjusted entry / exit 67.60 / 49.45 Total costs incl. fees ₹61.85 Net P&L −₹1,235.10 Closing balance ₹1,46,221.97"
+click,#closeModal,Close
+click,#ledger button,19 Jun 2026
+result,#modalTitle,19 Jun 2026 · 23900 CE
+result,#content,"Combined signal · NIFTY options 13:00–13:05 IST signal bar · close 23917.35 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 23 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 13:05 / 15:15 IST Units 65 Raw entry / exit 142.15 / 187.35 Adjusted entry / exit 142.25 / 187.25 Total costs incl. fees ₹87.73 Net P&L ₹2,850.27 Closing balance ₹1,47,457.07"
+click,#closeModal,Close
+click,#ledger button,18 Jun 2026
+result,#modalTitle,18 Jun 2026 · 24100 CE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 24078.75 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 23 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 109.15 / 159.05 Adjusted entry / exit 109.25 / 158.95 Total costs incl. fees ₹83.24 Net P&L ₹3,160.26 Closing balance ₹1,44,606.80"
+click,#closeModal,Close
+click,#ledger button,17 Jun 2026
+result,#modalTitle,17 Jun 2026 · 24100 PE
+result,#content,"Combined signal · NIFTY options 11:30–11:35 IST signal bar · close 24098.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 23 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:35 / 15:15 IST Units 65 Raw entry / exit 173.70 / 165.00 Adjusted entry / exit 173.80 / 164.90 Total costs incl. fees ₹85.87 Net P&L −₹651.37 Closing balance ₹1,41,446.54"
+click,#closeModal,Close
+click,#ledger button,16 Jun 2026
+result,#modalTitle,16 Jun 2026 · 23950 PE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 23964.20 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 16 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 40.50 / 0.10 Adjusted entry / exit 40.55 / 0.05 Total costs incl. fees ₹54.90 Net P&L −₹2,680.90 Closing balance ₹1,42,097.91"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,15 Jun 2026
+result,#modalTitle,15 Jun 2026 · 24000 PE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 23989.15 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 16 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 109.60 / 181.10 Adjusted entry / exit 109.70 / 181.00 Total costs incl. fees ₹86.00 Net P&L ₹4,561.50 Closing balance ₹1,44,778.81"
+click,#closeModal,Close
+click,#ledger button,12 Jun 2026
+result,#modalTitle,12 Jun 2026 · 23400 PE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 23378.05 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 16 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 143.70 / 51.25 Adjusted entry / exit 143.80 / 51.20 Total costs incl. fees ₹67.55 Net P&L −₹6,076.80 Closing balance ₹1,40,217.31"
+click,#closeModal,Close
+click,#ledger button,11 Jun 2026
+result,#modalTitle,11 Jun 2026 · 23200 PE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 23199.50 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 16 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Units 65 Raw entry / exit 159.50 / 163.30 Adjusted entry / exit 159.60 / 163.20 Total costs incl. fees ₹85.24 Net P&L ₹161.76 Closing balance ₹1,46,294.11"
+click,#closeModal,Close
+click,#ledger button,10 Jun 2026
+result,#modalTitle,10 Jun 2026 · 23350 CE
+result,#content,"Combined signal · NIFTY options 12:40–12:45 IST signal bar · close 23347.75 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 16 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:45 / 15:15 IST Units 65 Raw entry / exit 177.65 / 113.00 Adjusted entry / exit 177.75 / 112.90 Total costs incl. fees ₹79.49 Net P&L −₹4,281.74 Closing balance ₹1,46,132.35"
+click,#closeModal,Close
+click,#ledger button,9 Jun 2026
+result,#modalTitle,9 Jun 2026 · 23150 CE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 23132.20 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 9 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 42.35 / 95.25 Adjusted entry / exit 42.40 / 95.20 Total costs incl. fees ₹66.82 Net P&L ₹3,371.68 Closing balance ₹1,50,414.09"
+click,#closeModal,Close
+click,#ledger button,8 Jun 2026
+result,#modalTitle,8 Jun 2026 · 23200 PE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 23213.45 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 9 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Units 65 Raw entry / exit 106.30 / 129.50 Adjusted entry / exit 106.40 / 129.40 Total costs incl. fees ₹79.47 Net P&L ₹1,428.53 Closing balance ₹1,47,042.41"
+click,#closeModal,Close
+click,#ledger button,5 Jun 2026
+result,#modalTitle,5 Jun 2026 · 23350 CE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 23364.15 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 9 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 186.35 / 173.75 Adjusted entry / exit 186.45 / 173.65 Total costs incl. fees ₹87.34 Net P&L −₹906.34 Closing balance ₹1,45,613.88"
+click,#closeModal,Close
+click,#ledger button,4 Jun 2026
+result,#modalTitle,4 Jun 2026 · 23450 PE
+result,#content,"Combined signal · NIFTY options 11:35–11:40 IST signal bar · close 23445.70 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 9 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:40 / 15:15 IST Units 65 Raw entry / exit 151.60 / 141.60 Adjusted entry / exit 151.70 / 141.50 Total costs incl. fees ₹82.30 Net P&L −₹732.30 Closing balance ₹1,46,520.22"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,3 Jun 2026
+result,#modalTitle,3 Jun 2026 · 23200 CE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 23195.45 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 9 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Units 65 Raw entry / exit 221.05 / 373.00 Adjusted entry / exit 221.20 / 372.80 Total costs incl. fees ₹122.97 Net P&L ₹9,753.78 Closing balance ₹1,47,252.52"
+click,#closeModal,Close
+click,#ledger button,2 Jun 2026
+result,#modalTitle,2 Jun 2026 · 23350 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 23349.75 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 2 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 45.50 / 0.05 Adjusted entry / exit 45.55 / 0.05 Total costs incl. fees ₹51.79 Net P&L −₹3,006.04 Closing balance ₹1,37,498.74"
+click,#closeModal,Close
+click,#ledger button,1 Jun 2026
+result,#modalTitle,1 Jun 2026 · 23600 PE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 23610.05 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 2 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Units 65 Raw entry / exit 82.60 / 200.10 Adjusted entry / exit 82.65 / 199.95 Total costs incl. fees ₹87.58 Net P&L ₹7,549.92 Closing balance ₹1,40,504.78"
+click,#closeModal,Close
+click,#ledger button,29 May 2026
+result,#modalTitle,29 May 2026 · 23900 CE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 23883.40 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 2 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Units 65 Raw entry / exit 156.90 / 73.25 Adjusted entry / exit 157.00 / 73.20 Total costs incl. fees ₹70.69 Net P&L −₹5,507.94 Closing balance ₹1,32,954.86"
+click,#closeModal,Close
+click,#ledger button,27 May 2026
+result,#modalTitle,27 May 2026 · 23950 CE
+result,#content,"Combined signal · NIFTY options 12:00–12:05 IST signal bar · close 23928.05 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 2 Jun 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:05 / 15:15 IST Units 65 Raw entry / exit 155.50 / 150.85 Adjusted entry / exit 155.60 / 150.75 Total costs incl. fees ₹83.58 Net P&L −₹385.83 Closing balance ₹1,38,462.80"
+click,#closeModal,Close
+click,#ledger button,26 May 2026
+result,#modalTitle,26 May 2026 · 24050 CE
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 24029.00 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 26 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Units 65 Raw entry / exit 25.20 / 0.10 Adjusted entry / exit 25.25 / 0.05 Total costs incl. fees ₹54.45 Net P&L −₹1,685.95 Closing balance ₹1,38,848.63"
+click,#closeModal,Close
+click,#ledger button,25 May 2026
+result,#modalTitle,25 May 2026 · 24000 PE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 23985.55 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 26 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 99.75 / 58.80 Adjusted entry / exit 99.80 / 58.75 Total costs incl. fees ₹63.95 Net P&L −₹2,725.70 Closing balance ₹1,40,534.58"
+click,#closeModal,Close
+click,#ledger button,22 May 2026
+result,#modalTitle,22 May 2026 · 23800 PE
+result,#content,"Combined signal · NIFTY options 11:40–11:45 IST signal bar · close 23808.25 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 26 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:45 / 15:15 IST Units 65 Raw entry / exit 136.15 / 176.00 Adjusted entry / exit 136.25 / 175.90 Total costs incl. fees ₹86.15 Net P&L ₹2,504.10 Closing balance ₹1,43,260.28"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,21 May 2026
+result,#modalTitle,21 May 2026 · 23700 CE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 23697.05 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 26 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 166.15 / 139.25 Adjusted entry / exit 166.25 / 139.15 Total costs incl. fees ₹82.44 Net P&L −₹1,830.94 Closing balance ₹1,40,756.18"
+click,#closeModal,Close
+click,#ledger button,20 May 2026
+result,#modalTitle,20 May 2026 · 23550 PE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 23562.10 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 26 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Units 65 Raw entry / exit 217.70 / 151.35 Adjusted entry / exit 217.85 / 151.25 Total costs incl. fees ₹88.71 Net P&L −₹4,401.46 Closing balance ₹1,42,587.12"
+click,#closeModal,Close
+click,#ledger button,19 May 2026
+result,#modalTitle,19 May 2026 · 23650 CE
+result,#content,"Combined signal · NIFTY options 14:40–14:45 IST signal bar · close 23657.20 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 19 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 14:45 / 15:15 IST Units 65 Raw entry / exit 16.40 / 0.15 Adjusted entry / exit 16.45 / 0.10 Total costs incl. fees ₹54.19 Net P&L −₹1,110.44 Closing balance ₹1,46,988.58"
+click,#closeModal,Close
+click,#ledger button,18 May 2026
+result,#modalTitle,18 May 2026 · 23400 PE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 23413.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 19 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Units 65 Raw entry / exit 117.05 / 42.60 Adjusted entry / exit 117.15 / 42.55 Total costs incl. fees ₹65.69 Net P&L −₹4,904.94 Closing balance ₹1,48,099.02"
+click,#closeModal,Close
+click,#ledger button,15 May 2026
+result,#modalTitle,15 May 2026 · 23750 CE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 23742.80 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 19 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Units 65 Raw entry / exit 159.05 / 101.95 Adjusted entry / exit 159.15 / 101.85 Total costs incl. fees ₹77.57 Net P&L −₹3,789.07 Closing balance ₹1,53,003.96"
+click,#closeModal,Close
+click,#ledger button,14 May 2026
+result,#modalTitle,14 May 2026 · 23450 CE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 23437.20 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 19 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 193.05 / 324.00 Adjusted entry / exit 193.15 / 323.80 Total costs incl. fees ₹112.78 Net P&L ₹8,398.97 Closing balance ₹1,56,793.03"
+click,#closeModal,Close
+click,#ledger button,13 May 2026
+result,#modalTitle,13 May 2026 · 23500 PE
+result,#content,"Combined signal · NIFTY options 11:40–11:45 IST signal bar · close 23498.60 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 19 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:45 / 15:15 IST Units 65 Raw entry / exit 208.00 / 232.25 Adjusted entry / exit 208.15 / 232.10 Total costs incl. fees ₹101.76 Net P&L ₹1,474.49 Closing balance ₹1,48,394.06"
+click,#closeModal,Close
+click,#ledger button,12 May 2026
+result,#modalTitle,12 May 2026 · 23600 CE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 23607.65 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 12 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Units 65 Raw entry / exit 65.15 / 0.10 Adjusted entry / exit 65.20 / 0.05 Total costs incl. fees ₹55.62 Net P&L −₹4,283.87 Closing balance ₹1,46,919.57"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,11 May 2026
+result,#modalTitle,11 May 2026 · 23900 PE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 23914.60 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 12 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 98.25 / 123.35 Adjusted entry / exit 98.30 / 123.25 Total costs incl. fees ₹75.22 Net P&L ₹1,556.28 Closing balance ₹1,51,203.44"
+click,#closeModal,Close
+click,#ledger button,8 May 2026
+result,#modalTitle,8 May 2026 · 24200 CE
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 24178.95 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 12 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Units 65 Raw entry / exit 156.65 / 157.65 Adjusted entry / exit 156.75 / 157.55 Total costs incl. fees ₹84.46 Net P&L −₹19.46 Closing balance ₹1,49,647.16"
+click,#closeModal,Close
+click,#ledger button,7 May 2026
+result,#modalTitle,7 May 2026 · 24350 PE
+result,#content,"Combined signal · NIFTY options 12:00–12:05 IST signal bar · close 24355.00 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 12 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:05 / 15:15 IST Units 65 Raw entry / exit 168.90 / 172.55 Adjusted entry / exit 169.00 / 172.45 Total costs incl. fees ₹86.68 Net P&L ₹150.57 Closing balance ₹1,49,666.62"
+click,#closeModal,Close
+click,#ledger button,6 May 2026
+result,#modalTitle,6 May 2026 · 24100 CE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 24095.80 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 12 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Units 65 Raw entry / exit 216.00 / 391.00 Adjusted entry / exit 216.15 / 390.80 Total costs incl. fees ₹125.06 Net P&L ₹11,249.94 Closing balance ₹1,49,516.05"
+click,#closeModal,Close
+click,#ledger button,5 May 2026
+result,#modalTitle,5 May 2026 · 23950 CE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 23954.40 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 5 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Units 65 Raw entry / exit 53.25 / 80.30 Adjusted entry / exit 53.30 / 80.25 Total costs incl. fees ₹65.28 Net P&L ₹1,692.97 Closing balance ₹1,38,266.11"
+click,#closeModal,Close
+click,#ledger button,4 May 2026
+result,#modalTitle,4 May 2026 · 24100 CE
+result,#content,"Combined signal · NIFTY options 12:10–12:15 IST signal bar · close 24117.00 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 5 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:15 / 15:15 IST Units 65 Raw entry / exit 144.65 / 147.70 Adjusted entry / exit 144.75 / 147.60 Total costs incl. fees ₹82.86 Net P&L ₹115.39 Closing balance ₹1,36,573.14"
+click,#closeModal,Close
+click,#ledger button,30 Apr 2026
+result,#modalTitle,30 Apr 2026 · 23850 PE
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 23868.30 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 5 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Units 65 Raw entry / exit 173.55 / 107.20 Adjusted entry / exit 173.65 / 107.10 Total costs incl. fees ₹78.65 Net P&L −₹4,391.40 Closing balance ₹1,36,457.75"
+click,#closeModal,Close
+click,#ledger button,29 Apr 2026
+result,#modalTitle,29 Apr 2026 · 24300 PE
+result,#content,"Combined signal · NIFTY options 12:10–12:15 IST signal bar · close 24293.15 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 5 May 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:15 / 15:15 IST Units 65 Raw entry / exit 169.80 / 242.90 Adjusted entry / exit 169.90 / 242.75 Total costs incl. fees ₹98.72 Net P&L ₹4,652.78 Closing balance ₹1,40,849.15"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,28 Apr 2026
+result,#modalTitle,28 Apr 2026 · 24100 CE
+result,#content,"Combined signal · NIFTY options 11:20–11:25 IST signal bar · close 24111.65 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 28 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:25 / 15:15 IST Units 65 Raw entry / exit 41.45 / 0.10 Adjusted entry / exit 41.50 / 0.05 Total costs incl. fees ₹54.93 Net P&L −₹2,742.68 Closing balance ₹1,36,196.37"
+click,#closeModal,Close
+click,#ledger button,27 Apr 2026
+result,#modalTitle,27 Apr 2026 · 24000 CE
+result,#content,"Combined signal · NIFTY options 11:35–11:40 IST signal bar · close 23990.35 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 28 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:40 / 15:15 IST Units 65 Raw entry / exit 105.10 / 172.00 Adjusted entry / exit 105.20 / 171.90 Total costs incl. fees ₹84.74 Net P&L ₹4,263.76 Closing balance ₹1,38,939.05"
+click,#closeModal,Close
+click,#ledger button,24 Apr 2026
+result,#modalTitle,24 Apr 2026 · 23950 CE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 23933.65 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 28 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Units 65 Raw entry / exit 171.20 / 155.80 Adjusted entry / exit 171.30 / 155.70 Total costs incl. fees ₹84.66 Net P&L −₹1,085.66 Closing balance ₹1,34,675.29"
+click,#closeModal,Close
+click,#ledger button,23 Apr 2026
+result,#modalTitle,23 Apr 2026 · 24200 CE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 24205.65 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 28 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 189.30 / 162.70 Adjusted entry / exit 189.40 / 162.60 Total costs incl. fees ₹86.05 Net P&L −₹1,815.05 Closing balance ₹1,35,760.95"
+click,#closeModal,Close
+click,#ledger button,22 Apr 2026
+result,#modalTitle,22 Apr 2026 · 24450 PE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 24443.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 28 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Units 65 Raw entry / exit 243.00 / 254.55 Adjusted entry / exit 243.15 / 254.40 Total costs incl. fees ₹105.58 Net P&L ₹645.17 Closing balance ₹1,37,576.00"
+click,#closeModal,Close
+click,#ledger button,21 Apr 2026
+result,#modalTitle,21 Apr 2026 · 24550 PE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 24542.35 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 21 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Units 65 Raw entry / exit 50.30 / 0.15 Adjusted entry / exit 50.35 / 0.10 Total costs incl. fees ₹55.18 Net P&L −₹3,314.93 Closing balance ₹1,36,930.83"
+click,#closeModal,Close
+click,#ledger button,20 Apr 2026
+result,#modalTitle,20 Apr 2026 · 24450 PE
+result,#content,"Combined signal · NIFTY options 11:20–11:25 IST signal bar · close 24455.15 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 21 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:25 / 15:15 IST Units 65 Raw entry / exit 137.70 / 181.65 Adjusted entry / exit 137.80 / 181.55 Total costs incl. fees ₹86.89 Net P&L ₹2,769.86 Closing balance ₹1,40,245.76"
+click,#closeModal,Close
+click,#ledger button,17 Apr 2026
+result,#modalTitle,17 Apr 2026 · 24300 PE
+result,#content,"Combined signal · NIFTY options 11:35–11:40 IST signal bar · close 24289.15 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 21 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:40 / 15:15 IST Units 65 Raw entry / exit 171.10 / 131.30 Adjusted entry / exit 171.20 / 131.20 Total costs incl. fees ₹81.59 Net P&L −₹2,668.59 Closing balance ₹1,37,475.90"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,16 Apr 2026
+result,#modalTitle,16 Apr 2026 · 24300 CE
+result,#content,"Combined signal · NIFTY options 11:35–11:40 IST signal bar · close 24281.15 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 21 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:40 / 15:15 IST Units 65 Raw entry / exit 167.70 / 131.85 Adjusted entry / exit 167.80 / 131.75 Total costs incl. fees ₹81.56 Net P&L −₹2,411.81 Closing balance ₹1,40,144.49"
+click,#closeModal,Close
+click,#ledger button,15 Apr 2026
+result,#modalTitle,15 Apr 2026 · 24200 CE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 24187.50 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 21 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Units 65 Raw entry / exit 232.85 / 236.00 Adjusted entry / exit 233.00 / 235.85 Total costs incl. fees ₹102.96 Net P&L ₹101.79 Closing balance ₹1,42,556.30"
+click,#closeModal,Close
+click,#ledger button,13 Apr 2026
+result,#modalTitle,13 Apr 2026 · 23700 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 23707.85 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 13 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 70.35 / 0.15 Adjusted entry / exit 70.40 / 0.10 Total costs incl. fees ₹55.77 Net P&L −₹4,618.77 Closing balance ₹1,42,454.51"
+click,#closeModal,Close
+click,#ledger button,10 Apr 2026
+result,#modalTitle,10 Apr 2026 · 24000 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 24022.55 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 13 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 140.20 / 115.20 Adjusted entry / exit 140.30 / 115.10 Total costs incl. fees ₹78.68 Net P&L −₹1,703.68 Closing balance ₹1,47,073.28"
+click,#closeModal,Close
+click,#ledger button,9 Apr 2026
+result,#modalTitle,9 Apr 2026 · 23900 PE
+result,#content,"Combined signal · NIFTY options 11:45–11:50 IST signal bar · close 23887.25 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 13 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:50 / 15:15 IST Units 65 Raw entry / exit 198.25 / 235.90 Adjusted entry / exit 198.35 / 235.75 Total costs incl. fees ₹98.69 Net P&L ₹2,348.56 Closing balance ₹1,48,776.96"
+click,#closeModal,Close
+click,#ledger button,8 Apr 2026
+result,#modalTitle,8 Apr 2026 · 23950 PE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 23950.95 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 13 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Units 65 Raw entry / exit 222.45 / 189.70 Adjusted entry / exit 222.60 / 189.60 Total costs incl. fees ₹93.64 Net P&L −₹2,222.39 Closing balance ₹1,46,428.40"
+click,#closeModal,Close
+click,#ledger button,7 Apr 2026
+result,#modalTitle,7 Apr 2026 · 23000 PE
+result,#content,"Combined signal · NIFTY options 11:55–12:00 IST signal bar · close 22984.70 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 7 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:00 / 15:15 IST Units 65 Raw entry / exit 76.15 / 0.15 Adjusted entry / exit 76.20 / 0.10 Total costs incl. fees ₹55.94 Net P&L −₹4,995.94 Closing balance ₹1,48,650.79"
+click,#closeModal,Close
+click,#ledger button,6 Apr 2026
+result,#modalTitle,6 Apr 2026 · 22700 PE
+result,#content,"Combined signal · NIFTY options 11:55–12:00 IST signal bar · close 22676.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 7 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:00 / 15:15 IST Units 65 Raw entry / exit 209.60 / 80.60 Adjusted entry / exit 209.75 / 80.55 Total costs incl. fees ₹76.39 Net P&L −₹8,461.39 Closing balance ₹1,53,646.73"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,2 Apr 2026
+result,#modalTitle,2 Apr 2026 · 22300 PE
+result,#content,"Combined signal · NIFTY options 11:55–12:00 IST signal bar · close 22277.55 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 7 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:00 / 15:15 IST Units 65 Raw entry / exit 300.40 / 127.40 Adjusted entry / exit 300.60 / 127.30 Total costs incl. fees ₹91.39 Net P&L −₹11,336.39 Closing balance ₹1,62,108.12"
+click,#closeModal,Close
+click,#ledger button,1 Apr 2026
+result,#modalTitle,1 Apr 2026 · 22800 CE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 22796.50 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 7 Apr 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Units 65 Raw entry / exit 323.45 / 265.90 Adjusted entry / exit 323.65 / 265.75 Total costs incl. fees ₹112.60 Net P&L −₹3,853.35 Closing balance ₹1,73,444.51"
+click,#closeModal,Close
+click,#ledger button,30 Mar 2026
+result,#modalTitle,30 Mar 2026 · 22550 PE
+result,#content,"Combined signal · NIFTY options 12:00–12:05 IST signal bar · close 22549.35 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 30 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:05 / 15:15 IST Units 65 Raw entry / exit 80.65 / 228.10 Adjusted entry / exit 80.70 / 227.95 Total costs incl. fees ₹83.61 Net P&L ₹9,500.64 Closing balance ₹1,77,297.86"
+click,#closeModal,Close
+click,#ledger button,27 Mar 2026
+result,#modalTitle,27 Mar 2026 · 22950 CE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 22952.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 30 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Units 65 Raw entry / exit 243.65 / 154.70 Adjusted entry / exit 243.80 / 154.60 Total costs incl. fees ₹84.86 Net P&L −₹5,866.61 Closing balance ₹1,67,797.22"
+click,#closeModal,Close
+click,#ledger button,25 Mar 2026
+result,#modalTitle,25 Mar 2026 · 23350 PE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 23366.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 30 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Units 65 Raw entry / exit 287.10 / 298.60 Adjusted entry / exit 287.25 / 298.45 Total costs incl. fees ₹102.67 Net P&L ₹644.83 Closing balance ₹1,73,663.83"
+click,#closeModal,Close
+click,#ledger button,24 Mar 2026
+result,#modalTitle,24 Mar 2026 · 22650 CE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 22631.80 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 24 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 78.75 / 257.10 Adjusted entry / exit 78.80 / 256.95 Total costs incl. fees ₹86.23 Net P&L ₹11,506.52 Closing balance ₹1,73,019.00"
+click,#closeModal,Close
+click,#ledger button,23 Mar 2026
+result,#modalTitle,23 Mar 2026 · 22500 CE
+result,#content,"Combined signal · NIFTY options 12:20–12:25 IST signal bar · close 22489.55 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 24 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:25 / 15:15 IST Units 65 Raw entry / exit 218.05 / 207.80 Adjusted entry / exit 218.20 / 207.65 Total costs incl. fees ₹92.26 Net P&L −₹758.51 Closing balance ₹1,61,512.48"
+click,#closeModal,Close
+click,#ledger button,20 Mar 2026
+result,#modalTitle,20 Mar 2026 · 23300 PE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 23296.20 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 24 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 233.30 / 334.85 Adjusted entry / exit 233.45 / 334.65 Total costs incl. fees ₹107.68 Net P&L ₹6,493.07 Closing balance ₹1,62,270.99"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,19 Mar 2026
+result,#modalTitle,19 Mar 2026 · 23300 PE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 23311.60 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 24 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 240.00 / 420.85 Adjusted entry / exit 240.15 / 420.60 Total costs incl. fees ₹119.06 Net P&L ₹11,636.19 Closing balance ₹1,55,777.92"
+click,#closeModal,Close
+click,#ledger button,18 Mar 2026
+result,#modalTitle,18 Mar 2026 · 23850 PE
+result,#content,"Combined signal · NIFTY options 13:20–13:25 IST signal bar · close 23828.70 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 24 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 13:25 / 15:15 IST Units 65 Raw entry / exit 231.50 / 246.60 Adjusted entry / exit 231.65 / 246.45 Total costs incl. fees ₹96.23 Net P&L ₹885.27 Closing balance ₹1,44,141.73"
+click,#closeModal,Close
+click,#ledger button,17 Mar 2026
+result,#modalTitle,17 Mar 2026 · 23400 CE
+result,#content,"Combined signal · NIFTY options 11:20–11:25 IST signal bar · close 23412.65 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 17 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:25 / 15:15 IST Units 65 Raw entry / exit 66.70 / 189.80 Adjusted entry / exit 66.75 / 189.70 Total costs incl. fees ₹76.41 Net P&L ₹7,925.09 Closing balance ₹1,43,256.46"
+click,#closeModal,Close
+click,#ledger button,16 Mar 2026
+result,#modalTitle,16 Mar 2026 · 23050 CE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 23056.70 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 17 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 192.65 / 401.90 Adjusted entry / exit 192.75 / 401.65 Total costs incl. fees ₹112.67 Net P&L ₹13,488.58 Closing balance ₹1,35,331.37"
+click,#closeModal,Close
+click,#ledger button,13 Mar 2026
+result,#modalTitle,13 Mar 2026 · 23400 PE
+result,#content,"Combined signal · NIFTY options 11:30–11:35 IST signal bar · close 23391.30 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 17 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:35 / 15:15 IST Units 65 Raw entry / exit 234.05 / 378.30 Adjusted entry / exit 234.20 / 378.10 Total costs incl. fees ₹111.72 Net P&L ₹9,264.53 Closing balance ₹1,21,842.79"
+click,#closeModal,Close
+click,#ledger button,12 Mar 2026
+result,#modalTitle,12 Mar 2026 · 23750 PE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 23740.90 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 17 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Units 65 Raw entry / exit 256.40 / 288.35 Adjusted entry / exit 256.55 / 288.20 Total costs incl. fees ₹100.82 Net P&L ₹1,975.93 Closing balance ₹1,12,578.26"
+click,#closeModal,Close
+click,#ledger button,11 Mar 2026
+result,#modalTitle,11 Mar 2026 · 24050 CE
+result,#content,"Combined signal · NIFTY options 11:15–11:20 IST signal bar · close 24042.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 17 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:20 / 15:15 IST Units 65 Raw entry / exit 296.60 / 211.75 Adjusted entry / exit 296.75 / 211.60 Total costs incl. fees ₹94.93 Net P&L −₹5,610.18 Closing balance ₹1,10,602.33"
+click,#closeModal,Close
+click,#ledger button,10 Mar 2026
+result,#modalTitle,10 Mar 2026 · 24250 PE
+result,#content,"Combined signal · NIFTY options 11:35–11:40 IST signal bar · close 24252.05 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 10 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:40 / 15:15 IST Units 65 Raw entry / exit 61.80 / 0.80 Adjusted entry / exit 61.85 / 0.75 Total costs incl. fees ₹55.58 Net P&L −₹4,020.58 Closing balance ₹1,16,212.51"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,9 Mar 2026
+result,#modalTitle,9 Mar 2026 · 23850 PE
+result,#content,"Combined signal · NIFTY options 10:50–10:55 IST signal bar · close 23852.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 10 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:55 / 15:15 IST Units 65 Raw entry / exit 194.95 / 114.40 Adjusted entry / exit 195.05 / 114.30 Total costs incl. fees ₹76.46 Net P&L −₹5,312.21 Closing balance ₹1,20,233.09"
+click,#closeModal,Close
+click,#ledger button,6 Mar 2026
+result,#modalTitle,6 Mar 2026 · 24600 CE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 24586.50 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 10 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 204.75 / 158.85 Adjusted entry / exit 204.90 / 158.75 Total costs incl. fees ₹84.11 Net P&L −₹3,067.61 Closing balance ₹1,25,545.30"
+click,#closeModal,Close
+click,#ledger button,5 Mar 2026
+result,#modalTitle,5 Mar 2026 · 24550 CE
+result,#content,"Combined signal · NIFTY options 11:45–11:50 IST signal bar · close 24569.70 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 10 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:50 / 15:15 IST Units 65 Raw entry / exit 241.75 / 324.95 Adjusted entry / exit 241.90 / 324.75 Total costs incl. fees ₹107.01 Net P&L ₹5,300.99 Closing balance ₹1,28,612.91"
+click,#closeModal,Close
+click,#ledger button,4 Mar 2026
+result,#modalTitle,4 Mar 2026 · 24450 PE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 24450.90 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 10 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Units 65 Raw entry / exit 296.80 / 303.25 Adjusted entry / exit 296.95 / 303.05 Total costs incl. fees ₹106.62 Net P&L ₹312.63 Closing balance ₹1,23,311.92"
+click,#closeModal,Close
+click,#ledger button,2 Mar 2026
+result,#modalTitle,2 Mar 2026 · 24800 CE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 24813.70 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 2 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Units 65 Raw entry / exit 69.80 / 82.55 Adjusted entry / exit 69.85 / 82.50 Total costs incl. fees ₹63.37 Net P&L ₹765.38 Closing balance ₹1,22,999.29"
+click,#closeModal,Close
+click,#ledger button,27 Feb 2026
+result,#modalTitle,27 Feb 2026 · 25300 CE
+result,#content,"Combined signal · NIFTY options 11:30–11:35 IST signal bar · close 25284.50 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 2 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:35 / 15:15 IST Units 65 Raw entry / exit 105.30 / 62.95 Adjusted entry / exit 105.40 / 62.90 Total costs incl. fees ₹65.85 Net P&L −₹2,818.60 Closing balance ₹1,22,233.91"
+click,#closeModal,Close
+click,#ledger button,26 Feb 2026
+result,#modalTitle,26 Feb 2026 · 25450 CE
+result,#content,"Combined signal · NIFTY options 11:40–11:45 IST signal bar · close 25461.35 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 2 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:45 / 15:15 IST Units 65 Raw entry / exit 147.90 / 151.80 Adjusted entry / exit 148.00 / 151.70 Total costs incl. fees ₹78.54 Net P&L ₹174.96 Closing balance ₹1,25,052.51"
+click,#closeModal,Close
+click,#ledger button,25 Feb 2026
+result,#modalTitle,25 Feb 2026 · 25600 CE
+result,#content,"Combined signal · NIFTY options 11:40–11:45 IST signal bar · close 25588.00 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 2 Mar 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:45 / 15:15 IST Units 65 Raw entry / exit 157.80 / 102.70 Adjusted entry / exit 157.90 / 102.60 Total costs incl. fees ₹74.29 Net P&L −₹3,655.79 Closing balance ₹1,24,877.55"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,24 Feb 2026
+result,#modalTitle,24 Feb 2026 · 25450 CE
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 25472.45 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 24 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:50 / 15:15 IST Units 65 Raw entry / exit 64.35 / 0.20 Adjusted entry / exit 64.40 / 0.15 Total costs incl. fees ₹55.60 Net P&L −₹4,225.35 Closing balance ₹1,28,533.34"
+click,#closeModal,Close
+click,#ledger button,23 Feb 2026
+result,#modalTitle,23 Feb 2026 · 25700 CE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 25689.60 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 24 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 94.60 / 86.45 Adjusted entry / exit 94.65 / 86.40 Total costs incl. fees ₹64.45 Net P&L −₹594.20 Closing balance ₹1,32,758.69"
+click,#closeModal,Close
+click,#ledger button,20 Feb 2026
+result,#modalTitle,20 Feb 2026 · 25600 PE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 25596.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 24 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Units 65 Raw entry / exit 130.60 / 134.50 Adjusted entry / exit 130.70 / 134.40 Total costs incl. fees ₹76.44 Net P&L ₹177.06 Closing balance ₹1,33,352.89"
+click,#closeModal,Close
+click,#ledger button,19 Feb 2026
+result,#modalTitle,19 Feb 2026 · 25700 CE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 25716.40 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 24 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 145.75 / 55.00 Adjusted entry / exit 145.85 / 54.95 Total costs incl. fees ₹66.29 Net P&L −₹5,965.04 Closing balance ₹1,33,175.83"
+click,#closeModal,Close
+click,#ledger button,18 Feb 2026
+result,#modalTitle,18 Feb 2026 · 25700 PE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 25706.15 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 24 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Units 65 Raw entry / exit 125.25 / 80.85 Adjusted entry / exit 125.35 / 80.80 Total costs incl. fees ₹68.08 Net P&L −₹2,954.08 Closing balance ₹1,39,140.87"
+click,#closeModal,Close
+click,#ledger button,17 Feb 2026
+result,#modalTitle,17 Feb 2026 · 25700 PE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 25724.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 17 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Units 65 Raw entry / exit 40.50 / 0.20 Adjusted entry / exit 40.55 / 0.15 Total costs incl. fees ₹54.90 Net P&L −₹2,674.40 Closing balance ₹1,42,094.95"
+click,#closeModal,Close
+click,#ledger button,16 Feb 2026
+result,#modalTitle,16 Feb 2026 · 25550 PE
+result,#content,"Combined signal · NIFTY options 12:15–12:20 IST signal bar · close 25561.25 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 17 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:20 / 15:15 IST Units 65 Raw entry / exit 70.85 / 34.00 Adjusted entry / exit 70.90 / 33.95 Total costs incl. fees ₹58.91 Net P&L −₹2,454.16 Closing balance ₹1,44,769.35"
+click,#closeModal,Close
+click,#ledger button,13 Feb 2026
+result,#modalTitle,13 Feb 2026 · 25600 PE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 25579.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 17 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 102.55 / 169.45 Adjusted entry / exit 102.65 / 169.35 Total costs incl. fees ₹78.85 Net P&L ₹4,269.65 Closing balance ₹1,47,223.51"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,12 Feb 2026
+result,#modalTitle,12 Feb 2026 · 25850 CE
+result,#content,"Combined signal · NIFTY options 11:15–11:20 IST signal bar · close 25840.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 17 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:20 / 15:15 IST Units 65 Raw entry / exit 119.30 / 101.95 Adjusted entry / exit 119.40 / 101.85 Total costs incl. fees ₹73.10 Net P&L −₹1,200.85 Closing balance ₹1,42,953.86"
+click,#closeModal,Close
+click,#ledger button,11 Feb 2026
+result,#modalTitle,11 Feb 2026 · 25900 CE
+result,#content,"Combined signal · NIFTY options 12:35–12:40 IST signal bar · close 25917.05 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 17 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 12:40 / 15:15 IST Units 65 Raw entry / exit 149.65 / 161.60 Adjusted entry / exit 149.75 / 161.50 Total costs incl. fees ₹79.49 Net P&L ₹697.26 Closing balance ₹1,44,154.71"
+click,#closeModal,Close
+click,#ledger button,10 Feb 2026
+result,#modalTitle,10 Feb 2026 · 26000 PE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 25976.75 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 10 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Units 65 Raw entry / exit 57.50 / 57.55 Adjusted entry / exit 57.55 / 57.50 Total costs incl. fees ₹60.69 Net P&L −₹57.44 Closing balance ₹1,43,457.45"
+click,#closeModal,Close
+click,#ledger button,9 Feb 2026
+result,#modalTitle,9 Feb 2026 · 25850 PE
+result,#content,"Combined signal · NIFTY options 10:35–10:40 IST signal bar · close 25842.65 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 10 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:40 / 15:15 IST Units 65 Raw entry / exit 73.35 / 63.65 Adjusted entry / exit 73.40 / 63.60 Total costs incl. fees ₹61.72 Net P&L −₹692.22 Closing balance ₹1,43,514.89"
+click,#closeModal,Close
+click,#ledger button,6 Feb 2026
+result,#modalTitle,6 Feb 2026 · 25600 PE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 25576.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 10 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 123.45 / 68.15 Adjusted entry / exit 123.55 / 68.10 Total costs incl. fees ₹66.86 Net P&L −₹3,661.36 Closing balance ₹1,44,207.11"
+click,#closeModal,Close
+click,#ledger button,5 Feb 2026
+result,#modalTitle,5 Feb 2026 · 25600 CE
+result,#content,"Combined signal · NIFTY options 14:05–14:10 IST signal bar · close 25594.40 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 10 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 14:10 / 15:15 IST Units 65 Raw entry / exit 149.55 / 168.00 Adjusted entry / exit 149.65 / 167.90 Total costs incl. fees ₹80.08 Net P&L ₹1,119.17 Closing balance ₹1,47,868.47"
+click,#closeModal,Close
+click,#ledger button,4 Feb 2026
+result,#modalTitle,4 Feb 2026 · 25700 CE
+result,#content,"Combined signal · NIFTY options 11:15–11:20 IST signal bar · close 25708.95 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 10 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:20 / 15:15 IST Units 65 Raw entry / exit 177.25 / 217.20 Adjusted entry / exit 177.35 / 217.05 Total costs incl. fees ₹88.68 Net P&L ₹2,508.07 Closing balance ₹1,46,749.30"
+click,#closeModal,Close
+click,#ledger button,3 Feb 2026
+result,#modalTitle,3 Feb 2026 · 25850 PE
+result,#content,"Combined signal · NIFTY options 11:30–11:35 IST signal bar · close 25858.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 3 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:35 / 15:15 IST Units 65 Raw entry / exit 72.45 / 127.25 Adjusted entry / exit 72.50 / 127.15 Total costs incl. fees ₹70.81 Net P&L ₹3,491.19 Closing balance ₹1,44,241.23"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,2 Feb 2026
+result,#modalTitle,2 Feb 2026 · 24750 CE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 24773.00 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 3 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Units 65 Raw entry / exit 136.35 / 330.70 Adjusted entry / exit 136.45 / 330.50 Total costs incl. fees ₹101.21 Net P&L ₹12,531.54 Closing balance ₹1,40,750.04"
+click,#closeModal,Close
+click,#ledger button,1 Feb 2026
+result,#modalTitle,1 Feb 2026 · 25350 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 25372.25 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 3 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 185.65 / 542.70 Adjusted entry / exit 185.75 / 542.40 Total costs incl. fees ₹128.72 Net P&L ₹23,079.53 Closing balance ₹1,28,218.50"
+click,#closeModal,Close
+click,#ledger button,30 Jan 2026
+result,#modalTitle,30 Jan 2026 · 25250 CE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 25255.45 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 3 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 207.10 / 248.75 Adjusted entry / exit 207.25 / 248.60 Total costs incl. fees ₹95.72 Net P&L ₹2,611.53 Closing balance ₹1,05,138.97"
+click,#closeModal,Close
+click,#ledger button,29 Jan 2026
+result,#modalTitle,29 Jan 2026 · 25250 PE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 25247.40 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 3 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Units 65 Raw entry / exit 190.10 / 110.85 Adjusted entry / exit 190.20 / 110.75 Total costs incl. fees ₹76.00 Net P&L −₹5,227.25 Closing balance ₹1,02,527.44"
+click,#closeModal,Close
+click,#ledger button,28 Jan 2026
+result,#modalTitle,28 Jan 2026 · 25300 PE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 25321.10 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 3 Feb 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Units 65 Raw entry / exit 201.05 / 186.00 Adjusted entry / exit 201.20 / 185.90 Total costs incl. fees ₹86.50 Net P&L −₹1,064.75 Closing balance ₹1,07,754.69"
+click,#closeModal,Close
+click,#ledger button,27 Jan 2026
+result,#modalTitle,27 Jan 2026 · 25000 CE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 24983.25 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 27 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Units 65 Raw entry / exit 69.45 / 170.80 Adjusted entry / exit 69.50 / 170.70 Total costs incl. fees ₹74.74 Net P&L ₹6,513.01 Closing balance ₹1,08,819.44"
+click,#closeModal,Close
+click,#ledger button,23 Jan 2026
+result,#modalTitle,23 Jan 2026 · 25250 CE
+result,#content,"Combined signal · NIFTY options 11:35–11:40 IST signal bar · close 25229.10 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 27 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:40 / 15:15 IST Units 65 Raw entry / exit 109.15 / 46.50 Adjusted entry / exit 109.25 / 46.45 Total costs incl. fees ₹64.44 Net P&L −₹4,136.69 Closing balance ₹1,02,306.43"
+click,#closeModal,Close
+click,#ledger button,22 Jan 2026
+result,#modalTitle,22 Jan 2026 · 25300 CE
+result,#content,"Combined signal · NIFTY options 10:25–10:30 IST signal bar · close 25291.90 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 27 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:30 / 15:15 IST Units 65 Raw entry / exit 147.85 / 147.65 Adjusted entry / exit 147.95 / 147.55 Total costs incl. fees ₹78.15 Net P&L −₹91.15 Closing balance ₹1,06,443.12"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,21 Jan 2026
+result,#modalTitle,21 Jan 2026 · 25100 CE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 25105.85 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 27 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 180.90 / 194.30 Adjusted entry / exit 181.00 / 194.20 Total costs incl. fees ₹83.43 Net P&L ₹787.57 Closing balance ₹1,06,534.27"
+click,#closeModal,Close
+click,#ledger button,20 Jan 2026
+result,#modalTitle,20 Jan 2026 · 25450 CE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 25450.45 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 20 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Units 65 Raw entry / exit 45.45 / 0.45 Adjusted entry / exit 45.50 / 0.40 Total costs incl. fees ₹55.07 Net P&L −₹2,980.07 Closing balance ₹1,05,746.70"
+click,#closeModal,Close
+click,#ledger button,19 Jan 2026
+result,#modalTitle,19 Jan 2026 · 25600 PE
+result,#content,"Combined signal · NIFTY options 13:45–13:50 IST signal bar · close 25576.05 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 20 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 13:50 / 15:15 IST Units 65 Raw entry / exit 73.90 / 71.84 Adjusted entry / exit 73.95 / 71.80 Total costs incl. fees ₹61.85 Net P&L −₹195.75 Closing balance ₹1,08,726.77"
+click,#closeModal,Close
+click,#ledger button,16 Jan 2026
+result,#modalTitle,16 Jan 2026 · 25850 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 25848.05 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 20 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 93.65 / 190.15 Adjusted entry / exit 93.70 / 190.05 Total costs incl. fees ₹77.24 Net P&L ₹6,195.26 Closing balance ₹1,08,922.52"
+click,#closeModal,Close
+click,#ledger button,14 Jan 2026
+result,#modalTitle,14 Jan 2026 · 25750 PE
+result,#content,"Combined signal · NIFTY options 11:15–11:20 IST signal bar · close 25747.00 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 20 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:20 / 15:15 IST Units 65 Raw entry / exit 118.95 / 163.15 Adjusted entry / exit 119.05 / 163.05 Total costs incl. fees ₹78.74 Net P&L ₹2,794.26 Closing balance ₹1,02,727.26"
+click,#closeModal,Close
+click,#ledger button,13 Jan 2026
+result,#modalTitle,13 Jan 2026 · 25800 PE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 25806.20 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 13 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Units 65 Raw entry / exit 42.80 / 61.00 Adjusted entry / exit 42.85 / 60.95 Total costs incl. fees ₹60.58 Net P&L ₹1,122.42 Closing balance ₹99,933.00"
+click,#closeModal,Close
+click,#ledger button,12 Jan 2026
+result,#modalTitle,12 Jan 2026 · 25550 CE
+result,#content,"Combined signal · NIFTY options 11:10–11:15 IST signal bar · close 25532.85 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 13 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:15 / 15:15 IST Units 65 Raw entry / exit 73.30 / 260.55 Adjusted entry / exit 73.35 / 260.40 Total costs incl. fees ₹86.39 Net P&L ₹12,084.86 Closing balance ₹98,810.58"
+click,#closeModal,Close
+click,#ledger button,9 Jan 2026
+result,#modalTitle,9 Jan 2026 · 25800 CE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 25821.65 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 13 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Units 65 Raw entry / exit 123.30 / 59.50 Adjusted entry / exit 123.40 / 59.45 Total costs incl. fees ₹66.05 Net P&L −₹4,213.05 Closing balance ₹86,725.72"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,8 Jan 2026
+result,#modalTitle,8 Jan 2026 · 25950 CE
+result,#content,"Combined signal · NIFTY options 11:20–11:25 IST signal bar · close 25969.00 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 13 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:25 / 15:15 IST Units 65 Raw entry / exit 128.25 / 81.15 Adjusted entry / exit 128.35 / 81.10 Total costs incl. fees ₹68.20 Net P&L −₹3,129.70 Closing balance ₹90,938.77"
+click,#closeModal,Close
+click,#ledger button,7 Jan 2026
+result,#modalTitle,7 Jan 2026 · 26200 PE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 26179.05 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 13 Jan 2026 Price source Upstox via umangbhm · 1 min Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Units 65 Raw entry / exit 97.05 / 107.70 Adjusted entry / exit 97.10 / 107.60 Total costs incl. fees ₹69.72 Net P&L ₹622.53 Closing balance ₹94,068.47"
+click,#closeModal,Close
+click,#ledger button,6 Jan 2026
+result,#modalTitle,6 Jan 2026 · 26150 CE
+result,#content,"Combined signal · NIFTY options 11:15–11:20 IST signal bar · close 26156.60 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 6 Jan 2026 Price source India index options · 1 min Exit rule Session close Entry / exit bar 11:20 / 15:15 IST Units 65 Raw entry / exit 36.15 / 23.25 Adjusted entry / exit 36.20 / 23.20 Total costs incl. fees ₹56.90 Net P&L −₹895.40 Closing balance ₹93,445.94"
+click,#closeModal,Close
+click,#ledger button,5 Jan 2026
+result,#modalTitle,5 Jan 2026 · 26350 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 26367.70 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 6 Jan 2026 Price source India index options · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 65 Raw entry / exit 48.00 / 137.45 Adjusted entry / exit 48.05 / 137.35 Total costs incl. fees ₹71.04 Net P&L ₹5,743.21 Closing balance ₹94,341.34"
+click,#closeModal,Close
+click,#ledger button,2 Jan 2026
+result,#modalTitle,2 Jan 2026 · 26250 PE
+result,#content,"Combined signal · NIFTY options 11:25–11:30 IST signal bar · close 26273.25 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 6 Jan 2026 Price source India index options · 1 min Exit rule Session close Entry / exit bar 11:30 / 15:15 IST Units 65 Raw entry / exit 52.35 / 39.50 Adjusted entry / exit 52.40 / 39.45 Total costs incl. fees ₹58.87 Net P&L −₹894.12 Closing balance ₹88,598.13"
+click,#closeModal,Close
+click,#ledger button,1 Jan 2026
+result,#modalTitle,1 Jan 2026 · 26150 CE
+result,#content,"Combined signal · NIFTY options 11:40–11:45 IST signal bar · close 26144.85 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 6 Jan 2026 Price source India index options · 1 min Exit rule Session close Entry / exit bar 11:45 / 15:15 IST Units 65 Raw entry / exit 89.60 / 89.90 Adjusted entry / exit 89.65 / 89.85 Total costs incl. fees ₹64.62 Net P&L −₹45.12 Closing balance ₹89,492.25"
+click,#closeModal,Close
+click,#ledger button,31 Dec 2025
+result,#modalTitle,31 Dec 2025 · 26050 PE
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 26030.95 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 6 Jan 2026 Price source India index options · 1 min Exit rule Session close Entry / exit bar 10:35 / 15:15 IST Units 65 Raw entry / exit 84.60 / 53.55 Adjusted entry / exit 84.65 / 53.50 Total costs incl. fees ₹61.12 Net P&L −₹2,079.37 Closing balance ₹89,537.37"
+click,#closeModal,Close
+click,#ledger button,30 Dec 2025
+result,#modalTitle,30 Dec 2025 · 25950 PE
+result,#content,"Combined signal · NIFTY options 10:20–10:25 IST signal bar · close 25968.70 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 30 Dec 2025 Price source India index options · 1 min Exit rule Session close Entry / exit bar 10:25 / 15:15 IST Units 75 Raw entry / exit 25.70 / 12.45 Adjusted entry / exit 25.75 / 12.40 Total costs incl. fees ₹56.89 Net P&L −₹1,050.64 Closing balance ₹91,616.74"
+click,#closeModal,Close
+click,#next,Next
+click,#ledger button,29 Dec 2025
+result,#modalTitle,29 Dec 2025 · 26000 CE
+result,#content,"Combined signal · NIFTY options 11:00–11:05 IST signal bar · close 25989.90 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 30 Dec 2025 Price source India index options · 1 min Exit rule Session close Entry / exit bar 11:05 / 15:15 IST Units 75 Raw entry / exit 51.90 / 31.70 Adjusted entry / exit 51.95 / 31.65 Total costs incl. fees ₹59.83 Net P&L −₹1,574.83 Closing balance ₹92,667.38"
+click,#closeModal,Close
+click,#ledger button,26 Dec 2025
+result,#modalTitle,26 Dec 2025 · 26100 CE
+result,#content,"Combined signal · NIFTY options 11:05–11:10 IST signal bar · close 26078.45 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 30 Dec 2025 Price source India index options · 1 min Exit rule Session close Entry / exit bar 11:10 / 15:15 IST Units 75 Raw entry / exit 63.70 / 49.50 Adjusted entry / exit 63.75 / 49.45 Total costs incl. fees ₹62.12 Net P&L −₹1,127.12 Closing balance ₹94,242.21"
+click,#closeModal,Close
+click,#ledger button,24 Dec 2025
+result,#modalTitle,24 Dec 2025 · 26200 CE
+result,#content,"Combined signal · NIFTY options 11:40–11:45 IST signal bar · close 26185.45 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 30 Dec 2025 Price source India index options · 1 min Exit rule Session close Entry / exit bar 11:45 / 15:15 IST Units 75 Raw entry / exit 98.65 / 74.45 Adjusted entry / exit 98.70 / 74.40 Total costs incl. fees ₹65.96 Net P&L −₹1,880.96 Closing balance ₹95,369.33"
+click,#closeModal,Close
+click,#ledger button,23 Dec 2025
+result,#modalTitle,23 Dec 2025 · 26200 PE
+result,#content,"Combined signal · NIFTY options 11:15–11:20 IST signal bar · close 26195.30 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 23 Dec 2025 Price source India index options · 1 min Exit rule Session close Entry / exit bar 11:20 / 15:15 IST Units 75 Raw entry / exit 35.05 / 22.50 Adjusted entry / exit 35.10 / 22.45 Total costs incl. fees ₹58.28 Net P&L −₹999.53 Closing balance ₹97,250.29"
+click,#closeModal,Close
+click,#ledger button,22 Dec 2025
+result,#modalTitle,22 Dec 2025 · 26150 PE
+result,#content,"Combined signal · NIFTY options 10:55–11:00 IST signal bar · close 26142.60 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 23 Dec 2025 Price source India index options · 1 min Exit rule Session close Entry / exit bar 11:00 / 15:15 IST Units 75 Raw entry / exit 66.10 / 52.30 Adjusted entry / exit 66.15 / 52.25 Total costs incl. fees ₹62.50 Net P&L −₹1,097.50 Closing balance ₹98,249.82"
+click,#closeModal,Close
+click,#ledger button,19 Dec 2025
+result,#modalTitle,19 Dec 2025 · 25950 PE
+result,#content,"Combined signal · NIFTY options 10:40–10:45 IST signal bar · close 25974.85 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 23 Dec 2025 Price source India index options · 1 min Exit rule Session close Entry / exit bar 10:45 / 15:15 IST Units 75 Raw entry / exit 71.75 / 63.90 Adjusted entry / exit 71.80 / 63.85 Total costs incl. fees ₹63.93 Net P&L −₹652.68 Closing balance ₹99,347.32"
+click,#closeModal,Close
+verified,Distinct signal dates,246
+PASS,signals,

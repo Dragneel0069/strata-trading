@@ -1,0 +1,21 @@
+﻿Strategy ID,Parameters chosen in training,Test P&L USD,Test return %,Test max drawdown %,Test trades,Test sessions,Calendar sessions
+fvg,Stop loss % 0.3 · Take profit % 1,146.33,1.463,0.99,78,78,78
+keltner,EMA & ATR period 16 · Band width 1.8,88.02,0.88,1.0,72,78,78
+efficiency,Lookback 11 · Minimum ratio 0.45,85.48,0.855,1.46,78,78,78
+bos,Stop loss % 0.5 · Take profit % 1,74.35,0.744,1.08,33,78,78
+channel,Lookback 20 · Buffer 0,66.93,0.669,1.22,78,78,78
+regression,Lookback 11 · Minimum R² 0.7,57.86,0.579,1.98,78,78,78
+block,Stop loss % 0.3 · Take profit % 1,55.28,0.553,1.09,75,78,78
+nr7,NR lookback 6 · Stop loss % 0.5,6.29,0.063,1.85,78,78,78
+squeeze,Squeeze bars 3 · Stop loss % 0.5,-37.9,-0.379,1.12,44,78,78
+rsi,RSI period 7 · RSI lower 30,-42.44,-0.424,2.53,78,78,78
+sweep,Stop loss % 0.3 · Take profit % 1,-54.02,-0.54,2.29,78,78,78
+roc,Lookback 6 · Threshold 0.18,-70.55,-0.705,1.4,78,78,78
+adx,ADX minimum 25 · Stop loss % 0.5,-78.93,-0.789,1.08,55,78,78
+orb,Range minutes 45 · Buffer 5,-88.29,-0.883,2.38,77,78,78
+macd,Fast EMA 4 · Slow EMA 12,-91.95,-0.92,1.58,78,78,78
+bollinger,Band period 15 · Std deviations 1.44,-128.9,-1.289,2.2,78,78,78
+cusum,Volatility period 9 · Trigger 3,-179.1,-1.791,2.19,78,78,78
+ema,Fast EMA 5 · Slow EMA 21,-188.88,-1.889,2.93,78,78,78
+supertrend,ATR period 10 · ATR multiplier 1.6,-220.62,-2.206,3.12,78,78,78
+follow,Stop loss % 0.5 · Take profit % 1,-238.37,-2.384,2.98,78,78,78

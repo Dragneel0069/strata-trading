@@ -1,0 +1,4 @@
+﻿"strategy","1. NIFTY · EMA crossover","2. XAUUSD · Donchian breakout","3. EURUSD · RSI reversal"
+"1. NIFTY · EMA crossover","1","0.085","-0.056"
+"2. XAUUSD · Donchian breakout","0.085","1","-0.234"
+"3. EURUSD · RSI reversal","-0.056","-0.234","1"

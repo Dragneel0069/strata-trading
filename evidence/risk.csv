@@ -1,0 +1,59 @@
+Action,Control,Observed output
+open,/research#portfolio,Portfolio backtest · Strata
+click,#riskOpen,Monte Carlo
+result,#riskSource,Portfolio performance · 235 daily outcomes · 9 missing-price dates excluded
+result,#riskMetrics,Loss frequency 49.00% Finished below 100 Drawdown ≥ 20.00% 17.50% At any close Median return 0.37% 60 sessions 95th pct. drawdown 26.22% 0.00% depleted
+result,#riskMetrics,Loss frequency 49.00% Finished below 100 Drawdown ≥ 20.00% 17.50% At any close Median return 0.37% 60 sessions 95th pct. drawdown 26.22% 0.00% depleted
+result,#rangeNote,Final return · 5th -20.87% / 95th 23.79%
+capture,risk.jpg,
+result,#fanTip,Session 28 95th · 117.08 Median · 99.58 5th · 84.28
+capture,risk-hover.jpg,
+viewport,1024,dialog overflow 0
+viewport,850,dialog overflow 0
+viewport,768,dialog overflow 0
+viewport,390,dialog overflow 0
+capture,risk-mobile.jpg,
+viewport,320,dialog overflow 0
+click,#exportPaths,Paths CSV
+download,research-portfolio-risk-paths.csv,1000 rows 13 columns
+click,#exportBands,Percentiles CSV
+download,research-portfolio-risk-bands.csv,60 rows 11 columns
+verified,Losses / drawdown breaches,"490 / 175 of 1,000"
+input,#block,15
+input,#horizon,10
+click,#runRisk,Simulate
+result,#riskStatus,Block length cannot exceed the sample or simulated horizon.
+input,#paths,500
+input,#block,1
+input,#threshold,5
+input,#seed,121
+click,#runRisk,Simulate
+response,/api/research/simulate,200
+result,#riskMetrics,Loss frequency 51.60% Finished below 100 Drawdown ≥ 5.00% 42.80% At any close Median return -0.15% 10 sessions 95th pct. drawdown 9.67% 0.00% depleted
+result,#rangeNote,Final return · 5th -8.61% / 95th 9.74%
+click,#runRisk,Simulate
+response,/api/research/simulate,200
+verified,Repeat with seed 121,All 500 paths identical
+input,#seed,122
+click,#runRisk,Simulate
+response,/api/research/simulate,200
+verified,Different seed,Results changed
+click,#riskReset,Reset
+response,/api/research/simulate,200
+result,#riskMetrics,Loss frequency 49.00% Finished below 100 Drawdown ≥ 20.00% 17.50% At any close Median return 0.37% 60 sessions 95th pct. drawdown 26.22% 0.00% depleted
+click,#riskDone,Close risk analysis
+input,#halt,1
+click,#run,Run portfolio
+response,/api/research/portfolio,200
+click,#riskOpen,Monte Carlo
+result,#riskStatus,At least 10 included sessions are required. Widen the backtest dates.
+capture,short-sample.jpg,
+click,#riskDone,Close risk analysis
+click,#optimizerLink,Optimizer
+result,#metrics,"Net return 22.10% ₹22,100.51 after costs Max drawdown 9.84% Daily closes Test trades 27 51.85% winners Test sessions 27 / 74 Included / total"
+click,#riskOpen,Monte Carlo
+result,#riskSource,Out-of-sample test · NIFTY options · 27 daily outcomes · 47 missing-price dates excluded
+result,#riskMetrics,Loss frequency 3.20% Finished below 100 Drawdown ≥ 20.00% 4.60% At any close Median return 49.14% 60 sessions 95th pct. drawdown 19.57% 0.00% depleted
+result,#riskNote,"Small or incomplete sample. Results may be biased. Each path samples consecutive blocks with replacement, wrapping at the end. Fixed daily gains and losses start from 100. The threshold measures drawdown frequency. Only depletion stops a path. These frequencies describe the resampled data. Future results can differ."
+click,#riskDone,Close risk analysis
+PASS,risk,

@@ -1,0 +1,107 @@
+Action,Control,Observed output
+open,/research,Strategy optimizer · Strata
+result,#metrics,"Net return 22.10% ₹22,100.51 after costs Max drawdown 9.84% Daily closes Test trades 27 51.85% winners Test sessions 27 / 74 Included / total"
+result,#winner,Winner · Fast EMA 3 · Slow EMA 34
+result,#coverage,1 Sept 2026 – 18 Dec 2026. 47 sessions excluded for missing prices. Incomplete coverage can bias this result.
+result,#tableNote,19 Dec 2025 – 31 Aug 2026 · 172 of 172 training sessions shared by all candidates. Minimum 10 trades. Highest return wins. Test results were withheld from selection.
+result,#table,"Rank Settings Return Net P&L Max DD Trades Win rate Costs 1 Fast EMA 3 · Slow EMA 34 106.76% ₹106,760.43 14.70% 172 43.60% ₹13,257.67 2 Fast EMA 5 · Slow EMA 34 95.07% ₹95,065.41 14.84% 172 42.44% ₹13,210.44 3 Fast EMA 8 · Slow EMA 34 64.35% ₹64,349.80 24.92% 172 41.28% ₹13,148.55 4 Fast EMA 3 · Slow EMA 13 -31.50% −₹31,501.74 43.58% 172 38.95% ₹13,143.39 5 Fast EMA 3 · Slow EMA 21 -40.28% −₹40,281.86 57.62% 172 39.53% ₹13,054.41 6 Fast EMA 5 · Slow EMA 21 -52.54% −₹52,537.71 59.91% 172 37.79% ₹13,026.76 7 Fast EMA 8 · Slow EMA 21 -65.42% −₹65,415.72 69.51% 172 36.63% ₹13,016.52 8 Fast EMA 5 · Slow EMA 13 -86.94% −₹86,939.20 88.62% 172 36.05% ₹12,989.85 9 Fast EMA 8 · Slow EMA 13 -88.73% −₹88,729.89 89.26% 172 35.47% ₹13,012.54"
+result,#trades,"Date Market Side Entry Exit Reason Costs Net P&L 18 Dec 2026 NIFTY options CE 12:05 15:15 time ₹87.93 ₹2,928.07 17 Dec 2026 NIFTY options CE 12:05 15:15 time ₹84.97 −₹897.47 16 Dec 2026 NIFTY options PE 12:05 15:15 time ₹89.77 ₹1,973.98 14 Dec 2026 NIFTY options PE 12:05 15:15 time ₹70.50 −₹1,198.25 11 Dec 2026 NIFTY options CE 12:05 15:15 time ₹103.89 ₹8,329.86 30 Nov 2026 NIFTY options CE 12:05 15:15 time ₹87.74 ₹4,228.26 23 Nov 2026 NIFTY options PE 12:05 15:15 time ₹73.52 ₹3,488.48 20 Nov 2026 NIFTY options CE 12:05 15:15 time ₹87.92 ₹5,502.08 5 Nov 2026 NIFTY options CE 12:05 15:15 time ₹97.44 ₹5,638.81 4 Nov 2026 NIFTY options PE 12:05 15:15 time ₹82.53 −₹6,546.78 3 Nov 2026 NIFTY options CE 12:05 15:15 time ₹61.11 −₹109.86 19 Oct 2026 NIFTY options PE 12:05 15:15 time ₹65.53 ₹909.47 22 Sept 2026 NIFTY options PE 12:05 15:15 time ₹58.18 −₹916.18 21 Sept 2026 NIFTY options CE 12:05 15:15 time ₹62.25 ₹184.75 18 Sept 2026 NIFTY options CE 12:05 15:15 time ₹78.80 ₹444.45 17 Sept 2026 NIFTY options CE 12:05 15:15 time ₹79.22 −₹1,112.72 16 Sept 2026 NIFTY options PE 12:05 15:15 time ₹81.73 −₹777.23 15 Sept 2026 NIFTY options PE 12:05 15:15 time ₹77.96 ₹6,532.54 11 Sept 2026 NIFTY options CE 12:05 15:15 time ₹84.18 ₹3,338.07 10 Sept 2026 NIFTY options CE 12:05 15:15 time ₹72.52 −₹2,978.02"
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+capture,optimizer.jpg,
+click,#drawdown,Drawdown
+result,#hover,17 Sept 2026 NIFTY options · test -1.89%
+capture,optimizer-risk.jpg,
+click,#growth,Equity
+capture,optimizer-mobile.jpg,
+click,#help,How research works
+result,#guide,"Research assumptions Strategy optimizer Enter numbers separated by commas. Zero disables a stop or target. Up to 36 combinations use the same entry window, expiry and costs. Set these in Quant Lab before opening the optimizer. Sessions are split in time order before missing prices are removed. A training date without a required price is excluded for all candidates. A valid day without a signal earns zero. The winner is chosen before evaluating the later test period. Trying more searches after seeing those results weakens this test. Walk-forward test Choose the initial training share and two to eight later test windows. Expanding uses all earlier sessions. Rolling keeps the initial training length. Each window selects one winner using only earlier data. Later trades share a single balance and drawdown halt. Missing prices are excluded. A dash means the entire test window lacks prices. Monte Carlo Resample daily changes from the last result in consecutive blocks. This preserves short runs of gains and losses. Portfolio strategies move together. Paths start at 100 and use fixed sizes. The threshold measures drawdown frequency. Reaching zero stops a simulated path. Simulations depend on the sample and cannot correct gaps or overfitting. Portfolio index Each fixed weight is applied to a strategy’s daily P&L divided by its original reference capital. NIFTY uses ₹100,000 with one historical lot. Gold uses one ounce and forex uses roughly $9,500 exposure, each with $10,000 capital. The index starts at 100 and does not compound or translate currencies. Only shared, priced sessions are used. Portfolio dates replace individual dates. A drawdown halt stops subsequent entries at the close of the triggering session. Correlations include idle days. Independent strategies may overlap. The index assumes scalable returns and does not model margin, exchange rates between accounts or broker netting. All results use archived five-minute data. No broker orders are sent."
+click,#closeGuide,Close
+click,#exportTable,Export CSV
+download,research-optimizer-training.csv,9 rows 20 columns
+click,#gapsCsv,Excluded dates
+download,research-optimizer-gaps.csv,47 rows 3 columns
+click,#dailyCsv,Daily CSV
+download,research-optimizer-daily.csv,27 rows 5 columns
+click,#tradesCsv,Trades CSV
+download,research-optimizer-trades.csv,27 rows 27 columns
+verified,Optimizer trade sum and daily equity,22100.51 / 122100.51
+click,a[href='/source.zip'],Download backtester
+download,Strata.zip,"108 files, 18589800 bytes"
+click,#openLab,Inspect in Quant Lab
+result,#stats,"Net P&L ₹22,101 22.10% return Win rate 51.85% 14 winning trades Max drawdown 9.84% Session close Trades 27 47 excluded"
+click,#ruleList summary,EMA 3 / 34
+capture,optimizer-inspect.jpg,
+click,#save,Save setup
+input,#nickname,Saved optimizer winner
+click,#saveForm button,Save setup
+click,#reset,Reset setup
+click,#saved,My strategies (1)
+click,[data-load],Saved optimizer winner NIFTY options · EMA crossover
+click,#portfolioLink,Portfolio
+result,#allocations,Strategy 1 Quant Lab · NIFTY · EMA crossover Quant Lab · NIFTY · EMA crossover Saved optimizer winner EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % EMA 3 / 34 · Trained through 2026-08-31 Strategy 2 XAUUSD · Donchian breakout Quant Lab · NIFTY · EMA crossover Saved optimizer winner EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % 10 bars · 0 bps Strategy 3 EURUSD · RSI reversal Quant Lab · NIFTY · EMA crossover Saved optimizer winner EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % 14 bars · 30 / 65
+result,#table,"Strategy Weight Return Contribution Trades Net P&L Costs Halt 1. Quant Lab · NIFTY · EMA crossover 40.00% 22.10% 8.840 pt 27 ₹22,100.51 ₹2,063.24 — 2. XAUUSD · Donchian breakout 35.00% 1.14% 0.397 pt 27 $113.56 $22.22 — 3. EURUSD · RSI reversal 25.00% -0.84% -0.210 pt 27 −$83.83 $51.30 —"
+input,#start,2026-08-01
+click,#saveMix,Save mix
+result,#warning,Start after every optimized strategy’s training period.
+click,#run,Run portfolio
+result,#warning,Start after every optimized strategy’s training period.
+click,#labLink,Backtest
+result,#stats,"Net P&L ₹30,651 30.65% return Win rate 42.74% 100 winning trades Max drawdown 29.21% Session close Trades 234 12 excluded"
+click,#saved,My strategies (1)
+click,[data-load],Saved optimizer winner NIFTY options · EMA crossover
+select,#market,XAUUSD
+click,#save,Save setup
+input,#nickname,Gold study
+click,#saveForm button,Save setup
+click,#optimizerLink,Optimizer
+result,#resultTitle,Out-of-sample test · XAU/USD
+select,#setup,lib1
+select,#axis2,fast
+click,#run,Run search
+result,#warning,Choose two different parameters or use one parameter only.
+select,#axis2,
+input,#values1,"4,,6"
+click,#run,Run search
+result,#warning,Enter numbers separated by commas for Fast EMA.
+input,#values1,"3,4,5"
+select,#objective,adjusted
+select,#split,60
+click,#runAgain,Run search
+response,/api/research/optimize,200
+result,#tableNote,1 Sept 2026 – 4 Nov 2026 · 47 of 47 training sessions shared by all candidates. Minimum 10 trades. Ranked by return minus drawdown. Test results were withheld from selection.
+result,#metrics,Net return 1.55% $155.02 after costs Max drawdown 0.49% Daily closes Test trades 32 50.00% winners Test sessions 32 / 32 Included / total
+select,#setup,rsi
+select,#axis1,stop_pct
+select,#axis2,target_pct
+select,#objective,drawdown
+input,#minimum,300
+click,#run,Run search
+result,#warning,Too few comparable training sessions. Lower the minimum trades or widen the dates.
+input,#minimum,5
+click,#run,Run search
+response,/api/research/optimize,200
+result,#tableNote,1 Sept 2026 – 4 Nov 2026 · 47 of 47 training sessions shared by all candidates. Minimum 5 trades. Ranked by lowest drawdown. Test results were withheld from selection.
+click,#resetResearch,Reset
+click,#run,Run search
+response,/api/research/optimize,200
+result,#winner,Winner · Fast EMA 3 · Slow EMA 34
+click,#toMix,Add to portfolio
+result,#heading,Portfolio backtest
+result,#allocations,Strategy 1 NIFTY · EMA crossover Quant Lab · XAUUSD · EMA crossover Gold study Saved optimizer winner EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % EMA 5 / 13 Strategy 2 XAUUSD · Donchian breakout Quant Lab · XAUUSD · EMA crossover Gold study Saved optimizer winner EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % 10 bars · 0 bps Strategy 3 EURUSD · RSI reversal Quant Lab · XAUUSD · EMA crossover Gold study Saved optimizer winner EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % 14 bars · 30 / 65 Strategy 4 Optimized · NIFTY · EMA crossover · 3/34 Quant Lab · XAUUSD · EMA crossover Gold study Saved optimizer winner EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % EMA 3 / 34 · Trained through 2026-08-31
+result,#table,"Strategy Weight Return Contribution Trades Net P&L Costs Halt 1. NIFTY · EMA crossover 25.00% 53.14% 13.284 pt 26 ₹53,136.53 ₹2,084.22 — 2. XAUUSD · Donchian breakout 25.00% 1.35% 0.338 pt 26 $135.03 $21.48 — 3. EURUSD · RSI reversal 25.00% -0.89% -0.223 pt 26 −$89.19 $49.40 — 4. Optimized · NIFTY · EMA crossover · 3/34 25.00% 17.87% 4.468 pt 26 ₹17,872.25 ₹1,975.50 —"
+capture,optimizer-portfolio.jpg,
+input,#start,2026-08-01
+click,#run,Run portfolio
+result,#warning,Start after every optimized strategy’s training period.
+click,#optimizerLink,Optimizer
+result,#winner,Winner · Fast EMA 3 · Slow EMA 34
+click,#toMix,Add to portfolio
+result,#warning,That winner is already in the portfolio. Remove it before adding it again.
+click,#labLink,Backtest
+result,#stats,"Net P&L ₹30,651 30.65% return Win rate 42.74% 100 winning trades Max drawdown 29.21% Session close Trades 234 12 excluded"
+PASS,optimizer,

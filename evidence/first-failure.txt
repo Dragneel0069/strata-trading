@@ -1,0 +1,13 @@
+FAIL: test_no_resets_after_drawdown_halt (test_phase1112.OutOfSample.test_no_resets_after_drawdown_halt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_phase1112.py", line 123, in test_no_resets_after_drawdown_halt
+    self.assertEqual(data["test"]["halt"], DAYS[9])
+AssertionError: None != '2026-04-10'
+
+----------------------------------------------------------------------
+Ran 183 tests in 14.340s
+
+FAILED (failures=1)
+
+The original fixture used a 1000 loss against a 100001 peak. The corrected threshold is 1000.01. Both cases now run in tests/test_phase1112.py.

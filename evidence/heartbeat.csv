@@ -1,0 +1,19 @@
+Action,Control,Observed output
+open,/monitor,Trading monitor · Strata
+click,#viewLedger,Broker ledger
+result,#health,Healthy
+result,#limits,"Daily loss limit ₹1,000.00 · Max quantity 65 · Latest 100 orders"
+result,#balance,Realized today ₹0.00 Floating P&L ₹0.00 Open positions 0 Pending orders 0
+result,#context,Paper · 2026-12-21 IST · Last heartbeat 1 s ago · 0 reported issues
+poll,Latest heartbeat,2026-12-20T21:22:25.592421+00:00
+result,#context,Paper · 2026-12-21 IST · Last heartbeat 2 s ago · 0 reported issues
+result,#records,No records in this broker and mode.
+result,#timeline,"21 Dec, 02:52:05 IST Monitor started."
+result,#verdict,Review
+result,#available,"₹1,000.00 remaining of ₹1,000.00 · Net ₹0.00"
+click,#exportHistory,History CSV
+download,zerodha-dry_run-history.csv,1 rows 6 columns
+click,#exportChecks,Checks CSV
+download,zerodha-dry_run-checks.csv,7 rows 8 columns
+capture,heartbeat.jpg,
+PASS,heartbeat,

@@ -1,0 +1,93 @@
+Action,Control,Observed output
+open,/research#walk,Walk-forward optimization · Strata
+result,#metrics,"Net return 20.90% ₹20,902.44 after costs Max drawdown 19.45% Continuous balance Test trades 76 43.42% winners Test sessions 76 / 123 Included / total"
+result,#metrics,"Net return 20.90% ₹20,902.44 after costs Max drawdown 19.45% Continuous balance Test trades 76 43.42% winners Test sessions 76 / 123 Included / total"
+result,#coverage,23 Jun 2026 – 18 Dec 2026. 47 test sessions excluded for missing prices. Incomplete coverage can bias this result.
+result,#table,"Window Test dates Winner Sessions Trades Net P&L 1 23 Jun – 4 Aug Fast EMA 3 · Slow EMA 34 30 / 30 30 ₹10,314.63 2 5 Aug – 17 Sept Fast EMA 3 · Slow EMA 34 31 / 31 31 −₹13,371.86 3 18 Sept – 3 Nov Fast EMA 3 · Slow EMA 34 5 / 31 5 ₹512.63 4 4 Nov – 18 Dec Fast EMA 3 · Slow EMA 34 10 / 31 10 ₹23,447.04"
+result,#tableNote,"The selected settings are locked before each test starts. Training starts at the same date each time. A single account carries gains, losses and any halt across tests."
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+capture,walk.jpg,
+click,#drawdown,Drawdown
+result,#hover,11 Aug 2026 NIFTY options · 4 tests -6.27%
+capture,walk-risk.jpg,
+click,#growth,Equity
+capture,walk-mobile.jpg,
+click,#help,How research works
+result,#guide,"Research assumptions Strategy optimizer Enter numbers separated by commas. Zero disables a stop or target. Up to 36 combinations use the same entry window, expiry and costs. Set these in Quant Lab before opening the optimizer. Sessions are split in time order before missing prices are removed. A training date without a required price is excluded for all candidates. A valid day without a signal earns zero. The winner is chosen before evaluating the later test period. Trying more searches after seeing those results weakens this test. Walk-forward test Choose the initial training share and two to eight later test windows. Expanding uses all earlier sessions. Rolling keeps the initial training length. Each window selects one winner using only earlier data. Later trades share a single balance and drawdown halt. Missing prices are excluded. A dash means the entire test window lacks prices. Monte Carlo Resample daily changes from the last result in consecutive blocks. This preserves short runs of gains and losses. Portfolio strategies move together. Paths start at 100 and use fixed sizes. The threshold measures drawdown frequency. Reaching zero stops a simulated path. Simulations depend on the sample and cannot correct gaps or overfitting. Portfolio index Each fixed weight is applied to a strategy’s daily P&L divided by its original reference capital. NIFTY uses ₹100,000 with one historical lot. Gold uses one ounce and forex uses roughly $9,500 exposure, each with $10,000 capital. The index starts at 100 and does not compound or translate currencies. Only shared, priced sessions are used. Portfolio dates replace individual dates. A drawdown halt stops subsequent entries at the close of the triggering session. Correlations include idle days. Independent strategies may overlap. The index assumes scalable returns and does not model margin, exchange rates between accounts or broker netting. All results use archived five-minute data. No broker orders are sent."
+click,#closeGuide,Close
+select,#foldSelect,1
+result,#foldDates,19 Dec 2025 – 22 Jun 2026 · 123 / 123 sessions
+result,#foldNote,Applied Fast EMA 3 · Slow EMA 34 from 23 Jun 2026 to 4 Aug 2026. The minimum was 10 training trades.
+result,#rankTable,Rank Training settings Return Max DD Trades Score 1 Fast EMA 3 · Slow EMA 34 107.96% 14.70% 123 107.958 2 Fast EMA 5 · Slow EMA 34 105.74% 14.84% 123 105.735 3 Fast EMA 8 · Slow EMA 34 79.67% 17.92% 123 79.669 4 Fast EMA 3 · Slow EMA 13 -11.55% 41.25% 123 -11.554 5 Fast EMA 3 · Slow EMA 21 -24.65% 46.52% 123 -24.650 6 Fast EMA 5 · Slow EMA 21 -30.44% 43.39% 123 -30.438 7 Fast EMA 8 · Slow EMA 21 -32.45% 45.25% 123 -32.445 8 Fast EMA 5 · Slow EMA 13 -65.77% 68.03% 123 -65.768 9 Fast EMA 8 · Slow EMA 13 -71.60% 73.13% 123 -71.599
+select,#foldSelect,2
+result,#foldDates,19 Dec 2025 – 4 Aug 2026 · 153 / 153 sessions
+result,#foldNote,Applied Fast EMA 3 · Slow EMA 34 from 5 Aug 2026 to 17 Sept 2026. The minimum was 10 training trades.
+result,#rankTable,Rank Training settings Return Max DD Trades Score 1 Fast EMA 3 · Slow EMA 34 118.27% 14.70% 153 118.273 2 Fast EMA 5 · Slow EMA 34 112.25% 14.84% 153 112.252 3 Fast EMA 8 · Slow EMA 34 81.54% 23.11% 153 81.536 4 Fast EMA 3 · Slow EMA 21 -24.01% 51.12% 153 -24.005 5 Fast EMA 3 · Slow EMA 13 -24.70% 41.25% 153 -24.697 6 Fast EMA 5 · Slow EMA 21 -33.01% 47.52% 153 -33.013 7 Fast EMA 8 · Slow EMA 21 -49.98% 60.19% 153 -49.980 8 Fast EMA 5 · Slow EMA 13 -78.91% 80.19% 153 -78.912 9 Fast EMA 8 · Slow EMA 13 -79.29% 80.88% 153 -79.293
+select,#foldSelect,3
+result,#foldDates,19 Dec 2025 – 17 Sept 2026 · 184 / 184 sessions
+result,#foldNote,Applied Fast EMA 3 · Slow EMA 34 from 18 Sept 2026 to 3 Nov 2026. The minimum was 10 training trades.
+result,#rankTable,Rank Training settings Return Max DD Trades Score 1 Fast EMA 3 · Slow EMA 34 104.90% 14.70% 184 104.901 2 Fast EMA 5 · Slow EMA 34 93.21% 17.31% 184 93.206 3 Fast EMA 8 · Slow EMA 34 62.49% 29.41% 184 62.491 4 Fast EMA 3 · Slow EMA 13 -28.12% 51.78% 184 -28.119 5 Fast EMA 3 · Slow EMA 21 -34.89% 60.61% 184 -34.885 6 Fast EMA 5 · Slow EMA 21 -47.14% 63.47% 184 -47.141 7 Fast EMA 8 · Slow EMA 21 -60.02% 73.23% 184 -60.019 8 Fast EMA 8 · Slow EMA 13 -79.50% 94.61% 184 -79.503 9 Fast EMA 5 · Slow EMA 13 -80.95% 96.04% 184 -80.948
+select,#foldSelect,4
+result,#foldDates,19 Dec 2025 – 3 Nov 2026 · 188 / 215 sessions
+result,#foldNote,Applied Fast EMA 3 · Slow EMA 34 from 4 Nov 2026 to 18 Dec 2026. The minimum was 10 training trades.
+result,#rankTable,Rank Training settings Return Max DD Trades Score 1 Fast EMA 3 · Slow EMA 34 105.52% 14.70% 188 105.524 2 Fast EMA 5 · Slow EMA 34 93.83% 17.31% 188 93.829 3 Fast EMA 8 · Slow EMA 34 61.11% 29.41% 188 61.106 4 Fast EMA 3 · Slow EMA 13 -23.02% 51.78% 188 -23.019 5 Fast EMA 3 · Slow EMA 21 -27.66% 60.61% 188 -27.664 6 Fast EMA 5 · Slow EMA 21 -43.23% 63.47% 188 -43.231 7 Fast EMA 8 · Slow EMA 21 -56.11% 73.23% 188 -56.109 8 Fast EMA 8 · Slow EMA 13 -74.40% 94.61% 188 -74.403 9 Fast EMA 5 · Slow EMA 13 -75.85% 96.04% 188 -75.847
+click,#exportTable,Export CSV
+download,research-walk-windows.csv,4 rows 16 columns
+click,#exportRanks,All rankings CSV
+download,research-walk-rankings.csv,36 rows 18 columns
+click,#dailyCsv,Daily CSV
+download,research-walk-daily.csv,76 rows 6 columns
+click,#tradesCsv,Trades CSV
+download,research-walk-trades.csv,76 rows 29 columns
+click,#gapsCsv,Excluded dates
+download,research-walk-gaps.csv,74 rows 4 columns
+verified,Window 1,"[30, 10314.63]"
+verified,Window 2,"[31, -13371.86]"
+verified,Window 3,"[5, 512.63]"
+verified,Window 4,"[10, 23447.04]"
+click,#riskOpen,Monte Carlo
+result,#riskMetrics,Loss frequency 23.60% Finished below 100 Drawdown ≥ 20.00% 34.40% At any close Median return 16.24% 60 sessions 95th pct. drawdown 35.01% 0.00% depleted
+result,#riskSource,Walk-forward · NIFTY options · 76 daily outcomes · 47 missing-price dates excluded
+result,#rangeNote,Final return · 5th -25.42% / 95th 59.81%
+capture,walk-simulations.jpg,
+click,#exportPaths,Paths CSV
+download,research-walk-risk-paths.csv,1000 rows 13 columns
+click,#exportBands,Percentiles CSV
+download,research-walk-risk-bands.csv,60 rows 11 columns
+click,#riskDone,Close risk analysis
+select,#windowMode,rolling
+input,#foldCount,8
+input,#end,2026-01-02
+click,#run,Run walk-forward
+result,#warning,Allow at least two sessions per test window. Widen the dates or reduce windows.
+click,#resetResearch,Reset
+select,#market,XAUUSD
+select,#windowMode,rolling
+input,#foldCount,3
+select,#split,60
+click,#runAgain,Run walk-forward
+response,/api/research/walk,200
+result,#tableNote,"The selected settings are locked before each test starts. Training keeps the initial number of sessions. A single account carries gains, losses and any halt across tests."
+result,#metrics,Net return 0.72% $72.32 after costs Max drawdown 2.06% Continuous balance Test trades 104 49.04% winners Test sessions 104 / 104 Included / total
+result,#table,Window Test dates Winner Sessions Trades Net P&L 1 28 Jul – 11 Sept Fast EMA 5 · Slow EMA 21 34 / 34 34 −$65.89 2 14 Sept – 30 Oct Fast EMA 5 · Slow EMA 21 35 / 35 35 −$11.43 3 2 Nov – 18 Dec Fast EMA 8 · Slow EMA 13 35 / 35 35 $149.64
+capture,rolling-gold.jpg,
+click,#optimizerLink,Optimizer
+result,#resultTitle,Out-of-sample test · XAU/USD
+click,#walkLink,Walk-forward
+result,#tableTitle,Test windows · rolling
+click,#portfolioLink,Portfolio
+result,#resultTitle,Portfolio performance
+click,#walkLink,Walk-forward
+result,#tableTitle,Test windows · rolling
+click,#labLink,Backtest
+result,#stats,"Net P&L ₹30,651 30.65% return Win rate 42.74% 100 winning trades Max drawdown 29.21% Session close Trades 234 12 excluded"
+click,#walkLink,Walk-forward
+result,#assumptions,RSI reversal + Bollinger reversion · 2 of 2 votes · 09:20–15:10 IST · 5 bp per side
+result,#resultTitle,Walk-forward · NIFTY options
+result,#metrics,"Net return -6.82% −₹6,823.81 after costs Max drawdown 29.67% Continuous balance Test trades 116 41.38% winners Test sessions 116 / 123 Included / total"
+PASS,walk,

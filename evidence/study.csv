@@ -1,0 +1,915 @@
+Action,Control,Observed output
+open,/static/intraday/report.html,Strata · Five-minute intraday study
+click,"[data-mode=""2""]",20% halt
+result,#metrics,"Fixed-size P&L ₹96,081 Net return 96.08% Max drawdown 25.51% Win rate 42.68% Priced / signals 239 / 246 Profit factor 1.24"
+click,"[data-mode=""3""]",Higher costs
+result,#metrics,"Fixed-size P&L ₹96,081 Net return 96.08% Max drawdown 25.51% Win rate 42.68% Priced / signals 239 / 246 Profit factor 1.24"
+click,"[data-mode=""0""]",Fixed size
+result,#metrics,"Fixed-size P&L ₹96,081 Net return 96.08% Max drawdown 25.51% Win rate 42.68% Priced / signals 239 / 246 Profit factor 1.24"
+click,[data-asset=EXTENDED],NIFTY · mixed expiries 7 of 18 positive 246 of 246 sessions with fills
+result,#metrics,"Fixed-size P&L ₹80,331 Net return 80.33% Max drawdown 53.83% Win rate 46.53% Priced / signals 245 / 245 Profit factor 1.22"
+click,[data-asset=NZDUSD],Forex · seven majors 8 of 126 positive 259 sessions per pair
+result,#metrics,Fixed-size P&L $387.87 Net return 3.88% Max drawdown 2.74% Win rate 51.35% Priced / signals 259 / 259 Profit factor 1.20
+click,[data-asset=NIFTY],NIFTY · nearest expiry 8 of 18 positive 239 of 246 sessions with fills
+result,#metrics,"Fixed-size P&L ₹96,081 Net return 96.08% Max drawdown 25.51% Win rate 42.68% Priced / signals 239 / 246 Profit factor 1.24"
+click,details summary,"Timing, entries and exits"
+click,details summary,"Timing, entries and exits"
+click,details summary,NIFTY contract selection and missing prices
+click,details summary,NIFTY contract selection and missing prices
+click,details summary,"Capital, trading costs and drawdown"
+click,details summary,Public data sources
+click,a[download],Download study ↓
+download,Strata-5m.zip,"38 files, 8268467 bytes"
+click,a[download],All results CSV ↓
+download,summary.csv,200 rows 29 columns
+click,a[download],the source manifest
+download,sources.csv,859 rows 5 columns
+click,a[download],All signals & trades ↓
+download,trades.csv,42486 rows 27 columns
+click,a[download],Index & FX bars ↓
+download,signal_bars.csv,154249 rows 8 columns
+click,a[download],Option bars ↓
+download,option_bars.csv,110303 rows 15 columns
+click,a[download],Option prices ↓
+download,option_marks.csv,6334 rows 15 columns
+click,a[download],Monthly P&L ↓
+download,monthly.csv,2420 rows 9 columns
+click,a[download],Session coverage ↓
+download,coverage.csv,2359 rows 6 columns
+click,a[download],Unpriced signals ↓
+download,unpriced.csv,134 rows 27 columns
+click,a[download],Sources ↓
+download,sources.csv,859 rows 5 columns
+click,a[download],Complete study ↓
+download,Strata-5m.zip,"38 files, 8268467 bytes"
+click,#rupee,View USD/INR →
+select,#instrument,NIFTY
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,"Fixed-size P&L ₹96,081 Net return 96.08% Max drawdown 25.51% Win rate 42.68% Priced / signals 239 / 246 Profit factor 1.24"
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,"Fixed-size P&L ₹89,162 Net return 89.16% Max drawdown 27.18% Win rate 43.93% Priced / signals 239 / 246 Profit factor 1.26"
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,"Fixed-size P&L ₹79,006 Net return 79.01% Max drawdown 53.83% Win rate 46.22% Priced / signals 238 / 245 Profit factor 1.22"
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,"Fixed-size P&L ₹47,042 Net return 47.04% Max drawdown 12.18% Win rate 40.37% Priced / signals 109 / 112 Profit factor 1.45"
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,"Fixed-size P&L ₹24,992 Net return 24.99% Max drawdown 31.83% Win rate 40.18% Priced / signals 224 / 231 Profit factor 1.08"
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,"Fixed-size P&L ₹13,191 Net return 13.19% Max drawdown 44.83% Win rate 40.59% Priced / signals 239 / 246 Profit factor 1.03"
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,"Fixed-size P&L ₹9,750 Net return 9.75% Max drawdown 82.69% Win rate 42.67% Priced / signals 232 / 239 Profit factor 1.02"
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,"Fixed-size P&L ₹8,957 Net return 8.96% Max drawdown 47.96% Win rate 42.33% Priced / signals 189 / 193 Profit factor 1.04"
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,"Fixed-size P&L −₹1,076 Net return −1.08% Max drawdown 96.04% Win rate 39.24% Priced / signals 237 / 246 Profit factor 1.00"
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,"Fixed-size P&L −₹11,481 Net return −11.48% Max drawdown 38.28% Win rate 40.00% Priced / signals 155 / 161 Profit factor 0.94"
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,"Fixed-size P&L −₹16,564 Net return −16.56% Max drawdown 37.55% Win rate 41.42% Priced / signals 239 / 246 Profit factor 0.96"
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,"Fixed-size P&L −₹22,333 Net return −22.33% Max drawdown 42.35% Win rate 40.17% Priced / signals 239 / 246 Profit factor 0.95"
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,"Fixed-size P&L −₹26,860 Net return −26.86% Max drawdown 87.36% Win rate 41.18% Priced / signals 238 / 245 Profit factor 0.94"
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,"Fixed-size P&L −₹72,575 Net return −72.58% Max drawdown 98.65% Win rate 35.56% Priced / signals 239 / 246 Profit factor 0.83"
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,"Fixed-size P&L −₹92,239 Net return −92.24% Max drawdown 110.68% Win rate 34.73% Priced / signals 239 / 246 Profit factor 0.79"
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,"Fixed-size P&L −₹1,00,853 Net return −100.85% Max drawdown 108.13% Win rate 38.08% Priced / signals 239 / 246 Profit factor 0.76"
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,"Fixed-size P&L −₹1,13,699 Net return −113.70% Max drawdown 119.08% Win rate 34.73% Priced / signals 239 / 246 Profit factor 0.75"
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,"Fixed-size P&L −₹1,30,865 Net return −130.87% Max drawdown 125.99% Win rate 33.47% Priced / signals 239 / 246 Profit factor 0.74"
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,"Fixed-size P&L −₹7,213 Net return −7.21% Max drawdown 86.69% Win rate 43.93% Priced / signals 239 / 246 Profit factor 0.98"
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,"Fixed-size P&L −₹25,083 Net return −25.08% Max drawdown 54.49% Win rate 38.91% Priced / signals 239 / 246 Profit factor 0.95"
+select,#instrument,EXTENDED
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,"Fixed-size P&L ₹80,331 Net return 80.33% Max drawdown 53.83% Win rate 46.53% Priced / signals 245 / 245 Profit factor 1.22"
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,"Fixed-size P&L ₹78,375 Net return 78.38% Max drawdown 27.18% Win rate 43.50% Priced / signals 246 / 246 Profit factor 1.22"
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,"Fixed-size P&L ₹78,096 Net return 78.10% Max drawdown 36.33% Win rate 41.87% Priced / signals 246 / 246 Profit factor 1.19"
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,"Fixed-size P&L ₹44,798 Net return 44.80% Max drawdown 12.18% Win rate 40.18% Priced / signals 112 / 112 Profit factor 1.41"
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,"Fixed-size P&L ₹13,356 Net return 13.36% Max drawdown 32.04% Win rate 40.26% Priced / signals 231 / 231 Profit factor 1.04"
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,"Fixed-size P&L ₹6,807 Net return 6.81% Max drawdown 48.22% Win rate 39.84% Priced / signals 246 / 246 Profit factor 1.02"
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,"Fixed-size P&L ₹4,228 Net return 4.23% Max drawdown 47.99% Win rate 41.97% Priced / signals 193 / 193 Profit factor 1.02"
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,"Fixed-size P&L −₹2,728 Net return −2.73% Max drawdown 82.69% Win rate 42.68% Priced / signals 239 / 239 Profit factor 0.99"
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,"Fixed-size P&L −₹19,258 Net return −19.26% Max drawdown 37.55% Win rate 42.28% Priced / signals 246 / 246 Profit factor 0.96"
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,"Fixed-size P&L −₹19,484 Net return −19.48% Max drawdown 40.14% Win rate 40.65% Priced / signals 246 / 246 Profit factor 0.96"
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,"Fixed-size P&L −₹19,559 Net return −19.56% Max drawdown 96.04% Win rate 39.02% Priced / signals 246 / 246 Profit factor 0.95"
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,"Fixed-size P&L −₹20,875 Net return −20.88% Max drawdown 45.45% Win rate 39.13% Priced / signals 161 / 161 Profit factor 0.89"
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,"Fixed-size P&L −₹38,832 Net return −38.83% Max drawdown 87.36% Win rate 41.22% Priced / signals 245 / 245 Profit factor 0.92"
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,"Fixed-size P&L −₹84,816 Net return −84.82% Max drawdown 110.35% Win rate 35.77% Priced / signals 246 / 246 Profit factor 0.81"
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,"Fixed-size P&L −₹96,930 Net return −96.93% Max drawdown 108.13% Win rate 38.62% Priced / signals 246 / 246 Profit factor 0.77"
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,"Fixed-size P&L −₹97,937 Net return −97.94% Max drawdown 115.71% Win rate 35.37% Priced / signals 246 / 246 Profit factor 0.78"
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,"Fixed-size P&L −₹1,21,065 Net return −121.06% Max drawdown 126.32% Win rate 34.96% Priced / signals 246 / 246 Profit factor 0.74"
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,"Fixed-size P&L −₹1,54,032 Net return −154.03% Max drawdown 145.51% Win rate 32.93% Priced / signals 246 / 246 Profit factor 0.71"
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,"Fixed-size P&L −₹14,147 Net return −14.15% Max drawdown 48.10% Win rate 39.43% Priced / signals 246 / 246 Profit factor 0.97"
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,"Fixed-size P&L −₹24,879 Net return −24.88% Max drawdown 104.23% Win rate 43.90% Priced / signals 246 / 246 Profit factor 0.95"
+select,#instrument,EURUSD
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,Fixed-size P&L $77.46 Net return 0.78% Max drawdown 1.83% Win rate 47.88% Priced / signals 259 / 259 Profit factor 1.05
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,Fixed-size P&L −$69.56 Net return −0.70% Max drawdown 2.54% Win rate 45.56% Priced / signals 259 / 259 Profit factor 0.95
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,Fixed-size P&L −$101.19 Net return −1.01% Max drawdown 1.54% Win rate 45.83% Priced / signals 48 / 48 Profit factor 0.62
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,Fixed-size P&L −$118.74 Net return −1.19% Max drawdown 2.54% Win rate 42.86% Priced / signals 259 / 259 Profit factor 0.92
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,Fixed-size P&L −$139.42 Net return −1.39% Max drawdown 3.50% Win rate 44.79% Priced / signals 259 / 259 Profit factor 0.91
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,Fixed-size P&L −$151.47 Net return −1.51% Max drawdown 2.62% Win rate 40.82% Priced / signals 196 / 196 Profit factor 0.86
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,Fixed-size P&L −$174.61 Net return −1.75% Max drawdown 3.30% Win rate 44.79% Priced / signals 259 / 259 Profit factor 0.89
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,Fixed-size P&L −$220.07 Net return −2.20% Max drawdown 3.73% Win rate 45.00% Priced / signals 240 / 240 Profit factor 0.83
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,Fixed-size P&L −$231.75 Net return −2.32% Max drawdown 3.45% Win rate 43.63% Priced / signals 259 / 259 Profit factor 0.86
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,Fixed-size P&L −$241.65 Net return −2.42% Max drawdown 3.38% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.85
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,Fixed-size P&L −$243.92 Net return −2.44% Max drawdown 2.72% Win rate 39.66% Priced / signals 116 / 116 Profit factor 0.61
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,Fixed-size P&L −$337.70 Net return −3.38% Max drawdown 4.17% Win rate 35.11% Priced / signals 94 / 94 Profit factor 0.42
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,Fixed-size P&L −$366.45 Net return −3.66% Max drawdown 4.74% Win rate 43.63% Priced / signals 259 / 259 Profit factor 0.78
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,Fixed-size P&L −$608.08 Net return −6.08% Max drawdown 6.30% Win rate 44.40% Priced / signals 259 / 259 Profit factor 0.67
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,Fixed-size P&L −$655.97 Net return −6.56% Max drawdown 7.02% Win rate 41.80% Priced / signals 256 / 256 Profit factor 0.64
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,Fixed-size P&L −$758.97 Net return −7.59% Max drawdown 7.66% Win rate 39.77% Priced / signals 259 / 259 Profit factor 0.60
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,Fixed-size P&L −$855.06 Net return −8.55% Max drawdown 8.64% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.55
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,Fixed-size P&L −$881.55 Net return −8.82% Max drawdown 8.91% Win rate 44.02% Priced / signals 259 / 259 Profit factor 0.54
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,Fixed-size P&L −$404.02 Net return −4.04% Max drawdown 4.60% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.77
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,Fixed-size P&L −$580.21 Net return −5.80% Max drawdown 6.22% Win rate 41.70% Priced / signals 259 / 259 Profit factor 0.69
+select,#instrument,GBPUSD
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,Fixed-size P&L $231.98 Net return 2.32% Max drawdown 2.47% Win rate 54.05% Priced / signals 259 / 259 Profit factor 1.15
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,Fixed-size P&L −$20.72 Net return −0.21% Max drawdown 2.60% Win rate 51.35% Priced / signals 259 / 259 Profit factor 0.99
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,Fixed-size P&L −$29.35 Net return −0.29% Max drawdown 2.80% Win rate 50.97% Priced / signals 259 / 259 Profit factor 0.98
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,Fixed-size P&L −$48.00 Net return −0.48% Max drawdown 4.25% Win rate 50.58% Priced / signals 259 / 259 Profit factor 0.97
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,Fixed-size P&L −$81.85 Net return −0.82% Max drawdown 2.27% Win rate 49.42% Priced / signals 259 / 259 Profit factor 0.95
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,Fixed-size P&L −$141.08 Net return −1.41% Max drawdown 2.08% Win rate 40.34% Priced / signals 119 / 119 Profit factor 0.76
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,Fixed-size P&L −$148.23 Net return −1.48% Max drawdown 1.95% Win rate 45.71% Priced / signals 70 / 70 Profit factor 0.71
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,Fixed-size P&L −$203.70 Net return −2.04% Max drawdown 3.46% Win rate 50.19% Priced / signals 259 / 259 Profit factor 0.88
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,Fixed-size P&L −$214.59 Net return −2.15% Max drawdown 3.03% Win rate 49.03% Priced / signals 259 / 259 Profit factor 0.88
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,Fixed-size P&L −$216.04 Net return −2.16% Max drawdown 4.33% Win rate 44.78% Priced / signals 201 / 201 Profit factor 0.81
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,Fixed-size P&L −$236.06 Net return −2.36% Max drawdown 2.51% Win rate 40.20% Priced / signals 102 / 102 Profit factor 0.59
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,Fixed-size P&L −$252.49 Net return −2.52% Max drawdown 4.95% Win rate 47.88% Priced / signals 259 / 259 Profit factor 0.86
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,Fixed-size P&L −$259.73 Net return −2.60% Max drawdown 3.64% Win rate 49.42% Priced / signals 259 / 259 Profit factor 0.86
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,Fixed-size P&L −$294.02 Net return −2.94% Max drawdown 4.71% Win rate 45.90% Priced / signals 244 / 244 Profit factor 0.80
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,Fixed-size P&L −$330.71 Net return −3.31% Max drawdown 4.57% Win rate 48.65% Priced / signals 259 / 259 Profit factor 0.83
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,Fixed-size P&L −$690.26 Net return −6.90% Max drawdown 7.86% Win rate 47.88% Priced / signals 259 / 259 Profit factor 0.66
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,Fixed-size P&L −$794.55 Net return −7.95% Max drawdown 8.02% Win rate 44.02% Priced / signals 259 / 259 Profit factor 0.62
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,Fixed-size P&L −$879.14 Net return −8.79% Max drawdown 8.86% Win rate 42.86% Priced / signals 259 / 259 Profit factor 0.58
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,Fixed-size P&L −$431.48 Net return −4.32% Max drawdown 4.70% Win rate 48.65% Priced / signals 259 / 259 Profit factor 0.79
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,Fixed-size P&L −$552.68 Net return −5.53% Max drawdown 6.51% Win rate 46.33% Priced / signals 259 / 259 Profit factor 0.73
+select,#instrument,AUDUSD
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,Fixed-size P&L $230.08 Net return 2.30% Max drawdown 2.68% Win rate 50.58% Priced / signals 259 / 259 Profit factor 1.12
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,Fixed-size P&L $6.79 Net return 0.07% Max drawdown 3.81% Win rate 49.42% Priced / signals 259 / 259 Profit factor 1.00
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,Fixed-size P&L −$73.98 Net return −0.74% Max drawdown 2.79% Win rate 48.26% Priced / signals 259 / 259 Profit factor 0.96
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,Fixed-size P&L −$81.69 Net return −0.82% Max drawdown 1.72% Win rate 40.65% Priced / signals 123 / 123 Profit factor 0.88
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,Fixed-size P&L −$215.01 Net return −2.15% Max drawdown 4.13% Win rate 46.72% Priced / signals 259 / 259 Profit factor 0.90
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,Fixed-size P&L −$219.21 Net return −2.19% Max drawdown 7.04% Win rate 44.40% Priced / signals 259 / 259 Profit factor 0.90
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,Fixed-size P&L −$225.30 Net return −2.25% Max drawdown 3.64% Win rate 36.75% Priced / signals 117 / 117 Profit factor 0.76
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,Fixed-size P&L −$307.27 Net return −3.07% Max drawdown 5.27% Win rate 42.92% Priced / signals 240 / 240 Profit factor 0.82
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,Fixed-size P&L −$334.62 Net return −3.35% Max drawdown 4.78% Win rate 43.80% Priced / signals 258 / 258 Profit factor 0.84
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,Fixed-size P&L −$353.99 Net return −3.54% Max drawdown 6.39% Win rate 43.63% Priced / signals 259 / 259 Profit factor 0.83
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,Fixed-size P&L −$362.35 Net return −3.62% Max drawdown 6.52% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.83
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,Fixed-size P&L −$362.43 Net return −3.62% Max drawdown 4.07% Win rate 37.14% Priced / signals 105 / 105 Profit factor 0.54
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,Fixed-size P&L −$542.30 Net return −5.42% Max drawdown 6.56% Win rate 40.22% Priced / signals 179 / 179 Profit factor 0.63
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,Fixed-size P&L −$597.77 Net return −5.98% Max drawdown 7.27% Win rate 46.33% Priced / signals 259 / 259 Profit factor 0.75
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,Fixed-size P&L −$606.70 Net return −6.07% Max drawdown 6.79% Win rate 41.31% Priced / signals 259 / 259 Profit factor 0.75
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,Fixed-size P&L −$636.30 Net return −6.36% Max drawdown 6.88% Win rate 44.40% Priced / signals 259 / 259 Profit factor 0.72
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,Fixed-size P&L −$926.75 Net return −9.27% Max drawdown 10.20% Win rate 43.24% Priced / signals 259 / 259 Profit factor 0.63
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,"Fixed-size P&L −$1,005.67 Net return −10.06% Max drawdown 10.32% Win rate 41.70% Priced / signals 259 / 259 Profit factor 0.60"
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,Fixed-size P&L −$417.08 Net return −4.17% Max drawdown 5.04% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.82
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,Fixed-size P&L −$567.07 Net return −5.67% Max drawdown 6.83% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.77
+select,#instrument,NZDUSD
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,Fixed-size P&L $387.87 Net return 3.88% Max drawdown 2.74% Win rate 51.35% Priced / signals 259 / 259 Profit factor 1.20
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,Fixed-size P&L $66.43 Net return 0.66% Max drawdown 3.14% Win rate 46.90% Priced / signals 258 / 258 Profit factor 1.03
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,Fixed-size P&L $51.34 Net return 0.51% Max drawdown 3.55% Win rate 48.64% Priced / signals 257 / 257 Profit factor 1.02
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,Fixed-size P&L −$55.79 Net return −0.56% Max drawdown 2.45% Win rate 50.00% Priced / signals 130 / 130 Profit factor 0.94
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,Fixed-size P&L −$78.73 Net return −0.79% Max drawdown 3.64% Win rate 49.42% Priced / signals 259 / 259 Profit factor 0.96
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,Fixed-size P&L −$102.52 Net return −1.02% Max drawdown 4.30% Win rate 49.81% Priced / signals 259 / 259 Profit factor 0.95
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,Fixed-size P&L −$132.21 Net return −1.32% Max drawdown 4.11% Win rate 48.26% Priced / signals 259 / 259 Profit factor 0.94
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,Fixed-size P&L −$197.29 Net return −1.97% Max drawdown 2.70% Win rate 49.03% Priced / signals 259 / 259 Profit factor 0.91
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,Fixed-size P&L −$239.14 Net return −2.39% Max drawdown 2.85% Win rate 44.72% Priced / signals 123 / 123 Profit factor 0.70
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,Fixed-size P&L −$276.12 Net return −2.76% Max drawdown 4.69% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.87
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,Fixed-size P&L −$289.04 Net return −2.89% Max drawdown 4.75% Win rate 45.56% Priced / signals 259 / 259 Profit factor 0.88
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,Fixed-size P&L −$348.90 Net return −3.49% Max drawdown 4.95% Win rate 43.43% Priced / signals 175 / 175 Profit factor 0.74
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,Fixed-size P&L −$369.02 Net return −3.69% Max drawdown 4.77% Win rate 45.30% Priced / signals 117 / 117 Profit factor 0.62
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,Fixed-size P&L −$408.46 Net return −4.08% Max drawdown 7.46% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.82
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,Fixed-size P&L −$427.20 Net return −4.27% Max drawdown 4.74% Win rate 48.26% Priced / signals 259 / 259 Profit factor 0.82
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,Fixed-size P&L −$754.35 Net return −7.54% Max drawdown 9.64% Win rate 42.62% Priced / signals 237 / 237 Profit factor 0.65
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,Fixed-size P&L −$782.34 Net return −7.82% Max drawdown 8.63% Win rate 45.56% Priced / signals 259 / 259 Profit factor 0.69
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,Fixed-size P&L −$789.89 Net return −7.90% Max drawdown 8.64% Win rate 42.47% Priced / signals 259 / 259 Profit factor 0.70
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,Fixed-size P&L −$320.66 Net return −3.21% Max drawdown 5.05% Win rate 49.03% Priced / signals 259 / 259 Profit factor 0.87
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,Fixed-size P&L −$663.58 Net return −6.64% Max drawdown 7.69% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.75
+select,#instrument,USDJPY
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,Fixed-size P&L −$114.29 Net return −1.14% Max drawdown 2.68% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.94
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,Fixed-size P&L −$181.61 Net return −1.82% Max drawdown 4.74% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.90
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,Fixed-size P&L −$203.77 Net return −2.04% Max drawdown 3.32% Win rate 44.00% Priced / signals 75 / 75 Profit factor 0.74
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,Fixed-size P&L −$218.30 Net return −2.18% Max drawdown 5.89% Win rate 46.72% Priced / signals 259 / 259 Profit factor 0.88
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,Fixed-size P&L −$239.85 Net return −2.40% Max drawdown 4.80% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.86
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,Fixed-size P&L −$263.01 Net return −2.63% Max drawdown 5.24% Win rate 46.33% Priced / signals 259 / 259 Profit factor 0.85
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,Fixed-size P&L −$317.43 Net return −3.17% Max drawdown 4.21% Win rate 44.21% Priced / signals 233 / 233 Profit factor 0.78
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,Fixed-size P&L −$339.31 Net return −3.39% Max drawdown 4.40% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.82
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,Fixed-size P&L −$417.71 Net return −4.18% Max drawdown 4.36% Win rate 35.94% Priced / signals 128 / 128 Profit factor 0.49
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,Fixed-size P&L −$444.23 Net return −4.44% Max drawdown 4.88% Win rate 36.67% Priced / signals 120 / 120 Profit factor 0.46
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,Fixed-size P&L −$456.15 Net return −4.56% Max drawdown 6.21% Win rate 43.24% Priced / signals 259 / 259 Profit factor 0.77
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,Fixed-size P&L −$479.43 Net return −4.79% Max drawdown 5.14% Win rate 42.46% Priced / signals 179 / 179 Profit factor 0.60
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,Fixed-size P&L −$495.80 Net return −4.96% Max drawdown 7.51% Win rate 46.12% Priced / signals 258 / 258 Profit factor 0.74
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,Fixed-size P&L −$509.45 Net return −5.09% Max drawdown 5.53% Win rate 44.79% Priced / signals 259 / 259 Profit factor 0.75
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,Fixed-size P&L −$679.40 Net return −6.79% Max drawdown 7.04% Win rate 46.90% Priced / signals 258 / 258 Profit factor 0.69
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,Fixed-size P&L −$945.46 Net return −9.46% Max drawdown 10.62% Win rate 37.45% Priced / signals 259 / 259 Profit factor 0.55
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,Fixed-size P&L −$998.01 Net return −9.98% Max drawdown 11.52% Win rate 43.41% Priced / signals 258 / 258 Profit factor 0.56
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,"Fixed-size P&L −$1,084.14 Net return −10.84% Max drawdown 11.13% Win rate 36.29% Priced / signals 259 / 259 Profit factor 0.51"
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,Fixed-size P&L −$266.36 Net return −2.66% Max drawdown 5.90% Win rate 50.97% Priced / signals 259 / 259 Profit factor 0.87
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,Fixed-size P&L −$717.72 Net return −7.18% Max drawdown 7.43% Win rate 39.77% Priced / signals 259 / 259 Profit factor 0.69
+select,#instrument,USDCHF
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,Fixed-size P&L $16.04 Net return 0.16% Max drawdown 1.92% Win rate 50.56% Priced / signals 89 / 89 Profit factor 1.03
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,Fixed-size P&L −$105.76 Net return −1.06% Max drawdown 3.94% Win rate 50.19% Priced / signals 259 / 259 Profit factor 0.94
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,Fixed-size P&L −$310.24 Net return −3.10% Max drawdown 4.02% Win rate 50.19% Priced / signals 259 / 259 Profit factor 0.85
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,Fixed-size P&L −$326.20 Net return −3.26% Max drawdown 3.95% Win rate 47.10% Priced / signals 259 / 259 Profit factor 0.84
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,Fixed-size P&L −$376.60 Net return −3.77% Max drawdown 4.57% Win rate 34.78% Priced / signals 115 / 115 Profit factor 0.58
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,Fixed-size P&L −$393.96 Net return −3.94% Max drawdown 5.53% Win rate 44.40% Priced / signals 259 / 259 Profit factor 0.82
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,Fixed-size P&L −$453.09 Net return −4.53% Max drawdown 5.12% Win rate 45.35% Priced / signals 258 / 258 Profit factor 0.79
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,Fixed-size P&L −$508.39 Net return −5.08% Max drawdown 5.12% Win rate 44.68% Priced / signals 188 / 188 Profit factor 0.61
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,Fixed-size P&L −$520.25 Net return −5.20% Max drawdown 5.34% Win rate 47.10% Priced / signals 259 / 259 Profit factor 0.77
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,Fixed-size P&L −$528.59 Net return −5.29% Max drawdown 6.79% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.76
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,Fixed-size P&L −$536.15 Net return −5.36% Max drawdown 6.13% Win rate 44.54% Priced / signals 238 / 238 Profit factor 0.71
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,Fixed-size P&L −$615.64 Net return −6.16% Max drawdown 6.16% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.73
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,Fixed-size P&L −$640.96 Net return −6.41% Max drawdown 6.41% Win rate 31.76% Priced / signals 85 / 85 Profit factor 0.25
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,Fixed-size P&L −$709.19 Net return −7.09% Max drawdown 7.33% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.70
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,Fixed-size P&L −$839.81 Net return −8.40% Max drawdown 9.16% Win rate 41.31% Priced / signals 259 / 259 Profit factor 0.64
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,Fixed-size P&L −$974.32 Net return −9.74% Max drawdown 10.06% Win rate 42.86% Priced / signals 259 / 259 Profit factor 0.62
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,"Fixed-size P&L −$1,108.75 Net return −11.09% Max drawdown 11.36% Win rate 42.08% Priced / signals 259 / 259 Profit factor 0.57"
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,"Fixed-size P&L −$1,109.85 Net return −11.10% Max drawdown 11.10% Win rate 41.63% Priced / signals 257 / 257 Profit factor 0.57"
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,Fixed-size P&L −$319.36 Net return −3.19% Max drawdown 4.34% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.85
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,Fixed-size P&L −$664.85 Net return −6.65% Max drawdown 7.74% Win rate 42.86% Priced / signals 259 / 259 Profit factor 0.72
+select,#instrument,USDCAD
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,Fixed-size P&L −$28.27 Net return −0.28% Max drawdown 0.45% Win rate 33.33% Priced / signals 6 / 6 Profit factor 0.48
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,Fixed-size P&L −$221.15 Net return −2.21% Max drawdown 2.31% Win rate 38.05% Priced / signals 113 / 113 Profit factor 0.49
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,Fixed-size P&L −$295.91 Net return −2.96% Max drawdown 3.18% Win rate 40.32% Priced / signals 124 / 124 Profit factor 0.42
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,Fixed-size P&L −$304.52 Net return −3.04% Max drawdown 3.48% Win rate 46.33% Priced / signals 259 / 259 Profit factor 0.73
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,Fixed-size P&L −$327.77 Net return −3.28% Max drawdown 4.62% Win rate 45.56% Priced / signals 259 / 259 Profit factor 0.73
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,Fixed-size P&L −$337.85 Net return −3.38% Max drawdown 4.03% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.72
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,Fixed-size P&L −$359.05 Net return −3.59% Max drawdown 3.94% Win rate 39.33% Priced / signals 178 / 178 Profit factor 0.52
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,Fixed-size P&L −$406.10 Net return −4.06% Max drawdown 4.80% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.67
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,Fixed-size P&L −$413.98 Net return −4.14% Max drawdown 5.22% Win rate 47.10% Priced / signals 259 / 259 Profit factor 0.65
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,Fixed-size P&L −$453.64 Net return −4.54% Max drawdown 5.53% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.62
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,Fixed-size P&L −$454.28 Net return −4.54% Max drawdown 4.79% Win rate 41.31% Priced / signals 259 / 259 Profit factor 0.65
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,Fixed-size P&L −$465.80 Net return −4.66% Max drawdown 4.85% Win rate 43.02% Priced / signals 258 / 258 Profit factor 0.64
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,Fixed-size P&L −$467.52 Net return −4.67% Max drawdown 4.96% Win rate 43.46% Priced / signals 237 / 237 Profit factor 0.55
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,Fixed-size P&L −$492.69 Net return −4.93% Max drawdown 5.23% Win rate 42.47% Priced / signals 259 / 259 Profit factor 0.62
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,Fixed-size P&L −$506.23 Net return −5.06% Max drawdown 5.45% Win rate 40.16% Priced / signals 254 / 254 Profit factor 0.61
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,Fixed-size P&L −$546.13 Net return −5.46% Max drawdown 5.79% Win rate 42.47% Priced / signals 259 / 259 Profit factor 0.59
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,Fixed-size P&L −$628.85 Net return −6.29% Max drawdown 6.68% Win rate 40.93% Priced / signals 259 / 259 Profit factor 0.55
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,Fixed-size P&L −$645.12 Net return −6.45% Max drawdown 6.57% Win rate 42.86% Priced / signals 259 / 259 Profit factor 0.53
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,Fixed-size P&L −$426.26 Net return −4.26% Max drawdown 4.52% Win rate 42.08% Priced / signals 259 / 259 Profit factor 0.68
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,Fixed-size P&L −$557.98 Net return −5.58% Max drawdown 5.82% Win rate 43.63% Priced / signals 259 / 259 Profit factor 0.59
+select,#instrument,USDINR
+click,#grid button,NR7 expansion
+result,#title,NR7 expansion
+result,#metrics,Fixed-size P&L $199.70 Net return 2.00% Max drawdown 0.52% Win rate 55.56% Priced / signals 54 / 54 Profit factor 1.73
+click,#grid button,CUSUM momentum
+result,#title,CUSUM momentum
+result,#metrics,Fixed-size P&L $190.41 Net return 1.90% Max drawdown 1.11% Win rate 57.41% Priced / signals 54 / 54 Profit factor 1.79
+click,#grid button,EMA crossover
+result,#title,EMA crossover
+result,#metrics,Fixed-size P&L $113.06 Net return 1.13% Max drawdown 0.89% Win rate 51.85% Priced / signals 54 / 54 Profit factor 1.31
+click,#grid button,Donchian breakout
+result,#title,Donchian breakout
+result,#metrics,Fixed-size P&L $96.70 Net return 0.97% Max drawdown 0.72% Win rate 51.85% Priced / signals 54 / 54 Profit factor 1.30
+click,#grid button,Sweep continuation
+result,#title,Sweep continuation
+result,#metrics,Fixed-size P&L $88.42 Net return 0.88% Max drawdown 0.81% Win rate 50.94% Priced / signals 53 / 53 Profit factor 1.29
+click,#grid button,Order block retest
+result,#title,Order block retest
+result,#metrics,Fixed-size P&L $65.99 Net return 0.66% Max drawdown 0.74% Win rate 55.32% Priced / signals 47 / 47 Profit factor 1.27
+click,#grid button,Rate of change
+result,#title,Rate of change
+result,#metrics,Fixed-size P&L $64.91 Net return 0.65% Max drawdown 0.96% Win rate 44.00% Priced / signals 25 / 25 Profit factor 1.35
+click,#grid button,Regression trend
+result,#title,Regression trend
+result,#metrics,Fixed-size P&L $42.63 Net return 0.43% Max drawdown 1.02% Win rate 48.15% Priced / signals 54 / 54 Profit factor 1.11
+click,#grid button,Opening range breakout
+result,#title,Opening range breakout
+result,#metrics,Fixed-size P&L $22.00 Net return 0.22% Max drawdown 0.71% Win rate 56.60% Priced / signals 53 / 53 Profit factor 1.05
+click,#grid button,Structure break and retest
+result,#title,Structure break and retest
+result,#metrics,Fixed-size P&L $1.94 Net return 0.02% Max drawdown 0.76% Win rate 47.62% Priced / signals 21 / 21 Profit factor 1.02
+click,#grid button,ADX pullback
+result,#title,ADX pullback
+result,#metrics,Fixed-size P&L −$8.83 Net return −0.09% Max drawdown 0.90% Win rate 46.34% Priced / signals 41 / 41 Profit factor 0.96
+click,#grid button,Volatility squeeze
+result,#title,Volatility squeeze
+result,#metrics,Fixed-size P&L −$63.25 Net return −0.63% Max drawdown 1.02% Win rate 34.21% Priced / signals 38 / 38 Profit factor 0.69
+click,#grid button,Sweep reversal
+result,#title,Sweep reversal
+result,#metrics,Fixed-size P&L −$107.29 Net return −1.07% Max drawdown 2.65% Win rate 51.85% Priced / signals 54 / 54 Profit factor 0.79
+click,#grid button,Fair value gap retest
+result,#title,Fair value gap retest
+result,#metrics,Fixed-size P&L −$111.29 Net return −1.11% Max drawdown 1.50% Win rate 50.00% Priced / signals 52 / 52 Profit factor 0.75
+click,#grid button,Supertrend
+result,#title,Supertrend
+result,#metrics,Fixed-size P&L −$115.22 Net return −1.15% Max drawdown 1.83% Win rate 44.44% Priced / signals 54 / 54 Profit factor 0.77
+click,#grid button,MACD crossover
+result,#title,MACD crossover
+result,#metrics,Fixed-size P&L −$276.27 Net return −2.76% Max drawdown 3.20% Win rate 42.59% Priced / signals 54 / 54 Profit factor 0.48
+click,#grid button,RSI reversal
+result,#title,RSI reversal
+result,#metrics,Fixed-size P&L −$380.49 Net return −3.81% Max drawdown 4.09% Win rate 33.33% Priced / signals 54 / 54 Profit factor 0.34
+click,#grid button,Bollinger reversion
+result,#title,Bollinger reversion
+result,#metrics,Fixed-size P&L −$387.97 Net return −3.88% Max drawdown 4.32% Win rate 35.19% Priced / signals 54 / 54 Profit factor 0.31
+click,#grid button,Bullish control
+result,#title,Bullish control
+result,#metrics,Fixed-size P&L $94.97 Net return 0.95% Max drawdown 1.34% Win rate 57.41% Priced / signals 54 / 54 Profit factor 1.20
+click,#grid button,Bearish control
+result,#title,Bearish control
+result,#metrics,Fixed-size P&L −$300.15 Net return −3.00% Max drawdown 3.26% Win rate 37.04% Priced / signals 54 / 54 Profit factor 0.56
+click,"[data-pair=""EURUSD""][data-k=""orb""]",−2.42%
+result,#metrics,Fixed-size P&L −$241.65 Net return −2.42% Max drawdown 3.38% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.85
+click,"[data-pair=""GBPUSD""][data-k=""orb""]",2.32%
+result,#metrics,Fixed-size P&L $231.98 Net return 2.32% Max drawdown 2.47% Win rate 54.05% Priced / signals 259 / 259 Profit factor 1.15
+click,"[data-pair=""AUDUSD""][data-k=""orb""]",2.30%
+result,#metrics,Fixed-size P&L $230.08 Net return 2.30% Max drawdown 2.68% Win rate 50.58% Priced / signals 259 / 259 Profit factor 1.12
+click,"[data-pair=""NZDUSD""][data-k=""orb""]",3.88%
+result,#metrics,Fixed-size P&L $387.87 Net return 3.88% Max drawdown 2.74% Win rate 51.35% Priced / signals 259 / 259 Profit factor 1.20
+click,"[data-pair=""USDJPY""][data-k=""orb""]",−6.79%
+result,#metrics,Fixed-size P&L −$679.40 Net return −6.79% Max drawdown 7.04% Win rate 46.90% Priced / signals 258 / 258 Profit factor 0.69
+click,"[data-pair=""USDCHF""][data-k=""orb""]",−9.74%
+result,#metrics,Fixed-size P&L −$974.32 Net return −9.74% Max drawdown 10.06% Win rate 42.86% Priced / signals 259 / 259 Profit factor 0.62
+click,"[data-pair=""USDCAD""][data-k=""orb""]",−3.28%
+result,#metrics,Fixed-size P&L −$327.77 Net return −3.28% Max drawdown 4.62% Win rate 45.56% Priced / signals 259 / 259 Profit factor 0.73
+click,"[data-pair=""EURUSD""][data-k=""ema""]",−1.19%
+result,#metrics,Fixed-size P&L −$118.74 Net return −1.19% Max drawdown 2.54% Win rate 42.86% Priced / signals 259 / 259 Profit factor 0.92
+click,"[data-pair=""GBPUSD""][data-k=""ema""]",−2.15%
+result,#metrics,Fixed-size P&L −$214.59 Net return −2.15% Max drawdown 3.03% Win rate 49.03% Priced / signals 259 / 259 Profit factor 0.88
+click,"[data-pair=""AUDUSD""][data-k=""ema""]",−0.74%
+result,#metrics,Fixed-size P&L −$73.98 Net return −0.74% Max drawdown 2.79% Win rate 48.26% Priced / signals 259 / 259 Profit factor 0.96
+click,"[data-pair=""NZDUSD""][data-k=""ema""]",−0.79%
+result,#metrics,Fixed-size P&L −$78.73 Net return −0.79% Max drawdown 3.64% Win rate 49.42% Priced / signals 259 / 259 Profit factor 0.96
+click,"[data-pair=""USDJPY""][data-k=""ema""]",−3.39%
+result,#metrics,Fixed-size P&L −$339.31 Net return −3.39% Max drawdown 4.40% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.82
+click,"[data-pair=""USDCHF""][data-k=""ema""]",−5.20%
+result,#metrics,Fixed-size P&L −$520.25 Net return −5.20% Max drawdown 5.34% Win rate 47.10% Priced / signals 259 / 259 Profit factor 0.77
+click,"[data-pair=""USDCAD""][data-k=""ema""]",−4.54%
+result,#metrics,Fixed-size P&L −$454.28 Net return −4.54% Max drawdown 4.79% Win rate 41.31% Priced / signals 259 / 259 Profit factor 0.65
+click,"[data-pair=""EURUSD""][data-k=""rsi""]",−8.55%
+result,#metrics,Fixed-size P&L −$855.06 Net return −8.55% Max drawdown 8.64% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.55
+click,"[data-pair=""GBPUSD""][data-k=""rsi""]",−7.95%
+result,#metrics,Fixed-size P&L −$794.55 Net return −7.95% Max drawdown 8.02% Win rate 44.02% Priced / signals 259 / 259 Profit factor 0.62
+click,"[data-pair=""AUDUSD""][data-k=""rsi""]",−10.06%
+result,#metrics,"Fixed-size P&L −$1,005.67 Net return −10.06% Max drawdown 10.32% Win rate 41.70% Priced / signals 259 / 259 Profit factor 0.60"
+click,"[data-pair=""NZDUSD""][data-k=""rsi""]",−7.82%
+result,#metrics,Fixed-size P&L −$782.34 Net return −7.82% Max drawdown 8.63% Win rate 45.56% Priced / signals 259 / 259 Profit factor 0.69
+click,"[data-pair=""USDJPY""][data-k=""rsi""]",−10.84%
+result,#metrics,"Fixed-size P&L −$1,084.14 Net return −10.84% Max drawdown 11.13% Win rate 36.29% Priced / signals 259 / 259 Profit factor 0.51"
+click,"[data-pair=""USDCHF""][data-k=""rsi""]",−5.29%
+result,#metrics,Fixed-size P&L −$528.59 Net return −5.29% Max drawdown 6.79% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.76
+click,"[data-pair=""USDCAD""][data-k=""rsi""]",−4.66%
+result,#metrics,Fixed-size P&L −$465.80 Net return −4.66% Max drawdown 4.85% Win rate 43.02% Priced / signals 258 / 258 Profit factor 0.64
+click,"[data-pair=""EURUSD""][data-k=""channel""]",−1.75%
+result,#metrics,Fixed-size P&L −$174.61 Net return −1.75% Max drawdown 3.30% Win rate 44.79% Priced / signals 259 / 259 Profit factor 0.89
+click,"[data-pair=""GBPUSD""][data-k=""channel""]",−0.82%
+result,#metrics,Fixed-size P&L −$81.85 Net return −0.82% Max drawdown 2.27% Win rate 49.42% Priced / signals 259 / 259 Profit factor 0.95
+click,"[data-pair=""AUDUSD""][data-k=""channel""]",0.07%
+result,#metrics,Fixed-size P&L $6.79 Net return 0.07% Max drawdown 3.81% Win rate 49.42% Priced / signals 259 / 259 Profit factor 1.00
+click,"[data-pair=""NZDUSD""][data-k=""channel""]",−7.90%
+result,#metrics,Fixed-size P&L −$789.89 Net return −7.90% Max drawdown 8.64% Win rate 42.47% Priced / signals 259 / 259 Profit factor 0.70
+click,"[data-pair=""USDJPY""][data-k=""channel""]",−2.18%
+result,#metrics,Fixed-size P&L −$218.30 Net return −2.18% Max drawdown 5.89% Win rate 46.72% Priced / signals 259 / 259 Profit factor 0.88
+click,"[data-pair=""USDCHF""][data-k=""channel""]",−3.10%
+result,#metrics,Fixed-size P&L −$310.24 Net return −3.10% Max drawdown 4.02% Win rate 50.19% Priced / signals 259 / 259 Profit factor 0.85
+click,"[data-pair=""USDCAD""][data-k=""channel""]",−4.06%
+result,#metrics,Fixed-size P&L −$406.10 Net return −4.06% Max drawdown 4.80% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.67
+click,"[data-pair=""EURUSD""][data-k=""macd""]",−7.59%
+result,#metrics,Fixed-size P&L −$758.97 Net return −7.59% Max drawdown 7.66% Win rate 39.77% Priced / signals 259 / 259 Profit factor 0.60
+click,"[data-pair=""GBPUSD""][data-k=""macd""]",−2.52%
+result,#metrics,Fixed-size P&L −$252.49 Net return −2.52% Max drawdown 4.95% Win rate 47.88% Priced / signals 259 / 259 Profit factor 0.86
+click,"[data-pair=""AUDUSD""][data-k=""macd""]",−2.19%
+result,#metrics,Fixed-size P&L −$219.21 Net return −2.19% Max drawdown 7.04% Win rate 44.40% Priced / signals 259 / 259 Profit factor 0.90
+click,"[data-pair=""NZDUSD""][data-k=""macd""]",−4.08%
+result,#metrics,Fixed-size P&L −$408.46 Net return −4.08% Max drawdown 7.46% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.82
+click,"[data-pair=""USDJPY""][data-k=""macd""]",−2.40%
+result,#metrics,Fixed-size P&L −$239.85 Net return −2.40% Max drawdown 4.80% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.86
+click,"[data-pair=""USDCHF""][data-k=""macd""]",−3.26%
+result,#metrics,Fixed-size P&L −$326.20 Net return −3.26% Max drawdown 3.95% Win rate 47.10% Priced / signals 259 / 259 Profit factor 0.84
+click,"[data-pair=""USDCAD""][data-k=""macd""]",−3.38%
+result,#metrics,Fixed-size P&L −$337.85 Net return −3.38% Max drawdown 4.03% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.72
+click,"[data-pair=""EURUSD""][data-k=""supertrend""]",−6.08%
+result,#metrics,Fixed-size P&L −$608.08 Net return −6.08% Max drawdown 6.30% Win rate 44.40% Priced / signals 259 / 259 Profit factor 0.67
+click,"[data-pair=""GBPUSD""][data-k=""supertrend""]",−6.90%
+result,#metrics,Fixed-size P&L −$690.26 Net return −6.90% Max drawdown 7.86% Win rate 47.88% Priced / signals 259 / 259 Profit factor 0.66
+click,"[data-pair=""AUDUSD""][data-k=""supertrend""]",−5.98%
+result,#metrics,Fixed-size P&L −$597.77 Net return −5.98% Max drawdown 7.27% Win rate 46.33% Priced / signals 259 / 259 Profit factor 0.75
+click,"[data-pair=""NZDUSD""][data-k=""supertrend""]",−1.97%
+result,#metrics,Fixed-size P&L −$197.29 Net return −1.97% Max drawdown 2.70% Win rate 49.03% Priced / signals 259 / 259 Profit factor 0.91
+click,"[data-pair=""USDJPY""][data-k=""supertrend""]",−5.09%
+result,#metrics,Fixed-size P&L −$509.45 Net return −5.09% Max drawdown 5.53% Win rate 44.79% Priced / signals 259 / 259 Profit factor 0.75
+click,"[data-pair=""USDCHF""][data-k=""supertrend""]",−7.09%
+result,#metrics,Fixed-size P&L −$709.19 Net return −7.09% Max drawdown 7.33% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.70
+click,"[data-pair=""USDCAD""][data-k=""supertrend""]",−6.29%
+result,#metrics,Fixed-size P&L −$628.85 Net return −6.29% Max drawdown 6.68% Win rate 40.93% Priced / signals 259 / 259 Profit factor 0.55
+click,"[data-pair=""EURUSD""][data-k=""bollinger""]",−8.82%
+result,#metrics,Fixed-size P&L −$881.55 Net return −8.82% Max drawdown 8.91% Win rate 44.02% Priced / signals 259 / 259 Profit factor 0.54
+click,"[data-pair=""GBPUSD""][data-k=""bollinger""]",−8.79%
+result,#metrics,Fixed-size P&L −$879.14 Net return −8.79% Max drawdown 8.86% Win rate 42.86% Priced / signals 259 / 259 Profit factor 0.58
+click,"[data-pair=""AUDUSD""][data-k=""bollinger""]",−6.36%
+result,#metrics,Fixed-size P&L −$636.30 Net return −6.36% Max drawdown 6.88% Win rate 44.40% Priced / signals 259 / 259 Profit factor 0.72
+click,"[data-pair=""NZDUSD""][data-k=""bollinger""]",−4.27%
+result,#metrics,Fixed-size P&L −$427.20 Net return −4.27% Max drawdown 4.74% Win rate 48.26% Priced / signals 259 / 259 Profit factor 0.82
+click,"[data-pair=""USDJPY""][data-k=""bollinger""]",−9.46%
+result,#metrics,Fixed-size P&L −$945.46 Net return −9.46% Max drawdown 10.62% Win rate 37.45% Priced / signals 259 / 259 Profit factor 0.55
+click,"[data-pair=""USDCHF""][data-k=""bollinger""]",−8.40%
+result,#metrics,Fixed-size P&L −$839.81 Net return −8.40% Max drawdown 9.16% Win rate 41.31% Priced / signals 259 / 259 Profit factor 0.64
+click,"[data-pair=""USDCAD""][data-k=""bollinger""]",−4.93%
+result,#metrics,Fixed-size P&L −$492.69 Net return −4.93% Max drawdown 5.23% Win rate 42.47% Priced / signals 259 / 259 Profit factor 0.62
+click,"[data-pair=""EURUSD""][data-k=""roc""]",−1.01%
+result,#metrics,Fixed-size P&L −$101.19 Net return −1.01% Max drawdown 1.54% Win rate 45.83% Priced / signals 48 / 48 Profit factor 0.62
+click,"[data-pair=""GBPUSD""][data-k=""roc""]",−1.48%
+result,#metrics,Fixed-size P&L −$148.23 Net return −1.48% Max drawdown 1.95% Win rate 45.71% Priced / signals 70 / 70 Profit factor 0.71
+click,"[data-pair=""AUDUSD""][data-k=""roc""]",−2.25%
+result,#metrics,Fixed-size P&L −$225.30 Net return −2.25% Max drawdown 3.64% Win rate 36.75% Priced / signals 117 / 117 Profit factor 0.76
+click,"[data-pair=""NZDUSD""][data-k=""roc""]",−0.56%
+result,#metrics,Fixed-size P&L −$55.79 Net return −0.56% Max drawdown 2.45% Win rate 50.00% Priced / signals 130 / 130 Profit factor 0.94
+click,"[data-pair=""USDJPY""][data-k=""roc""]",−2.04%
+result,#metrics,Fixed-size P&L −$203.77 Net return −2.04% Max drawdown 3.32% Win rate 44.00% Priced / signals 75 / 75 Profit factor 0.74
+click,"[data-pair=""USDCHF""][data-k=""roc""]",0.16%
+result,#metrics,Fixed-size P&L $16.04 Net return 0.16% Max drawdown 1.92% Win rate 50.56% Priced / signals 89 / 89 Profit factor 1.03
+click,"[data-pair=""USDCAD""][data-k=""roc""]",−0.28%
+result,#metrics,Fixed-size P&L −$28.27 Net return −0.28% Max drawdown 0.45% Win rate 33.33% Priced / signals 6 / 6 Profit factor 0.48
+click,"[data-pair=""EURUSD""][data-k=""regression""]",−2.32%
+result,#metrics,Fixed-size P&L −$231.75 Net return −2.32% Max drawdown 3.45% Win rate 43.63% Priced / signals 259 / 259 Profit factor 0.86
+click,"[data-pair=""GBPUSD""][data-k=""regression""]",−2.60%
+result,#metrics,Fixed-size P&L −$259.73 Net return −2.60% Max drawdown 3.64% Win rate 49.42% Priced / signals 259 / 259 Profit factor 0.86
+click,"[data-pair=""AUDUSD""][data-k=""regression""]",−3.35%
+result,#metrics,Fixed-size P&L −$334.62 Net return −3.35% Max drawdown 4.78% Win rate 43.80% Priced / signals 258 / 258 Profit factor 0.84
+click,"[data-pair=""NZDUSD""][data-k=""regression""]",−2.89%
+result,#metrics,Fixed-size P&L −$289.04 Net return −2.89% Max drawdown 4.75% Win rate 45.56% Priced / signals 259 / 259 Profit factor 0.88
+click,"[data-pair=""USDJPY""][data-k=""regression""]",−1.82%
+result,#metrics,Fixed-size P&L −$181.61 Net return −1.82% Max drawdown 4.74% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.90
+click,"[data-pair=""USDCHF""][data-k=""regression""]",−6.16%
+result,#metrics,Fixed-size P&L −$615.64 Net return −6.16% Max drawdown 6.16% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.73
+click,"[data-pair=""USDCAD""][data-k=""regression""]",−5.46%
+result,#metrics,Fixed-size P&L −$546.13 Net return −5.46% Max drawdown 5.79% Win rate 42.47% Priced / signals 259 / 259 Profit factor 0.59
+click,"[data-pair=""EURUSD""][data-k=""cusum""]",−0.70%
+result,#metrics,Fixed-size P&L −$69.56 Net return −0.70% Max drawdown 2.54% Win rate 45.56% Priced / signals 259 / 259 Profit factor 0.95
+click,"[data-pair=""GBPUSD""][data-k=""cusum""]",−0.29%
+result,#metrics,Fixed-size P&L −$29.35 Net return −0.29% Max drawdown 2.80% Win rate 50.97% Priced / signals 259 / 259 Profit factor 0.98
+click,"[data-pair=""AUDUSD""][data-k=""cusum""]",−3.54%
+result,#metrics,Fixed-size P&L −$353.99 Net return −3.54% Max drawdown 6.39% Win rate 43.63% Priced / signals 259 / 259 Profit factor 0.83
+click,"[data-pair=""NZDUSD""][data-k=""cusum""]",−2.76%
+result,#metrics,Fixed-size P&L −$276.12 Net return −2.76% Max drawdown 4.69% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.87
+click,"[data-pair=""USDJPY""][data-k=""cusum""]",−2.63%
+result,#metrics,Fixed-size P&L −$263.01 Net return −2.63% Max drawdown 5.24% Win rate 46.33% Priced / signals 259 / 259 Profit factor 0.85
+click,"[data-pair=""USDCHF""][data-k=""cusum""]",−1.06%
+result,#metrics,Fixed-size P&L −$105.76 Net return −1.06% Max drawdown 3.94% Win rate 50.19% Priced / signals 259 / 259 Profit factor 0.94
+click,"[data-pair=""USDCAD""][data-k=""cusum""]",−4.14%
+result,#metrics,Fixed-size P&L −$413.98 Net return −4.14% Max drawdown 5.22% Win rate 47.10% Priced / signals 259 / 259 Profit factor 0.65
+click,"[data-pair=""EURUSD""][data-k=""sweep""]",−1.39%
+result,#metrics,Fixed-size P&L −$139.42 Net return −1.39% Max drawdown 3.50% Win rate 44.79% Priced / signals 259 / 259 Profit factor 0.91
+click,"[data-pair=""GBPUSD""][data-k=""sweep""]",−3.31%
+result,#metrics,Fixed-size P&L −$330.71 Net return −3.31% Max drawdown 4.57% Win rate 48.65% Priced / signals 259 / 259 Profit factor 0.83
+click,"[data-pair=""AUDUSD""][data-k=""sweep""]",−9.27%
+result,#metrics,Fixed-size P&L −$926.75 Net return −9.27% Max drawdown 10.20% Win rate 43.24% Priced / signals 259 / 259 Profit factor 0.63
+click,"[data-pair=""NZDUSD""][data-k=""sweep""]",−1.02%
+result,#metrics,Fixed-size P&L −$102.52 Net return −1.02% Max drawdown 4.30% Win rate 49.81% Priced / signals 259 / 259 Profit factor 0.95
+click,"[data-pair=""USDJPY""][data-k=""sweep""]",−1.14%
+result,#metrics,Fixed-size P&L −$114.29 Net return −1.14% Max drawdown 2.68% Win rate 45.95% Priced / signals 259 / 259 Profit factor 0.94
+click,"[data-pair=""USDCHF""][data-k=""sweep""]",−11.09%
+result,#metrics,"Fixed-size P&L −$1,108.75 Net return −11.09% Max drawdown 11.36% Win rate 42.08% Priced / signals 259 / 259 Profit factor 0.57"
+click,"[data-pair=""USDCAD""][data-k=""sweep""]",−6.45%
+result,#metrics,Fixed-size P&L −$645.12 Net return −6.45% Max drawdown 6.57% Win rate 42.86% Priced / signals 259 / 259 Profit factor 0.53
+click,"[data-pair=""EURUSD""][data-k=""follow""]",−6.56%
+result,#metrics,Fixed-size P&L −$655.97 Net return −6.56% Max drawdown 7.02% Win rate 41.80% Priced / signals 256 / 256 Profit factor 0.64
+click,"[data-pair=""GBPUSD""][data-k=""follow""]",−0.48%
+result,#metrics,Fixed-size P&L −$48.00 Net return −0.48% Max drawdown 4.25% Win rate 50.58% Priced / signals 259 / 259 Profit factor 0.97
+click,"[data-pair=""AUDUSD""][data-k=""follow""]",−3.62%
+result,#metrics,Fixed-size P&L −$362.35 Net return −3.62% Max drawdown 6.52% Win rate 47.49% Priced / signals 259 / 259 Profit factor 0.83
+click,"[data-pair=""NZDUSD""][data-k=""follow""]",0.51%
+result,#metrics,Fixed-size P&L $51.34 Net return 0.51% Max drawdown 3.55% Win rate 48.64% Priced / signals 257 / 257 Profit factor 1.02
+click,"[data-pair=""USDJPY""][data-k=""follow""]",−9.98%
+result,#metrics,Fixed-size P&L −$998.01 Net return −9.98% Max drawdown 11.52% Win rate 43.41% Priced / signals 258 / 258 Profit factor 0.56
+click,"[data-pair=""USDCHF""][data-k=""follow""]",−11.10%
+result,#metrics,"Fixed-size P&L −$1,109.85 Net return −11.10% Max drawdown 11.10% Win rate 41.63% Priced / signals 257 / 257 Profit factor 0.57"
+click,"[data-pair=""USDCAD""][data-k=""follow""]",−3.04%
+result,#metrics,Fixed-size P&L −$304.52 Net return −3.04% Max drawdown 3.48% Win rate 46.33% Priced / signals 259 / 259 Profit factor 0.73
+click,"[data-pair=""EURUSD""][data-k=""bos""]",−2.44%
+result,#metrics,Fixed-size P&L −$243.92 Net return −2.44% Max drawdown 2.72% Win rate 39.66% Priced / signals 116 / 116 Profit factor 0.61
+click,"[data-pair=""GBPUSD""][data-k=""bos""]",−1.41%
+result,#metrics,Fixed-size P&L −$141.08 Net return −1.41% Max drawdown 2.08% Win rate 40.34% Priced / signals 119 / 119 Profit factor 0.76
+click,"[data-pair=""AUDUSD""][data-k=""bos""]",−0.82%
+result,#metrics,Fixed-size P&L −$81.69 Net return −0.82% Max drawdown 1.72% Win rate 40.65% Priced / signals 123 / 123 Profit factor 0.88
+click,"[data-pair=""NZDUSD""][data-k=""bos""]",−2.39%
+result,#metrics,Fixed-size P&L −$239.14 Net return −2.39% Max drawdown 2.85% Win rate 44.72% Priced / signals 123 / 123 Profit factor 0.70
+click,"[data-pair=""USDJPY""][data-k=""bos""]",−4.44%
+result,#metrics,Fixed-size P&L −$444.23 Net return −4.44% Max drawdown 4.88% Win rate 36.67% Priced / signals 120 / 120 Profit factor 0.46
+click,"[data-pair=""USDCHF""][data-k=""bos""]",−3.77%
+result,#metrics,Fixed-size P&L −$376.60 Net return −3.77% Max drawdown 4.57% Win rate 34.78% Priced / signals 115 / 115 Profit factor 0.58
+click,"[data-pair=""USDCAD""][data-k=""bos""]",−2.21%
+result,#metrics,Fixed-size P&L −$221.15 Net return −2.21% Max drawdown 2.31% Win rate 38.05% Priced / signals 113 / 113 Profit factor 0.49
+click,"[data-pair=""EURUSD""][data-k=""fvg""]",0.78%
+result,#metrics,Fixed-size P&L $77.46 Net return 0.78% Max drawdown 1.83% Win rate 47.88% Priced / signals 259 / 259 Profit factor 1.05
+click,"[data-pair=""GBPUSD""][data-k=""fvg""]",−0.21%
+result,#metrics,Fixed-size P&L −$20.72 Net return −0.21% Max drawdown 2.60% Win rate 51.35% Priced / signals 259 / 259 Profit factor 0.99
+click,"[data-pair=""AUDUSD""][data-k=""fvg""]",−2.15%
+result,#metrics,Fixed-size P&L −$215.01 Net return −2.15% Max drawdown 4.13% Win rate 46.72% Priced / signals 259 / 259 Profit factor 0.90
+click,"[data-pair=""NZDUSD""][data-k=""fvg""]",−1.32%
+result,#metrics,Fixed-size P&L −$132.21 Net return −1.32% Max drawdown 4.11% Win rate 48.26% Priced / signals 259 / 259 Profit factor 0.94
+click,"[data-pair=""USDJPY""][data-k=""fvg""]",−4.56%
+result,#metrics,Fixed-size P&L −$456.15 Net return −4.56% Max drawdown 6.21% Win rate 43.24% Priced / signals 259 / 259 Profit factor 0.77
+click,"[data-pair=""USDCHF""][data-k=""fvg""]",−3.94%
+result,#metrics,Fixed-size P&L −$393.96 Net return −3.94% Max drawdown 5.53% Win rate 44.40% Priced / signals 259 / 259 Profit factor 0.82
+click,"[data-pair=""USDCAD""][data-k=""fvg""]",−5.06%
+result,#metrics,Fixed-size P&L −$506.23 Net return −5.06% Max drawdown 5.45% Win rate 40.16% Priced / signals 254 / 254 Profit factor 0.61
+click,"[data-pair=""EURUSD""][data-k=""block""]",−2.20%
+result,#metrics,Fixed-size P&L −$220.07 Net return −2.20% Max drawdown 3.73% Win rate 45.00% Priced / signals 240 / 240 Profit factor 0.83
+click,"[data-pair=""GBPUSD""][data-k=""block""]",−2.94%
+result,#metrics,Fixed-size P&L −$294.02 Net return −2.94% Max drawdown 4.71% Win rate 45.90% Priced / signals 244 / 244 Profit factor 0.80
+click,"[data-pair=""AUDUSD""][data-k=""block""]",−3.07%
+result,#metrics,Fixed-size P&L −$307.27 Net return −3.07% Max drawdown 5.27% Win rate 42.92% Priced / signals 240 / 240 Profit factor 0.82
+click,"[data-pair=""NZDUSD""][data-k=""block""]",−7.54%
+result,#metrics,Fixed-size P&L −$754.35 Net return −7.54% Max drawdown 9.64% Win rate 42.62% Priced / signals 237 / 237 Profit factor 0.65
+click,"[data-pair=""USDJPY""][data-k=""block""]",−3.17%
+result,#metrics,Fixed-size P&L −$317.43 Net return −3.17% Max drawdown 4.21% Win rate 44.21% Priced / signals 233 / 233 Profit factor 0.78
+click,"[data-pair=""USDCHF""][data-k=""block""]",−5.36%
+result,#metrics,Fixed-size P&L −$536.15 Net return −5.36% Max drawdown 6.13% Win rate 44.54% Priced / signals 238 / 238 Profit factor 0.71
+click,"[data-pair=""USDCAD""][data-k=""block""]",−4.67%
+result,#metrics,Fixed-size P&L −$467.52 Net return −4.67% Max drawdown 4.96% Win rate 43.46% Priced / signals 237 / 237 Profit factor 0.55
+click,"[data-pair=""EURUSD""][data-k=""nr7""]",−3.66%
+result,#metrics,Fixed-size P&L −$366.45 Net return −3.66% Max drawdown 4.74% Win rate 43.63% Priced / signals 259 / 259 Profit factor 0.78
+click,"[data-pair=""GBPUSD""][data-k=""nr7""]",−2.04%
+result,#metrics,Fixed-size P&L −$203.70 Net return −2.04% Max drawdown 3.46% Win rate 50.19% Priced / signals 259 / 259 Profit factor 0.88
+click,"[data-pair=""AUDUSD""][data-k=""nr7""]",−6.07%
+result,#metrics,Fixed-size P&L −$606.70 Net return −6.07% Max drawdown 6.79% Win rate 41.31% Priced / signals 259 / 259 Profit factor 0.75
+click,"[data-pair=""NZDUSD""][data-k=""nr7""]",0.66%
+result,#metrics,Fixed-size P&L $66.43 Net return 0.66% Max drawdown 3.14% Win rate 46.90% Priced / signals 258 / 258 Profit factor 1.03
+click,"[data-pair=""USDJPY""][data-k=""nr7""]",−4.96%
+result,#metrics,Fixed-size P&L −$495.80 Net return −4.96% Max drawdown 7.51% Win rate 46.12% Priced / signals 258 / 258 Profit factor 0.74
+click,"[data-pair=""USDCHF""][data-k=""nr7""]",−4.53%
+result,#metrics,Fixed-size P&L −$453.09 Net return −4.53% Max drawdown 5.12% Win rate 45.35% Priced / signals 258 / 258 Profit factor 0.79
+click,"[data-pair=""USDCAD""][data-k=""nr7""]",−4.54%
+result,#metrics,Fixed-size P&L −$453.64 Net return −4.54% Max drawdown 5.53% Win rate 45.17% Priced / signals 259 / 259 Profit factor 0.62
+click,"[data-pair=""EURUSD""][data-k=""squeeze""]",−3.38%
+result,#metrics,Fixed-size P&L −$337.70 Net return −3.38% Max drawdown 4.17% Win rate 35.11% Priced / signals 94 / 94 Profit factor 0.42
+click,"[data-pair=""GBPUSD""][data-k=""squeeze""]",−2.36%
+result,#metrics,Fixed-size P&L −$236.06 Net return −2.36% Max drawdown 2.51% Win rate 40.20% Priced / signals 102 / 102 Profit factor 0.59
+click,"[data-pair=""AUDUSD""][data-k=""squeeze""]",−3.62%
+result,#metrics,Fixed-size P&L −$362.43 Net return −3.62% Max drawdown 4.07% Win rate 37.14% Priced / signals 105 / 105 Profit factor 0.54
+click,"[data-pair=""NZDUSD""][data-k=""squeeze""]",−3.69%
+result,#metrics,Fixed-size P&L −$369.02 Net return −3.69% Max drawdown 4.77% Win rate 45.30% Priced / signals 117 / 117 Profit factor 0.62
+click,"[data-pair=""USDJPY""][data-k=""squeeze""]",−4.18%
+result,#metrics,Fixed-size P&L −$417.71 Net return −4.18% Max drawdown 4.36% Win rate 35.94% Priced / signals 128 / 128 Profit factor 0.49
+click,"[data-pair=""USDCHF""][data-k=""squeeze""]",−6.41%
+result,#metrics,Fixed-size P&L −$640.96 Net return −6.41% Max drawdown 6.41% Win rate 31.76% Priced / signals 85 / 85 Profit factor 0.25
+click,"[data-pair=""USDCAD""][data-k=""squeeze""]",−2.96%
+result,#metrics,Fixed-size P&L −$295.91 Net return −2.96% Max drawdown 3.18% Win rate 40.32% Priced / signals 124 / 124 Profit factor 0.42
+click,"[data-pair=""EURUSD""][data-k=""adx""]",−1.51%
+result,#metrics,Fixed-size P&L −$151.47 Net return −1.51% Max drawdown 2.62% Win rate 40.82% Priced / signals 196 / 196 Profit factor 0.86
+click,"[data-pair=""GBPUSD""][data-k=""adx""]",−2.16%
+result,#metrics,Fixed-size P&L −$216.04 Net return −2.16% Max drawdown 4.33% Win rate 44.78% Priced / signals 201 / 201 Profit factor 0.81
+click,"[data-pair=""AUDUSD""][data-k=""adx""]",−5.42%
+result,#metrics,Fixed-size P&L −$542.30 Net return −5.42% Max drawdown 6.56% Win rate 40.22% Priced / signals 179 / 179 Profit factor 0.63
+click,"[data-pair=""NZDUSD""][data-k=""adx""]",−3.49%
+result,#metrics,Fixed-size P&L −$348.90 Net return −3.49% Max drawdown 4.95% Win rate 43.43% Priced / signals 175 / 175 Profit factor 0.74
+click,"[data-pair=""USDJPY""][data-k=""adx""]",−4.79%
+result,#metrics,Fixed-size P&L −$479.43 Net return −4.79% Max drawdown 5.14% Win rate 42.46% Priced / signals 179 / 179 Profit factor 0.60
+click,"[data-pair=""USDCHF""][data-k=""adx""]",−5.08%
+result,#metrics,Fixed-size P&L −$508.39 Net return −5.08% Max drawdown 5.12% Win rate 44.68% Priced / signals 188 / 188 Profit factor 0.61
+click,"[data-pair=""USDCAD""][data-k=""adx""]",−3.59%
+result,#metrics,Fixed-size P&L −$359.05 Net return −3.59% Max drawdown 3.94% Win rate 39.33% Priced / signals 178 / 178 Profit factor 0.52
+capture,five-minute-study.jpg,
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+PASS,study,

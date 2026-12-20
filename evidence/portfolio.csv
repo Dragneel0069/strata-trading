@@ -1,0 +1,81 @@
+Action,Control,Observed output
+open,/research#portfolio,Portfolio backtest · Strata
+result,#metrics,Net return 3.96% Fixed weights Max drawdown 35.83% Daily closes Final index 103.96 Started at 100 Trades 705 235 active sessions
+result,#metrics,Net return 3.96% Fixed weights Max drawdown 35.83% Daily closes Final index 103.96 Started at 100 Trades 705 235 active sessions
+result,#coverage,"19 Dec 2025 – 18 Dec 2026. 235 of 244 shared sessions included. 9 missing prices, 17 dates outside the shared calendar."
+result,#table,"Strategy Weight Return Contribution Trades Net P&L Costs Halt 1. NIFTY · EMA crossover 40.00% 11.55% 4.622 pt 235 ₹11,554.84 ₹18,177.31 — 2. XAUUSD · Donchian breakout 35.00% 2.98% 1.044 pt 235 $298.16 $207.25 — 3. EURUSD · RSI reversal 25.00% -6.83% -1.707 pt 235 −$682.98 $446.50 —"
+result,#correlations,Strategy #1 #2 #3 1. NIFTY · EMA crossover 1.000 0.085 -0.056 2. XAUUSD · Donchian breakout 0.085 1.000 -0.234 3. EURUSD · RSI reversal -0.056 -0.234 1.000
+result,#trades,"Date Market Side Entry Exit Reason Costs Net P&L 18 Dec 2026 #3 · EUR/USD Short 10:50 15:15 time $1.90 $5.23 18 Dec 2026 #2 · XAU/USD Long 10:50 15:15 time $0.73 −$28.16 18 Dec 2026 #1 · NIFTY options CE 10:20 15:15 time ₹95.67 ₹5,322.08 17 Dec 2026 #3 · EUR/USD Short 10:25 15:15 time $1.91 −$26.32 17 Dec 2026 #2 · XAU/USD Short 10:30 15:15 time $0.74 −$7.39 17 Dec 2026 #1 · NIFTY options CE 10:20 15:15 time ₹95.71 ₹2,146.79 16 Dec 2026 #3 · EUR/USD Long 10:25 15:15 time $1.89 −$20.23 16 Dec 2026 #2 · XAU/USD Short 10:15 15:15 time $0.74 $23.71 16 Dec 2026 #1 · NIFTY options PE 10:20 15:15 time ₹96.87 ₹3,172.63 15 Dec 2026 #3 · EUR/USD Long 10:25 15:15 time $1.90 −$4.96 15 Dec 2026 #2 · XAU/USD Long 10:25 15:15 time $0.74 −$2.36 15 Dec 2026 #1 · NIFTY options PE 10:20 15:15 time ₹56.12 −₹4,908.37 14 Dec 2026 #3 · EUR/USD Long 11:25 15:15 time $1.90 −$15.20 14 Dec 2026 #2 · XAU/USD Long 10:40 15:15 time $0.74 −$16.36 14 Dec 2026 #1 · NIFTY options CE 10:20 15:15 time ₹64.69 −₹2,131.69 11 Dec 2026 #3 · EUR/USD Short 10:25 15:15 time $1.90 −$51.46 11 Dec 2026 #2 · XAU/USD Long 10:10 15:15 time $0.74 $71.47 11 Dec 2026 #1 · NIFTY options CE 10:20 15:15 time ₹104.16 ₹7,731.59 10 Dec 2026 #3 · EUR/USD Short 10:40 15:15 time $1.89 $13.12 10 Dec 2026 #2 · XAU/USD Long 10:10 15:15 time $0.75 −$27.04"
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+capture,portfolio.jpg,
+click,#drawdown,Drawdown
+result,#hover,3 Jun 2026 Portfolio -17.46% 1. NIFTY options -42.21% 2. XAU/USD -0.02% 3. EUR/USD -3.29%
+capture,portfolio-risk.jpg,
+click,#growth,Equity
+capture,portfolio-mobile.jpg,
+click,#exportMatrix,Matrix CSV
+download,research-portfolio-correlations.csv,3 rows 4 columns
+click,#exportTable,Export CSV
+download,research-portfolio-allocations.csv,3 rows 12 columns
+click,#tradesCsv,Trades CSV
+download,research-portfolio-trades.csv,705 rows 29 columns
+click,#dailyCsv,Daily CSV
+download,research-portfolio-daily.csv,235 rows 7 columns
+verified,Portfolio return from all 705 trades,3.958046
+click,#gapsCsv,Excluded dates
+download,research-portfolio-gaps.csv,26 rows 2 columns
+click,#loadMix,Load saved
+result,#warning,No portfolio saved yet. Save a mix first.
+input,"[data-weight=""0""]",20
+click,#saveMix,Save mix
+result,#warning,Weights must add up to 100% before saving.
+click,#run,Run portfolio
+result,#warning,Portfolio weights must add up to 100%.
+click,#equalize,Equal weights
+result,#total,100.00%
+click,#addLeg,+ Add strategy
+click,#addLeg,+ Add strategy
+click,#addLeg,+ Add strategy
+click,"[data-remove=""5""]",Remove strategy 6
+click,"[data-remove=""4""]",Remove strategy 5
+click,"[data-remove=""3""]",Remove strategy 4
+click,"[data-remove=""2""]",Remove strategy 3
+click,#addLeg,+ Add strategy
+click,"[data-remove=""1""]",Remove strategy 2
+click,#addLeg,+ Add strategy
+click,"[data-remove=""0""]",Remove strategy 1
+click,#addLeg,+ Add strategy
+click,#resetResearch,Reset
+select,Strategy 2,MACD
+select,Market 2,GBP/USD
+click,#equalize,Equal weights
+input,#halt,1
+click,#saveMix,Save mix
+result,#savedNote,Mix saved in this browser.
+click,#loadMix,Load saved
+result,#savedNote,Saved mix loaded. Run to update results.
+click,#runAgain,Run portfolio
+response,/api/research/portfolio,200
+result,#coverage,"19 Dec 2025 – 18 Dec 2026. 235 of 244 shared sessions included. 9 missing prices, 17 dates outside the shared calendar. Halt triggered on 24 Dec 2025."
+result,#metrics,Net return -1.97% Fixed weights Max drawdown 1.97% Daily closes Final index 98.03 Started at 100 Trades 12 4 active sessions
+capture,portfolio-halted.jpg,
+click,#resetResearch,Reset
+click,#run,Run portfolio
+response,/api/research/portfolio,200
+result,#metrics,Net return 3.96% Fixed weights Max drawdown 35.83% Daily closes Final index 103.96 Started at 100 Trades 705 235 active sessions
+click,#optimizerLink,Optimizer
+result,#resultTitle,Out-of-sample test · NIFTY options
+click,#portfolioLink,Portfolio
+result,#metrics,Net return 3.96% Fixed weights Max drawdown 35.83% Daily closes Final index 103.96 Started at 100 Trades 705 235 active sessions
+click,#labLink,Backtest
+result,#stats,"Net P&L ₹30,651 30.65% return Win rate 42.74% 100 winning trades Max drawdown 29.21% Session close Trades 234 12 excluded"
+click,#portfolioLink,Portfolio
+result,#allocations,Strategy 1 Quant Lab · NIFTY · RSI reversal + Bollinger reversion Quant Lab · NIFTY · RSI reversal + Bollinger reversion EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % 14 bars · 30 / 65 · 14 bars · 1.8σ Strategy 2 XAUUSD · Donchian breakout Quant Lab · NIFTY · RSI reversal + Bollinger reversion EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % 10 bars · 0 bps Strategy 3 EURUSD · RSI reversal Quant Lab · NIFTY · RSI reversal + Bollinger reversion EMA crossover MACD crossover Supertrend Regression trend Kaufman efficiency Keltner breakout Opening range breakout Donchian breakout Rate of change CUSUM momentum RSI reversal Bollinger reversion Narrow range breakout ADX pullback Volatility squeeze Sweep reversal Sweep continuation Structure retest Fair value gap Order block retest NIFTY options XAU/USD EUR/USD GBP/USD AUD/USD NZD/USD USD/JPY USD/CHF USD/CAD USD/INR % 14 bars · 30 / 65
+result,#table,"Strategy Weight Return Contribution Trades Net P&L Costs Halt 1. Quant Lab · NIFTY · RSI reversal + Bollinger reversion 40.00% 7.62% 3.046 pt 232 ₹7,616.14 ₹17,791.36 — 2. XAUUSD · Donchian breakout 35.00% 1.37% 0.479 pt 232 $136.86 $204.97 — 3. EURUSD · RSI reversal 25.00% -5.94% -1.486 pt 232 −$594.21 $440.80 —"
+result,#metrics,Net return 2.04% Fixed weights Max drawdown 17.47% Daily closes Final index 102.04 Started at 100 Trades 696 232 active sessions
+PASS,portfolio,
