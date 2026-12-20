@@ -673,3 +673,46 @@ dialog > .lineup {
     width: 100%;
   }
 }
+
+.labModes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: var(--border);
+  margin-top: 12px;
+  overflow-x: auto;
+}
+.labModes a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 570;
+  color: var(--muted);
+  white-space: nowrap;
+  padding: 11px 15px;
+  border-bottom: 2px solid transparent;
+}
+.labModes .icon {
+  width: 16px;
+  height: 16px;
+}
+.labModes a[aria-current],
+.labModes a:hover {
+  color: var(--green);
+  border-color: currentColor;
+}
+@media (max-width: 480px) {
+  .labModes {
+    gap: 0;
+  }
+  .labModes a {
+    flex: 1;
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .labModes .icon {
+    display: none;
+  }
+}

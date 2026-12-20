@@ -14,7 +14,9 @@ In a second terminal run the following command from the project root. Set `CHROM
 python qa/customer.py --root http://127.0.0.1:3784 --out browser-evidence
 ```
 
-The default run checks the disconnected app. Pass one or more group names to narrow it down. The available groups are `backtest pagination imports public quant signals kraken study gold guide rankings monitor recovery navigation` and the separate `ledger` and `heartbeat` scenarios below. The rankings group clicks every gold ranking row, including tied ranks. The signals group checks all 246 default Quant Lab log entries. These tests can take several minutes. The public feeds and Kraken refresh require network access. Network or data-provider errors count as failures. Only the packaged archive results use fixed historical expectations.
+The default run checks the disconnected app. Pass one or more group names to narrow it down. The available groups are `backtest pagination imports public quant signals optimizer portfolio grids kraken study gold guide rankings monitor recovery navigation` and the separate `ledger` and `heartbeat` scenarios below. The rankings group clicks every gold ranking row, including tied ranks. The signals group checks all 246 default Quant Lab log entries. These tests can take several minutes. The public feeds and Kraken refresh require network access. Network or data-provider errors count as failures. Only the packaged archive results use fixed historical expectations.
+
+The `optimizer` and `portfolio` groups exercise both research views, verify that downloaded ledgers reproduce displayed results, and test saved strategy cutoffs, invalid grids, weights, chart controls, halts and mobile layouts. The `grids` group runs each of the 20 single-signal presets against XAU/USD with the default nine combinations. Use `--record optimizer portfolio` for recordings of the two main workflows.
 
 The script uses new browser storage for each group. It clicks controls, opens dialogs, imports the example files, validates downloads and checks selected viewport widths. It saves a CSV of actions and outputs per group, screenshots, and any error state. Add `--record` to save WebM captures. Use a fresh output folder for each rerun to retain failures. Review the captures before sharing.
 
@@ -26,7 +28,7 @@ After collecting the passing default, ledger and heartbeat runs, cross-check the
 python qa/button_coverage.py browser-evidence --out browser-evidence/buttons.csv
 ```
 
-The audit reports the source line, selector, observed label, click log and CSV record for each button on all seven pages. Generated controls are verified in the workflows themselves. For example, `pagination` generates enough trades to enable both arrows, and `recovery` selects each generated drill step.
+The audit reports the source line, selector, observed label, click log and CSV record for each button on all eight pages. Generated controls are verified in the workflows themselves. For example, `pagination` generates enough trades to enable both arrows, and `recovery` selects each generated drill step.
 
 ## Read-only ledger scenario
 
