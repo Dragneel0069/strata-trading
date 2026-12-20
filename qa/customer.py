@@ -1,0 +1,789 @@
+"""Browser acceptance tests. Run against a disposable local Strata instance only."""
+
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+import traceback
+from pathlib import Path
+from zipfile import ZipFile
+
+from playwright.sync_api import expect, sync_playwright
+
+parser = argparse.ArgumentParser()
+parser.add_argument("groups", nargs="*")
+parser.add_argument("--root", default="http://127.0.0.1:3784")
+parser.add_argument("--out", type=Path, default=Path("browser-evidence"))
+parser.add_argument("--record", action="store_true")
+args = parser.parse_args()
+base = args.root.rstrip("/")
+assert re.fullmatch(r"http://(127\.0\.0\.1|localhost):\d+", base)
+out = args.out
+out.mkdir(exist_ok=True, parents=True)
+suite = {}
+
+
+def test(f):
+    suite[f.__name__] = f
+    return f
+
+
+def log(kind, label, value=""):
+    s = " ".join(str(value).split())
+    writer.writerow([kind, label, s])
+    stream.flush()
+    if kind != "rank":
+        print(kind, label, s[:180], flush=True)
+
+
+def goto(path, ready):
+    response = p.goto(base + path)
+    assert response.ok
+    q(ready).first.wait_for(timeout=70000)
+    log("open", path, p.title())
+
+
+def click(sel, i=0):
+    loc = q(sel).nth(i)
+    label = loc.evaluate("e=>e.getAttribute('aria-label')||e.innerText||e.title||e.id")
+    loc.click()
+    log("click", sel, label)
+
+
+def check(sel, part=None):
+    if part is not None:
+        expect(q(sel).first).to_contain_text(part, timeout=18000)
+    text = q(sel).first.inner_text()
+    log("result", sel, text)
+    assert not re.search(
+        r"\b(undefined|NaN|Infinity)\b",
+        text.replace("With no losing trades the ratio is undefined.", ""),
+    ), text
+    return text
+
+
+def snap(name, full=False):
+    p.wait_for_timeout(130)
+    p.screenshot(path=out / (name + ".jpg"), full_page=full, type="jpeg", quality=88)
+    log("capture", name + ".jpg")
+
+
+def select(sel, value):
+    q(sel).select_option(value)
+    log("select", sel, value)
+    assert q(sel).input_value() == value
+
+
+def fill(sel, value):
+    q(sel).fill(value)
+    log("input", sel, value)
+
+
+def dl(sel, i=0):
+    with p.expect_download(timeout=35000) as d:
+        click(sel, i)
+    item = d.value
+    path = item.path()
+    name = item.suggested_filename
+    assert path.stat().st_size > 0
+    if name.lower().endswith("zip"):
+        with ZipFile(path) as z:
+            assert z.testzip() is None
+            log("download", name, f"{len(z.namelist())} files, {path.stat().st_size} bytes")
+            return z.namelist()
+    if name.lower().endswith("json"):
+        data = json.loads(path.read_text())
+        assert data["paper_only"] is True
+        log("download", name, data)
+        item.save_as(out / name)
+        return data
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.reader(f))
+    assert len(rows) > 1 and all(len(r) == len(rows[0]) for r in rows[1:]), name
+    log("download", name, f"{len(rows) - 1} rows {len(rows[0])} columns")
+    return rows
+
+
+def widths():
+    for width in [1366, 1024, 850, 768, 390, 320]:
+        p.set_viewport_size(dict(width=width, height=900))
+        p.wait_for_timeout(120)
+        w = p.evaluate("document.documentElement.scrollWidth")
+        log("viewport", width, w)
+        assert w <= width, (width, w)
+    p.set_viewport_size(dict(width=1366, height=950))
+
+
+def run(sel, url):
+    with p.expect_response(
+        lambda r: r.url.endswith(url) and r.request.method == "POST", timeout=45000
+    ) as r:
+        click(sel)
+    data = r.value.json()
+    log("response", url, r.value.status)
+    assert r.value.ok, data
+    expect(q(sel)).to_be_enabled(timeout=30000)
+    return data
+
+
+@test
+def rankings():
+    goto("/static/intraday/xauusd.html", "#rows tr")
+    seen = set()
+    while True:
+        rows = q("#rows tr")
+        for i in range(rows.count()):
+            row = rows.nth(i)
+            cells, uid, x, y = row.evaluate("""row=>{
+                const b=row.querySelector("button");
+                b.scrollIntoView({block:"center",inline:"center",behavior:"instant"});
+                const r=b.getBoundingClientRect();
+                const x=r.x+r.width/2,y=r.y+r.height/2;
+                if(!b.contains(document.elementFromPoint(x,y)))throw Error("Button obscured");
+                return [Array.from(row.cells,c=>c.innerText),row.dataset.i,x,y];
+            }""")
+            rank = int(cells[0].replace(",", ""))
+            key = int(uid)
+            assert key not in seen
+            assert 1 <= rank <= len(seen) + 1
+            p.mouse.click(x, y)
+            result = p.evaluate(
+                """()=>[document.querySelector('#name').innerText, document.querySelector('#spec').innerText, document.querySelector('#metrics b').innerText]"""
+            )
+            log("rank", str(key) + "/" + str(rank), " | ".join(result))
+            assert (
+                result[0] == cells[1]
+                and result[1].startswith("Year rank " + str(rank) + " ")
+                and result[2] == cells[-1]
+            ), (cells, result)
+            seen.add(key)
+        if q("#next").is_disabled():
+            break
+        click("#next")
+    assert seen == set(range(3820)), len(seen)
+    snap("gold-last")
+    log("verified", "Individual ranking buttons", len(seen))
+
+
+@test
+def gold():
+    goto("/static/intraday/xauusd.html", "#rows tr")
+    check("#metrics", "1,234.01")
+    assert len(dl("#download")) == 3821
+    assert len(dl("#log")) == 256
+    dl("#pack")
+    click("#next")
+    click("#prev")
+    fill("#find", "Keltner")
+    select("#size", "1")
+    click("#rows button")
+    check("#name", "Keltner")
+    click("#leader")
+    select("#sort", "10")
+    check("#netLabel", "Higher-cost")
+    click("summary")
+    check("details", "Exness")
+    p.locator("#chart").hover()
+    expect(q("#tip")).to_be_visible()
+    snap("gold-study", True)
+    widths()
+
+
+@test
+def guide():
+    goto("/static/strategy-guide.html", ".filter")
+    for i in [1, 2, 3, 4, 5, 6, 0]:
+        click(".filter", i)
+        assert q(".idea:visible").count() > 0
+        check("#count")
+    for i in range(q("details summary").count()):
+        if q("details").nth(i).evaluate("e=>e.open"):
+            click("details summary", i)
+            assert not q("details").nth(i).evaluate("e=>e.open")
+        click("details summary", i)
+        assert q("details").nth(i).evaluate("e=>e.open")
+    fill("#query", "zzzzmissing")
+    expect(q("#save")).to_be_disabled()
+    click("#reset")
+    assert len(dl("#save")) == 21
+    for v in q("#feed option").evaluate_all("els=>els.map(e=>e.value)"):
+        select("#feed", v)
+        check("#count")
+    p.evaluate("scrollTo(0,0)")
+    snap("research-guide")
+    widths()
+
+
+def main():
+    global p, q, writer, stream
+    failures = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(
+            executable_path=os.getenv("CHROMIUM")
+            or ("/usr/bin/chromium" if Path("/usr/bin/chromium").exists() else None)
+        )
+        for group in args.groups or [name for name in suite if name not in {"ledger", "heartbeat"}]:
+            with (out / (group + ".csv")).open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["Action", "Control", "Observed output"])
+                errors = []
+                context = browser.new_context(
+                    viewport={"width": 1366, "height": 950},
+                    record_video_dir=out if args.record else None,
+                    record_video_size={"width": 1366, "height": 950} if args.record else None,
+                )
+                p = context.new_page()
+                p.set_default_timeout(40000)
+                p.on("pageerror", lambda err: errors.append(str(err)))
+                p.on("dialog", lambda dialog: dialog.accept())
+                q = p.locator
+                try:
+                    suite[group]()
+                    assert not errors, errors
+                    log("PASS", group)
+                except Exception as err:
+                    traceback.print_exc()
+                    failures.append(group)
+                    log("FAIL", group, str(err) + " " + str(errors))
+                    snap(group + "-error")
+                finally:
+                    video = p.video
+                    context.close()
+                    if video:
+                        Path(video.path()).rename(out / (group + ".webm"))
+        browser.close()
+    if failures:
+        sys.exit("Failed: " + str(failures))
+
+
+@test
+def study():
+    goto("/static/intraday/report.html", "#grid tr")
+    for sel in (
+        '[data-mode="2"]',
+        '[data-mode="3"]',
+        '[data-mode="0"]',
+        "[data-asset=EXTENDED]",
+        "[data-asset=NZDUSD]",
+        "[data-asset=NIFTY]",
+    ):
+        click(sel)
+        check("#metrics")
+        assert q(sel).get_attribute("aria-pressed") == "true"
+    for i in range(q("details summary").count()):
+        click("details summary", i)
+        if not q("details").nth(i).evaluate("e=>e.open"):
+            click("details summary", i)
+    for i in range(q("a[download]").count()):
+        dl("a[download]", i)
+    click("#rupee")
+    assert q("#instrument").input_value() == "USDINR"
+    for market in q("#instrument option").evaluate_all("els=>els.map(e=>e.value)"):
+        select("#instrument", market)
+        assert q("#grid button").count() == 20
+        for i in range(20):
+            name = q("#grid button").nth(i).inner_text()
+            click("#grid button", i)
+            assert check("#title") == name
+            check("#metrics")
+    keys = q("#fx button").evaluate_all("els=>els.map(e=>[e.dataset.pair,e.dataset.k])")
+    assert len(keys) == 126
+    for pair, k in keys:
+        click(f'[data-pair="{pair}"][data-k="{k}"]')
+        assert q("#instrument").input_value() == pair and q("#rule").input_value() == k
+        check("#metrics")
+    q("#svg").hover()
+    expect(q("#tip")).to_be_visible()
+    snap("five-minute-study")
+    widths()
+
+
+@test
+def backtest():
+    goto("/backtest", "#results")
+    check("#instrumentSummary", "NIFTY 50")
+    check("#caption")
+    snap("nifty", True)
+    for i in range(q("[data-info]").count()):
+        click("[data-info]", i)
+        check("#dialog")
+        click("#closeDialog")
+    click("[data-chart=dd]")
+    check("#legend", "Drawdown")
+    click("[data-chart=price]")
+    check("#legend", "CE")
+    q("#plot").hover()
+    check("#tip", "PE")
+    for i in range(q("[data-n]").count()):
+        click("[data-n]", i)
+        assert q("[data-n]").nth(i).evaluate("e=>e.classList.contains('active')")
+    click("[data-chart=equity]")
+    for table in ["events", "stats", "trades"]:
+        click(f"[data-table={table}]")
+        check("#table")
+        dl("#export")
+        if q('[data-page="1"]').count():
+            click('[data-page="1"]')
+            click('[data-page="-1"]')
+    for i in range(q("tr[data-detail]").count()):
+        click("tr[data-detail]", i)
+        check("#dialog", "Expiry")
+        click("#closeDialog")
+    click("#risk summary")
+    select("#costModel", "bps")
+    fill("#fee", "0")
+    select("#direction", "PE")
+    fill("#lots", "2")
+    fill("#square_off", "14:30")
+    result = run("#submit", "/api/backtest")
+    assert result["trades"] and all(
+        t["right"] == "PE" and t["exit"][11:16] <= "14:30" for t in result["trades"]
+    )
+    check("#metrics")
+    click("#defaults")
+    select("#direction", "CE")
+    click("#undoSettings")
+    assert q("#direction").input_value() == "PE"
+    click("[data-open=history]")
+    click(".historyitem", -1)
+    expect(q("#dialog")).to_be_hidden()
+    expect(q("#compare")).to_be_enabled()
+    click("#compare")
+    q("#cmpSave").wait_for()
+    dl("#cmpSave")
+    snap("compare")
+    choices = q("[data-apply]").evaluate_all("els=>els.map(e=>e.dataset.apply)")
+    assert choices
+    for k in choices:
+        with p.expect_response(f"**/strategy/{k}") as response:
+            click(f'[data-apply="{k}"]')
+        assert response.value.ok
+        expect(q("#strategy")).to_have_value(k)
+        check("#metrics")
+        click("#compare")
+        q("#cmpSave").wait_for()
+    click("#closeDialog")
+    click("[data-open=history]")
+    click(".historyitem")
+    expect(q("#dialog")).to_be_hidden()
+    widths()
+    p.set_viewport_size(dict(width=390, height=844))
+    if not q("#setup").is_visible():
+        click("#collapse")
+    expect(q("#setup")).to_be_visible()
+    click("#collapse")
+    expect(q("#setup")).to_be_hidden()
+    snap("mobile-backtester")
+
+
+@test
+def imports():
+    goto("/", "#results")
+    click("header [data-open=help]")
+    check("#dialog", "Vantage")
+    assert "Strata/execution/strategy.py" in dl("#dialog a[download]")
+    click("#dialog [data-open=nifty]")
+    check("#dialog", "NIFTY")
+    click("#closeDialog")
+    click("footer [data-open=help]")
+    click("#dialog [data-open=csvHelp]")
+    dl("#dialog a[download]")
+    dl("[data-example=bars]")
+    dl("[data-example=book]")
+    click("#closeDialog")
+    click("[data-open=strategies]")
+    click("#dialog [data-open=nifty]")
+    click("#closeDialog")
+    click("#setup [data-open=nifty]")
+    click("#closeDialog")
+    for market, filename in [
+        ("NIFTY", "nifty.csv"),
+        ("Crypto", "trades.csv"),
+        ("NSE", "depth.csv"),
+    ]:
+        click(f"[data-market={market}]")
+        select("#source", "csv")
+        click("#setup [data-open=csvHelp]")
+        click("#closeDialog")
+        with p.expect_file_chooser() as file:
+            click("#upload")
+        with p.expect_response("**/api/import") as response:
+            file.value.set_files(Path(__file__).resolve().parents[1] / "examples" / filename)
+        assert response.value.ok, response.value.text()
+        expect(q("#submit")).to_be_enabled()
+        res = run("#submit", "/api/backtest")
+        log("replay", filename, [res["name"], len(res["curve"]), len(res["trades"])])
+        check("#caption")
+        if q("#bench").is_visible():
+            click("#bench")
+    click("#defaults")
+    select("#strategy", "keltner")
+    fill("#kc_period", "11")
+    click("#openQuant")
+    q("#rows tr").first.wait_for(timeout=35000)
+    assert q("#kc_period").input_value() == "11" and q("#rule0").input_value() == "keltner"
+    check("#stats")
+
+
+@test
+def public():
+    goto("/", "#results")
+    failures = []
+    for market in ["NSE", "Crypto", "Forex"]:
+        click(f"[data-market={market}]")
+        with p.expect_response("**/api/backtest", timeout=50000) as response:
+            click("#submit")
+        expect(q("#submit")).to_be_enabled()
+        if not response.value.ok:
+            failures.append(market)
+            check("#formError")
+            snap("public-" + market)
+        else:
+            check("#caption")
+            check("#metrics")
+            if q("#bench").is_visible():
+                click("#bench")
+            for i in range(q("[data-n]").count()):
+                click("[data-n]", i)
+    assert not failures, failures
+
+
+@test
+def quant():
+    goto("/quant", "#rows tr")
+    check("#stats", "234")
+    check("#validationStats", "234 / 246")
+    click("#help")
+    check("#content", "NIFTY")
+    click("#closeModal")
+    click("#method")
+    click("#closeModal")
+    click("[data-mode=drawdown]")
+    q("#equity").hover()
+    expect(q("#hover")).to_be_visible()
+    click("[data-mode=equity]")
+    for sel in ["#keys button", "#rows button"]:
+        for i in [1, 2, 0]:
+            click(sel, i)
+            check("#title")
+    click("#paperPlan")
+    check("#content", "Set a stop loss")
+    click("#closeModal")
+    select("#filter", "unpriced")
+    check("#count", "12")
+    click("#next")
+    click("#ledger button")
+    check("#content", "Skipped")
+    click("#closeModal")
+    click("#prev")
+    assert len(dl("#exportTrades")) == 13
+    select("#template", "strength")
+    click("#add")
+    for i in [2, 1, 0]:
+        click(f'[data-remove="{i}"]')
+        click("#add")
+    click("#reset")
+    click("#ruleList summary")
+    click("#ruleList summary", 1)
+    click("#more summary")
+    select("#first_entry", "10:00")
+    click("#save")
+    fill("#nickname", "Midmorning NIFTY")
+    click("#saveForm button")
+    click("#reset")
+    click("#saved")
+    click("[data-load]")
+    assert q("#first_entry").input_value() == "10:00"
+    click("#saved")
+    click("[data-delete]")
+    assert q("[data-load]").count() == 0
+    click("#closeModal")
+    click("#revert")
+    assert q("#first_entry").input_value() == "09:20"
+    fill("#stop_pct", "20")
+    fill("#target_pct", "40")
+    select("#coverageMode", "common")
+    result = run("#execute", "/api/quant")
+    assert result["results"][0]["trades"] == 181
+    check("#foldRows", "7 / 62")
+    snap("quant-lab", True)
+    assert len(dl("#downloadFolds")) == 4
+    assert len(dl("#excludedDates")) == 176
+    assert len(dl("#exportResults")) == 4
+    for typ in ["sl", "tp", "time", "filled", "all"]:
+        select("#filter", typ)
+        check("#count")
+        click("#ledger button")
+        check("#content", "Exit rule")
+        click("#closeModal")
+    for i in [0, 1, 2]:
+        click("#keys button", i)
+        click("#paperPlan")
+        fill("#planSpread", "1")
+        plan = dl("#planForm button")
+        assert plan["rules"] == [["rsi", "bollinger"], ["rsi"], ["bollinger"]][i]
+    select("#market", "XAUUSD")
+    fill("#stop_pct", "0.3")
+    fill("#target_pct", "0.6")
+    select("#template", "single")
+    select("#rule0", "channel")
+    run("#runAgain", "/api/quant")
+    check("#stats", "258")
+    click("#paperPlan")
+    assert dl("#planForm button")["market"] == "XAUUSD"
+    widths()
+    p.set_viewport_size(dict(width=390, height=850))
+    q("#stats").scroll_into_view_if_needed()
+    snap("mobile-quant")
+
+
+@test
+def kraken():
+    goto("/kraken", "#rows tr")
+    # Keep the archived sample stable after a public refresh adds sessions.
+    click("#edit")
+    fill("#from", "2026-08-06")
+    fill("#through", "2026-12-19")
+    run("#submit", "/api/kraken")
+    expect(q("#setup")).to_be_hidden()
+    check("#metrics", "95")
+    click("#restart")
+    assert q("#historyArea").is_hidden()
+    check("#position", "Flat")
+    click("#step")
+    assert q("#seek").input_value() == "1"
+    select("#speed", "220")
+    click("#play")
+    p.wait_for_timeout(820)
+    click("#play")
+    assert int(q("#seek").input_value()) > 1
+    click("#jump")
+    check("#explain", "scheduled")
+    click("#entry")
+    assert q("#historyArea").is_hidden()
+    check("#position", "Short")
+    click("#endbar")
+    check("#position", "14.84")
+    snap("kraken", True)
+    click("#earlier")
+    click("#later")
+    for button in ("#help", "#assumptions"):
+        click(button)
+        click("#method [data-close]")
+    click("#rules")
+    click("#setup [data-close]")
+    click("#edit")
+    for i in [2, 1, 0]:
+        click(f'[data-del="{i}"]')
+        click("#add")
+    select("#preset", "flow")
+    click("#add")
+    select("#rule1", "nr7")
+    select("#required", "2")
+    click("#weekends")
+    click("#weekends")
+    click("#setup [data-close]")
+    click("#edit")
+    select("#model", "print")
+    run("#submit", "/api/kraken")
+    expect(q("#setup")).to_be_hidden()
+    check("#metrics", "54")
+    assert len(dl("#csv")) == 97
+    click("#next")
+    click("#previous")
+    count = 0
+    while True:
+        for i in range(q("#rows button").count()):
+            k = q("#rows tr").nth(i).get_attribute("data-day")
+            click("#rows button", i)
+            assert q("#date").input_value() == k
+            count += 1
+        if q("#next").is_disabled():
+            break
+        click("#next")
+    assert count == 96, count
+    widths()
+    click("#sync")
+    expect(q("#sync")).to_be_enabled(timeout=90000)
+    msg = check("#notice")
+    assert "Checked" in msg, msg
+
+
+@test
+def monitor():
+    goto("/monitor", "#step:enabled")
+    check("#readings", "09:15")
+    click("#help")
+    check("#guide", "Forward testing")
+    click("#close")
+    click("#step")
+    check("#stamp", "1 / 72")
+    click("#play")
+    expect(q("#play")).to_contain_text("Pause")
+    expect(q("#stamp")).not_to_have_text("1 / 72 bars")
+    click("#play")
+    expect(q("#play")).to_have_text("Play")
+    select("#speed", "250")
+    click("#event")
+    check("#activity", "25550 CE")
+    check("#position", "181.60")
+    snap("monitor-entry", True)
+    p.reload()
+    check("#state", "Open")
+    click("#flatten")
+    check("#activity", "Manual exit")
+    expect(q("#flatten")).to_be_disabled()
+    click("#finish")
+    check("#stamp", "72 / 72")
+    click("#loadPlan")
+    check("#stamp", "0 / 72")
+    click("#finish")
+    check("#readings", "2,146.79")
+    check("#activity", "15:15 exit")
+    assert len(dl("#exportPaper")) == 6
+    snap("monitor-time-exit", True)
+    widths()
+    p.set_viewport_size(dict(width=390, height=860))
+    snap("monitor-mobile", True)
+    p.set_viewport_size(dict(width=1366, height=950))
+    for market in ["XAUUSD", "EURUSD", "NIFTY"]:
+        select("#preset", market)
+        expect(q("#step")).to_be_disabled()
+        click("#loadPlan")
+        check("#stamp", "0 / 72")
+        click("#finish")
+        check("#stamp", "72 / 72")
+        check("#readings")
+        check("#activity", "Entry")
+        snap("replay-" + market, True)
+    click("#viewLedger")
+    check("#health", "Disconnected")
+    click("#how")
+    check("#guide", "monitor-db")
+    click("#close")
+    click("#refresh")
+    check("#health", "Disconnected")
+    click("#viewPaper")
+    check("#readings", "2,146.79")
+    click("nav a[href='/quant']")
+    q("#rows tr").first.wait_for(timeout=40000)
+    fill("#stop_pct", "20")
+    fill("#target_pct", "40")
+    run("#execute", "/api/quant")
+    click("#paperPlan")
+    file = dl("#planForm button")
+    click("#paperPlan")
+    click("#tryPaper")
+    p.wait_for_url("**/monitor")
+    check("#strategy", "2 of 2")
+    click("#loadPlan")
+    check("#stamp", "0 / 72")
+    click("#finish")
+    check("#stamp", "72 / 72")
+    check("#activity")
+    select("#preset", "EURUSD")
+    with p.expect_file_chooser() as chooser:
+        click("#import")
+    chooser.value.set_files(
+        {"name": "plan.json", "mimeType": "application/json", "buffer": json.dumps(file).encode()}
+    )
+    check("#strategy", "2 of 2")
+    click("#loadPlan")
+    check("#stamp", "0 / 72")
+    click("#event")
+    check("#activity", "Signal")
+    snap("import-plan", True)
+
+
+@test
+def ledger():
+    goto("/monitor", "#step:enabled")
+    click("#viewLedger")
+    check("#health", "Stale")
+    check("#records", "NIFTY")
+    check("#balance", "Pending orders")
+    check("#pending", "SUBMITTED")
+    snap("ledger", True)
+    select("#poll", "0")
+    click("#refresh")
+    check("#health", "Stale")
+    dl("#exportLedger")
+    click("#dailyTab")
+    check("#records", "2026-12-17")
+    dl("#exportLedger")
+    click("#ordersTab")
+    select("#broker", "vantage_mt5")
+    check("#records", "XAUUSD")
+    select("#mode", "live")
+    check("#context", "Live")
+    check("#records", "No records")
+    expect(q("#exportLedger")).to_be_disabled()
+    select("#mode", "dry_run")
+    check("#context", "Paper")
+    select("#broker", "zerodha")
+    check("#health", "Stale")
+    widths()
+    click("#viewPaper")
+
+
+@test
+def heartbeat():
+    goto("/monitor", "#step:enabled")
+    click("#viewLedger")
+    check("#health", "Healthy")
+    check("#limits", "1,000.00")
+    check("#balance", "Floating P&L")
+    expect(q("#balance div").filter(has_text="Floating P&L").locator("strong")).to_have_text(
+        "₹0.00"
+    )
+    check("#context", "Last heartbeat")
+    with p.expect_response("**/api/monitor?*", timeout=14000) as refreshed:
+        p.wait_for_timeout(50)
+    data = refreshed.value.json()
+    assert data["health"] == "Healthy" and 0 <= data["age"] <= 5
+    log("poll", "Latest heartbeat", data["heartbeat"])
+    check("#context", "Last heartbeat")
+    check("#records", "No records")
+    snap("heartbeat", True)
+
+
+@test
+def signals():
+    goto("/quant", "#ledger button")
+    seen = set()
+    while True:
+        for i in range(q("#ledger button").count()):
+            date = q("#ledger button").nth(i).inner_text()
+            assert date not in seen, date
+            click("#ledger button", i)
+            check("#modalTitle", date)
+            check("#content", "Price source")
+            seen.add(date)
+            click("#closeModal")
+        if q("#next").is_disabled():
+            break
+        click("#next")
+    log("verified", "Distinct signal dates", len(seen))
+    assert len(seen) == 246, len(seen)
+
+
+@test
+def navigation():
+    for path in ["/backtest", "/quant", "/kraken"]:
+        goto(path, "nav")
+        widths()
+        click("nav a[href='/monitor']")
+        p.wait_for_url("**/monitor")
+        check("#readings", "09:15")
+        click(f"nav a[href='{path}']")
+        p.wait_for_url("**" + path)
+    goto("/monitor", "#step:enabled")
+    assert "Strata/web/monitor.js" in dl("a[href='/source.zip']")
+    click("a.link[href='/quant']")
+    check("#stats", "234")
+
+
+if __name__ == "__main__":
+    main()

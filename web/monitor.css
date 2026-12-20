@@ -1,0 +1,346 @@
+.monitor {
+  padding-bottom: 46px;
+  --rowpad: 21px;
+}
+.muted,
+.emptyLine,
+#terms,
+#position,
+#limits,
+.instructions p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+#paper {
+  display: grid;
+  grid-template-columns: 315px minmax(0, 1fr);
+  align-items: start;
+  gap: 21px;
+}
+.stack,
+#ledger {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bar {
+  min-height: 57px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px var(--rowpad);
+  border-bottom: var(--border);
+}
+#plan {
+  padding: 18px var(--rowpad);
+  display: grid;
+  gap: 10px;
+}
+#plan label {
+  display: block;
+  margin: 0;
+}
+#plan .pair {
+  gap: 12px;
+  min-width: 0;
+}
+#plan .pair > div {
+  min-width: 0;
+}
+#plan .pair label {
+  margin-bottom: 6px;
+}
+#plan p {
+  font-size: 12px;
+}
+#strategy {
+  background: #f4f7fa;
+  border-radius: 8px;
+  padding: 11px;
+  color: var(--text);
+}
+#viewPaper,
+#viewLedger {
+  padding: 9px 15px;
+  gap: 7px;
+}
+#views .icon {
+  width: 16px;
+  height: 16px;
+}
+#views {
+  height: auto;
+}
+.readings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 19px var(--rowpad) 12px;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.readings strong {
+  font-size: 19px;
+  display: block;
+  color: var(--ink);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.readings .neg {
+  color: var(--red);
+}
+.readings .pos {
+  color: var(--green);
+}
+#trace {
+  padding: 0 16px;
+  min-width: 0;
+}
+#chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 308px;
+  color: #64748b;
+  font:
+    12px Inter,
+    sans-serif;
+}
+#chart text {
+  fill: #627285;
+}
+#timebar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 10px var(--rowpad);
+}
+progress {
+  width: 100%;
+  min-width: 20px;
+  height: 5px;
+  appearance: none;
+  border: 0;
+}
+progress::-webkit-progress-bar {
+  background: #e8edf2;
+  border-radius: 5px;
+}
+progress::-webkit-progress-value {
+  background: var(--green);
+  border-radius: 5px;
+}
+.monitor .controls,
+.ledgerTop .actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.monitor .controls {
+  padding: 8px var(--rowpad) 19px;
+}
+.monitor .controls button,
+.monitor .controls select {
+  height: 35px;
+  flex: 0 1 auto;
+  font-size: 13px;
+}
+#flatten {
+  margin-left: auto;
+  color: #b33447;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--pale);
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+.badge:before {
+  content: '';
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.warn,
+#error,
+#dirty {
+  color: #935209;
+  background: #fff5dd;
+}
+#dirty,
+#error {
+  font-size: 13px;
+  padding: 10px 16px;
+}
+#error {
+  border-radius: 9px;
+  margin-bottom: 18px;
+}
+#limits,
+#position,
+.emptyLine {
+  padding: 14px var(--rowpad);
+}
+.monitor .scroll {
+  max-height: 480px;
+  overflow: auto;
+}
+.monitor table {
+  width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.monitor td,
+.monitor th {
+  height: 43px;
+  padding: 8px 15px;
+}
+.monitor th {
+  position: sticky;
+  top: 0;
+  background: #f6f8fa;
+}
+#activity td:nth-child(-n + 3),
+#activity th:nth-child(-n + 3) {
+  text-align: left;
+}
+#activity td:nth-child(3) {
+  white-space: normal;
+  min-width: 185px;
+}
+.ledgerTop,
+#connect,
+.instructions {
+  padding: 20px var(--rowpad);
+}
+.ledgerTop .select {
+  width: auto;
+}
+.ledgerTop .badge {
+  margin-left: auto;
+}
+#context,
+#connect p,
+.instructions p,
+.instructions h3 {
+  margin: 10px 0;
+}
+#connect code,
+.instructions code {
+  display: block;
+  padding: 14px;
+  background: #f1f5fa;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+#guide {
+  width: min(93%, 580px);
+  padding: 0;
+  max-height: 86vh;
+}
+#report .bar {
+  padding-block: 0;
+}
+#report .tabs {
+  height: 56px;
+}
+@media (max-width: 1010px) {
+  #paper {
+    grid-template-columns: 275px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .monitor {
+    --rowpad: 14px;
+  }
+  .readings {
+    grid-template-columns: 1fr 1fr;
+  }
+  .monitor .controls #flatten {
+    margin-left: 0;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 830px) {
+  #paper {
+    display: flex;
+    flex-direction: column;
+  }
+  .settings,
+  .stack {
+    width: 100%;
+  }
+  .paperChart {
+    width: 100%;
+  }
+  .monitor .controls button {
+    flex: auto;
+  }
+  #plan {
+    grid-template-columns: 1fr 1fr;
+  }
+  #plan > *:not(.pair) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 550px) {
+  #plan {
+    grid-template-columns: 1fr;
+  }
+  #viewPaper,
+  #viewLedger {
+    padding: 9px 8px;
+    flex: 1;
+    font-size: 12px;
+  }
+  #views {
+    width: 100%;
+  }
+  .ledgerTop .select {
+    width: 100%;
+  }
+  .readings strong {
+    font-size: 17px;
+  }
+  .bar {
+    flex-wrap: wrap;
+  }
+  .monitor .tabs {
+    gap: 10px;
+  }
+  #report .bar {
+    padding-block: 7px;
+  }
+  .monitor .controls button {
+    min-width: 100px;
+  }
+  #chart text {
+    font-size: 20px;
+  }
+  .monitor .tabs button {
+    font-size: 12px;
+  }
+  .monitor .link {
+    font-size: 12px;
+  }
+  .bar h2 {
+    font-size: 15px;
+  }
+  .monitor .bar {
+    gap: 6px;
+  }
+}

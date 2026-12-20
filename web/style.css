@@ -1831,3 +1831,77 @@ form > div {
     font-size: 11.5px;
   }
 }
+
+/* Keep all five destinations accessible from narrower screens. */
+@media (min-width: 831px) and (max-width: 1260px) {
+  .top .pill,
+  .top .divider {
+    display: none;
+  }
+  .top nav {
+    gap: 18px;
+    padding-left: 18px;
+  }
+  .top .brand {
+    padding-right: 18px;
+  }
+}
+@media (min-width: 831px) and (max-width: 1030px) {
+  .top nav .icon {
+    display: none;
+  }
+  .top nav {
+    gap: 14px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 830px) {
+  .top nav {
+    gap: 10px;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 720px) {
+  .top nav .icon {
+    display: none;
+  }
+}
+@media (max-width: 512px) {
+  .top nav {
+    overflow-x: auto;
+    gap: 14px;
+    height: 48px;
+  }
+  .top nav a {
+    font-size: 12px;
+  }
+  .top nav .studyNav {
+    font-size: 0;
+    gap: 0;
+  }
+  .top nav .studyNav:before {
+    content: 'Study';
+    font-size: 12px;
+  }
+}
+@media (max-width: 410px) {
+  .top nav {
+    gap: 8px;
+  }
+  .top nav a,
+  .top nav .studyNav:before {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 365px) {
+  .top nav {
+    flex-wrap: wrap;
+    justify-content: start;
+    column-gap: 16px;
+    height: auto;
+    row-gap: 0;
+  }
+  .top nav a {
+    height: 34px;
+  }
+}

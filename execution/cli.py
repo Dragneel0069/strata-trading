@@ -207,6 +207,14 @@ def cmd_fetch_mt5(args) -> int:
     return 0
 
 
+def cmd_forward_report(args):
+    from .dashboard import dashboard
+
+    # Never instruct a monitor or request broker access.
+    print(json.dumps(dashboard(args.db, args.broker, "dry_run"), indent=2))
+    return 0
+
+
 def cmd_audit_nifty(args):
     print(json.dumps(audit_nifty(args.by_month), indent=2))
     return 0
@@ -415,6 +423,10 @@ def build_parser() -> argparse.ArgumentParser:
     pfetch.add_argument("--count", type=int, default=5000)
     pfetch.add_argument("--out", required=True)
 
+    report = sub.add_parser(
+        "forward-report", help="Read paper fills and daily results without broker access"
+    )
+    report.add_argument("--broker", choices=["zerodha", "vantage_mt5"], required=True)
     audit = sub.add_parser("audit-nifty", help="Check nearest-expiry five-minute archive coverage")
     audit.add_argument("--by-month", action="store_true")
     check = sub.add_parser("validate-plan", help="Check a plan locally without broker access")
@@ -470,6 +482,7 @@ def main(argv=None) -> int:
         "monitor": cmd_monitor,
         "validate-plan": cmd_validate_plan,
         "audit-nifty": cmd_audit_nifty,
+        "forward-report": cmd_forward_report,
         "kite-login": cmd_kite_login,
         "kite-check": cmd_kite_check,
         "kite-resolve": cmd_kite_resolve,
