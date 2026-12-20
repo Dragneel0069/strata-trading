@@ -1,0 +1,71 @@
+{
+  "broker": "vantage_mt5",
+  "mode": "live",
+  "as_of": "2026-12-20T15:29:48.375170+00:00",
+  "status": "Blocked",
+  "checks": [
+    {
+      "code": "watch",
+      "label": "Monitor",
+      "level": "Blocked",
+      "reason": "Stopped \u00b7 no reliable heartbeat.",
+      "action": "Inspect the CLI and confirm positions at the broker before restarting."
+    },
+    {
+      "code": "halt",
+      "label": "Entry protection",
+      "level": "Pass",
+      "reason": "No active halt for this mode.",
+      "action": ""
+    },
+    {
+      "code": "pending",
+      "label": "Settlement",
+      "level": "Pass",
+      "reason": "No pending orders.",
+      "action": ""
+    },
+    {
+      "code": "exposure",
+      "label": "Open positions",
+      "level": "Blocked",
+      "reason": "Position cap unavailable.",
+      "action": "Start a matching monitor and check the configured maximum positions."
+    },
+    {
+      "code": "orders",
+      "label": "Order limits",
+      "level": "Blocked",
+      "reason": "Incomplete order limits.",
+      "action": "Check the monitor version, daily order cap and maximum size."
+    },
+    {
+      "code": "loss",
+      "label": "Daily loss",
+      "level": "Blocked",
+      "reason": "A current mark or daily loss limit is missing.",
+      "action": "Restore the quote feed and confirm the loss limit. Unpriced exposure may still move."
+    },
+    {
+      "code": "hours",
+      "label": "Intraday window",
+      "level": "Blocked",
+      "reason": "Outside weekday 09:15\u201315:15 IST.",
+      "action": "Wait for the next trading session. Verify holidays and broker availability."
+    },
+    {
+      "code": "strategy",
+      "label": "Entry plan",
+      "level": "Review",
+      "reason": "No automated entry plan reported.",
+      "action": "For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone."
+    },
+    {
+      "code": "broker",
+      "label": "Broker access",
+      "level": "Blocked",
+      "reason": "Missing configuration: ENABLE_MT5, VANTAGE_LOGIN, VANTAGE_SERVER",
+      "action": "Configure the broker locally. Keep keys and account IDs out of logs and plan files."
+    }
+  ]
+}

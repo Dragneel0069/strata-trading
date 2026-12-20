@@ -1,0 +1,64 @@
+{
+  "broker": "zerodha",
+  "mode": "dry_run",
+  "as_of": "2026-12-20T15:29:46.636490+00:00",
+  "status": "Blocked",
+  "checks": [
+    {
+      "code": "watch",
+      "label": "Monitor",
+      "level": "Pass",
+      "reason": "Latest poll succeeded.",
+      "action": ""
+    },
+    {
+      "code": "halt",
+      "label": "Entry protection",
+      "level": "Pass",
+      "reason": "No active halt for this mode.",
+      "action": ""
+    },
+    {
+      "code": "pending",
+      "label": "Settlement",
+      "level": "Pass",
+      "reason": "No pending orders.",
+      "action": ""
+    },
+    {
+      "code": "exposure",
+      "label": "Open positions",
+      "level": "Pass",
+      "reason": "0 of 2 positions in use.",
+      "action": ""
+    },
+    {
+      "code": "orders",
+      "label": "Order limits",
+      "level": "Pass",
+      "reason": "0 of 10 today \u00b7 max 65 units per order.",
+      "action": ""
+    },
+    {
+      "code": "loss",
+      "label": "Daily loss",
+      "level": "Pass",
+      "reason": "INR 1,000.00 of 1,000.00 remaining.",
+      "action": ""
+    },
+    {
+      "code": "strategy",
+      "label": "Entry plan",
+      "level": "Review",
+      "reason": "No automated entry plan reported.",
+      "action": "For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone."
+    },
+    {
+      "code": "broker",
+      "label": "Broker access",
+      "level": "Blocked",
+      "reason": "Missing configuration: KITE_API_KEY, KITE_ACCESS_TOKEN",
+      "action": "Configure the broker locally. Keep keys and account IDs out of logs and plan files."
+    }
+  ]
+}

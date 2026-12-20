@@ -1,0 +1,296 @@
+test_book_and_delta_require_actual_fields (test_engine.EngineTests.test_book_and_delta_require_actual_fields) ... ok
+test_book_side_and_spread (test_engine.EngineTests.test_book_side_and_spread) ... ok
+test_close_checked_stop (test_engine.EngineTests.test_close_checked_stop) ... ok
+test_drawdown_halts_remaining_buys (test_engine.EngineTests.test_drawdown_halts_remaining_buys) ... ok
+test_next_open_and_end_liquidation (test_engine.EngineTests.test_next_open_and_end_liquidation) ... ok
+test_no_lookahead (test_engine.EngineTests.test_no_lookahead) ... ok
+test_parameter_validation (test_engine.EngineTests.test_parameter_validation) ... ok
+test_position_sizing (test_engine.EngineTests.test_position_sizing) ... ok
+test_slippage_fees_reconcile (test_engine.EngineTests.test_slippage_fees_reconcile) ... ok
+test_csv_variants (test_engine.ImportTests.test_csv_variants) ... ok
+test_invalid_csv_rows (test_engine.ImportTests.test_invalid_csv_rows) ... ok
+test_mt5_read_only (test_engine.ImportTests.test_mt5_read_only) ... ok
+test_zerodha_read_only (test_engine.ImportTests.test_zerodha_read_only) ... ok
+test_kite_symbol_and_slicing (test_execution.BrokerAdapterTests.test_kite_symbol_and_slicing) ... ok
+test_mt5_volume_normalization_and_adapter (test_execution.BrokerAdapterTests.test_mt5_volume_normalization_and_adapter) ... ok
+test_zerodha_adapter_missing_creds (test_execution.BrokerAdapterTests.test_zerodha_adapter_missing_creds) ... ok
+test_zerodha_adapter_mocked_http (test_execution.BrokerAdapterTests.test_zerodha_adapter_mocked_http) ... ok
+test_cli_demo_status_kill_reset (test_execution.CLITests.test_cli_demo_status_kill_reset) ... ok
+test_cli_refuses_live_without_confirm_token (test_execution.CLITests.test_cli_refuses_live_without_confirm_token) ... ok
+test_checksum_and_token_exchange (test_execution.KiteAuthTests.test_checksum_and_token_exchange) ... ok
+test_daily_loss_auto_trips_kill_switch (test_execution.LedgerAndRiskTests.test_daily_loss_auto_trips_kill_switch) ... ok
+test_idempotency_blocks_duplicates (test_execution.LedgerAndRiskTests.test_idempotency_blocks_duplicates) ... ok
+test_kill_switch_blocks_entry_but_allows_exit (test_execution.LedgerAndRiskTests.test_kill_switch_blocks_entry_but_allows_exit) ... ok
+test_rate_limiter_enforces_rolling_window (test_execution.LedgerAndRiskTests.test_rate_limiter_enforces_rolling_window) ... ok
+test_sl_tp_and_exit_evaluator (test_execution.LedgerAndRiskTests.test_sl_tp_and_exit_evaluator) ... ok
+test_zerodha_requires_market_protection_and_static_ip_for_live (test_execution.LedgerAndRiskTests.test_zerodha_requires_market_protection_and_static_ip_for_live) ... ok
+test_closed_sessions_only (test_kraken.DataIntegrity.test_closed_sessions_only) ... ok
+test_network_failure_preserves_archive (test_kraken.DataIntegrity.test_network_failure_preserves_archive) ... ok
+test_paginated_trades_deduplicate_and_filter_boundaries (test_kraken.DataIntegrity.test_paginated_trades_deduplicate_and_filter_boundaries) ... ok
+test_taker_volume_and_missing_data (test_kraken.DataIntegrity.test_taker_volume_and_missing_data) ... ok
+test_funding_prorates_fractional_periods (test_kraken.GoldReplay.test_funding_prorates_fractional_periods) ... ok
+test_independent_ledger_and_coverage (test_kraken.GoldReplay.test_independent_ledger_and_coverage) ... ok
+test_invalid_settings (test_kraken.GoldReplay.test_invalid_settings) ... ok
+test_late_changes_cannot_change_earlier_signals (test_kraken.GoldReplay.test_late_changes_cannot_change_earlier_signals) ... ok
+test_verified_data (test_kraken.GoldReplay.test_verified_data) ... ok
+test_ask_bid_and_costs (test_nifty.NiftyTests.test_ask_bid_and_costs) ... ok
+test_atm_locked_at_signal_not_fill (test_nifty.NiftyTests.test_atm_locked_at_signal_not_fill) ... ok
+test_csv_roundtrip_and_zones (test_nifty.NiftyTests.test_csv_roundtrip_and_zones) ... ok
+test_exit_cutoff_cancels_reversal (test_nifty.NiftyTests.test_exit_cutoff_cancels_reversal) ... ok
+test_index_driven_switch_and_premium_accounting (test_nifty.NiftyTests.test_index_driven_switch_and_premium_accounting) ... ok
+test_kite_combines_only_matching_times (test_nifty.NiftyTests.test_kite_combines_only_matching_times) ... ok
+test_lots_are_all_or_none (test_nifty.NiftyTests.test_lots_are_all_or_none) ... ok
+test_master_filters_non_nifty_and_incomplete (test_nifty.NiftyTests.test_master_filters_non_nifty_and_incomplete) ... ok
+test_new_session_resets_warmup_and_closes_last_bar (test_nifty.NiftyTests.test_new_session_resets_warmup_and_closes_last_bar) ... ok
+test_no_trade_on_constant_index (test_nifty.NiftyTests.test_no_trade_on_constant_index) ... ok
+test_reject_missing_and_wrong_contract (test_nifty.NiftyTests.test_reject_missing_and_wrong_contract) ... ok
+test_stop_uses_premium (test_nifty.NiftyTests.test_stop_uses_premium) ... ok
+test_wrong_interval_is_rejected (test_nifty.NiftyTests.test_wrong_interval_is_rejected) ... ok
+test_account_and_size_mismatch_do_not_send (test_order_safety.BrokerSafety.test_account_and_size_mismatch_do_not_send) ... ok
+test_close_has_ticket_and_actual_deal_profit (test_order_safety.BrokerSafety.test_close_has_ticket_and_actual_deal_profit) ... ok
+test_deadline_is_checked_again_before_dispatch (test_order_safety.BrokerSafety.test_deadline_is_checked_again_before_dispatch) ... ok
+test_dispatch_rechecks_spread_after_preflight (test_order_safety.BrokerSafety.test_dispatch_rechecks_spread_after_preflight) ... ok
+test_kite_ack_then_order_book_confirmation (test_order_safety.BrokerSafety.test_kite_ack_then_order_book_confirmation) ... ok
+test_partial_execution_uses_deal_volume_and_position_id (test_order_safety.BrokerSafety.test_partial_execution_uses_deal_volume_and_position_id) ... ok
+test_resting_limit_not_market (test_order_safety.BrokerSafety.test_resting_limit_not_market) ... ok
+test_boundary_has_no_future_high_or_low (test_order_safety.ResearchSafety.test_boundary_has_no_future_high_or_low) ... ok
+test_download_includes_execution_but_not_runtime_secrets (test_order_safety.ResearchSafety.test_download_includes_execution_but_not_runtime_secrets) ... ok
+test_forward_selection_uses_no_test_scores (test_order_safety.ResearchSafety.test_forward_selection_uses_no_test_scores) ... ok
+test_stops_and_control_have_identical_coverage (test_order_safety.ResearchSafety.test_stops_and_control_have_identical_coverage) ... ok
+test_bearish_nifty_is_long_put_with_premium_bound (test_phase34.AutomatedSelection.test_bearish_nifty_is_long_put_with_premium_bound) ... ok
+test_broker_book_freshness_volume_and_bid_for_exits (test_phase34.AutomatedSelection.test_broker_book_freshness_volume_and_bid_for_exits) ... ok
+test_expiry_then_offset_by_direction (test_phase34.AutomatedSelection.test_expiry_then_offset_by_direction) ... ok
+test_no_orders_for_bad_spread_premium_or_late_data (test_phase34.AutomatedSelection.test_no_orders_for_bad_spread_premium_or_late_data) ... ok
+test_no_substitution_for_missing_or_duplicate_strike (test_phase34.AutomatedSelection.test_no_substitution_for_missing_or_duplicate_strike) ... ok
+test_paper_short_usdjpy_marks_and_closes_in_dollars (test_phase34.AutomatedSelection.test_paper_short_usdjpy_marks_and_closes_in_dollars) ... ok
+test_live_mode_refuses_export_before_ledger_or_broker (test_phase34.PlanTransfer.test_live_mode_refuses_export_before_ledger_or_broker) ... ok
+test_reject_invalid_export_or_parameters (test_phase34.PlanTransfer.test_reject_invalid_export_or_parameters) ... ok
+test_selected_rule_keeps_tuned_parameters_and_entry_window (test_phase34.PlanTransfer.test_selected_rule_keeps_tuned_parameters_and_entry_window) ... ok
+test_archived_identity_and_missing_bars (test_phase34.Research.test_archived_identity_and_missing_bars) ... ok
+test_audit_accounts_for_every_time_and_direction (test_phase34.Research.test_audit_accounts_for_every_time_and_direction) ... ok
+test_no_window_fabricated_for_tiny_or_halted_runs (test_phase34.Research.test_no_window_fabricated_for_tiny_or_halted_runs) ... ok
+test_ranking_never_uses_test_or_unpriced_dates (test_phase34.Research.test_ranking_never_uses_test_or_unpriced_dates) ... ok
+test_same_sample_risk_comparison (test_phase34.Research.test_same_sample_risk_comparison) ... ok
+test_spot_gold_matches_standalone_daily (test_phase34.Research.test_spot_gold_matches_standalone_daily) ... ok
+test_floating_excludes_realized_and_requires_an_actual_quote (test_phase56.DashboardTests.test_floating_excludes_realized_and_requires_an_actual_quote) ... ok
+test_forward_report_cli (test_phase56.DashboardTests.test_forward_report_cli) ... ok
+test_local_browser_only (test_phase56.DashboardTests.test_local_browser_only) ... ok
+test_missing_and_invalid_database_do_not_create_files (test_phase56.DashboardTests.test_missing_and_invalid_database_do_not_create_files) ... ok
+test_read_only_broker_and_mode_separation (test_phase56.DashboardTests.test_read_only_broker_and_mode_separation) ... ok
+test_stale_or_failed_heartbeat_suppresses_marks (test_phase56.DashboardTests.test_stale_or_failed_heartbeat_suppresses_marks) ... ok
+test_bearish_signals_only_buy_puts (test_phase56.ReplayTests.test_bearish_signals_only_buy_puts) ... ok
+test_double_click_manual_exit_does_not_double_fill (test_phase56.ReplayTests.test_double_click_manual_exit_does_not_double_fill) ... ok
+test_forex_conversion_and_ounce_size (test_phase56.ReplayTests.test_forex_conversion_and_ounce_size) ... ok
+test_marked_loss_includes_fees (test_phase56.ReplayTests.test_marked_loss_includes_fees) ... ok
+test_missing_exit_candles_exclude_result (test_phase56.ReplayTests.test_missing_exit_candles_exclude_result) ... ok
+test_no_future_candles_and_quant_lab_parity (test_phase56.ReplayTests.test_no_future_candles_and_quant_lab_parity) ... ok
+test_only_supported_paper_settings (test_phase56.ReplayTests.test_only_supported_paper_settings) ... ok
+test_spread_and_premium_caps_prevent_orders (test_phase56.ReplayTests.test_spread_and_premium_caps_prevent_orders) ... ok
+test_workspace_and_reload_isolation (test_phase56.ReplayTests.test_workspace_and_reload_isolation) ... ok
+test_heartbeat_validation_fails_closed (test_phase78.Readiness.test_heartbeat_validation_fails_closed) ... ok
+test_missing_db_does_not_get_created (test_phase78.Readiness.test_missing_db_does_not_get_created) ... ok
+test_missing_inputs_or_broker_errors_stay_local (test_phase78.Readiness.test_missing_inputs_or_broker_errors_stay_local) ... ok
+test_probe_is_opt_in_and_does_not_send (test_phase78.Readiness.test_probe_is_opt_in_and_does_not_send) ... ok
+test_floating_limits_include_costs_and_do_not_expand_on_profits (test_phase78.RiskAndIncidents.test_floating_limits_include_costs_and_do_not_expand_on_profits) ... ok
+test_ledger_does_not_disclose_secret_broker_fields (test_phase78.RiskAndIncidents.test_ledger_does_not_disclose_secret_broker_fields) ... ok
+test_ledger_read_failure_never_clears_alerts (test_phase78.RiskAndIncidents.test_ledger_read_failure_never_clears_alerts) ... ok
+test_live_age_uses_manual_order_limit_even_when_watch_healthy (test_phase78.RiskAndIncidents.test_live_age_uses_manual_order_limit_even_when_watch_healthy) ... ok
+test_old_ledger_and_missing_marks_do_not_give_clearance (test_phase78.RiskAndIncidents.test_old_ledger_and_missing_marks_do_not_give_clearance) ... ok
+test_pending_blocks_reset_and_other_modes_are_isolated (test_phase78.RiskAndIncidents.test_pending_blocks_reset_and_other_modes_are_isolated) ... ok
+test_position_cap_max_orders_and_overdue (test_phase78.RiskAndIncidents.test_position_cap_max_orders_and_overdue) ... ok
+test_recovery_exercise_is_disposable_and_isolated (test_phase78.RiskAndIncidents.test_recovery_exercise_is_disposable_and_isolated) ... ok
+test_stopped_monitor_keeps_history (test_phase78.RiskAndIncidents.test_stopped_monitor_keeps_history) ... ok
+test_transition_deduplication_and_recovery (test_phase78.RiskAndIncidents.test_transition_deduplication_and_recovery) ... ok
+test_watcher_reports_transitions_and_skips_unchanged_polls (test_phase78.RiskAndIncidents.test_watcher_reports_transitions_and_skips_unchanged_polls) ... ok
+test_config_rejects_duplicate_rules_and_impossible_windows (test_quant.QuantSignals.test_config_rejects_duplicate_rules_and_impossible_windows) ... ok
+test_first_entry_cannot_depend_on_future_bars (test_quant.QuantSignals.test_first_entry_cannot_depend_on_future_bars) ... ok
+test_keltner_uses_ema_and_wilder_atr (test_quant.QuantSignals.test_keltner_uses_ema_and_wilder_atr) ... ok
+test_missing_exit_never_triggers_fallback (test_quant.QuantSignals.test_missing_exit_never_triggers_fallback) ... ok
+test_signed_efficiency_and_neutral_exits (test_quant.QuantSignals.test_signed_efficiency_and_neutral_exits) ... ok
+test_ties_and_minimum_confluence (test_quant.QuantSignals.test_ties_and_minimum_confluence) ... ok
+test_annual_results_match_independent_study (test_quant.ReplayArchive.test_annual_results_match_independent_study) ... ok
+test_archive_indices_and_strikes (test_quant.ReplayArchive.test_archive_indices_and_strikes) ... ok
+test_drawdown_halt_and_missing_prices (test_quant.ReplayArchive.test_drawdown_halt_and_missing_prices) ... ok
+test_short_and_long_use_adverse_prices (test_quant.ReplayArchive.test_short_and_long_use_adverse_prices) ... ok
+test_smc_and_quant_replay_in_partial_interval (test_quant.ReplayArchive.test_smc_and_quant_replay_in_partial_interval) ... ok
+test_automated_atm_call_once_after_restart (test_recovery.Recovery.test_automated_atm_call_once_after_restart) ... ok
+test_automatic_exit_and_confirmation_after_restart (test_recovery.Recovery.test_automatic_exit_and_confirmation_after_restart) ... ok
+test_concurrent_claim_across_connections (test_recovery.Recovery.test_concurrent_claim_across_connections) ... ok
+test_kill_cancels_unfilled_remainder_then_closes_confirmed_part (test_recovery.Recovery.test_kill_cancels_unfilled_remainder_then_closes_confirmed_part) ... ok
+test_legacy_live_records_require_audit (test_recovery.Recovery.test_legacy_live_records_require_audit) ... ok
+test_missing_broker_position_and_wrong_account (test_recovery.Recovery.test_missing_broker_position_and_wrong_account) ... ok
+test_mixed_modes_cannot_close_each_other (test_recovery.Recovery.test_mixed_modes_cannot_close_each_other) ... ok
+test_no_short_options_or_after_hours_or_invalid_inputs (test_recovery.Recovery.test_no_short_options_or_after_hours_or_invalid_inputs) ... ok
+test_only_verified_fills_affect_exposure (test_recovery.Recovery.test_only_verified_fills_affect_exposure) ... ok
+test_paper_gold_multiplier (test_recovery.Recovery.test_paper_gold_multiplier) ... ok
+test_post_archive_completed_bar_no_delayed_signal (test_recovery.Recovery.test_post_archive_completed_bar_no_delayed_signal) ... ok
+test_reconcile_exception_does_not_send_blind_orders (test_recovery.Recovery.test_reconcile_exception_does_not_send_blind_orders) ... ok
+test_restart_after_transmission_and_lost_reply (test_recovery.Recovery.test_restart_after_transmission_and_lost_reply) ... ok
+test_signal_expiry_cancels_unfilled_order_and_waits_for_confirmation (test_recovery.Recovery.test_signal_expiry_cancels_unfilled_order_and_waits_for_confirmation) ... ok
+test_target_exit (test_recovery.Recovery.test_target_exit) ... ok
+test_unknown_order_blocks_new_risk (test_recovery.Recovery.test_unknown_order_blocks_new_risk) ... ok
+test_bollinger_population_sigma_and_mean_exit (test_strategies.QuantRules.test_bollinger_population_sigma_and_mean_exit) ... ok
+test_cusum_scales_shock_by_prior_returns_then_resets (test_strategies.QuantRules.test_cusum_scales_shock_by_prior_returns_then_resets) ... ok
+test_donchian_excludes_current_bar_and_uses_extremes (test_strategies.QuantRules.test_donchian_excludes_current_bar_and_uses_extremes) ... ok
+test_flat_series_no_artificial_signals (test_strategies.QuantRules.test_flat_series_no_artificial_signals) ... ok
+test_macd_signal_is_seeded_after_slow_ema (test_strategies.QuantRules.test_macd_signal_is_seeded_after_slow_ema) ... ok
+test_opening_range_uses_clock_and_freezes_first_three_bars (test_strategies.QuantRules.test_opening_range_uses_clock_and_freezes_first_three_bars) ... ok
+test_regression_signed_fit_and_filter (test_strategies.QuantRules.test_regression_signed_fit_and_filter) ... ok
+test_roc_distinguishes_weak_momentum_from_exit (test_strategies.QuantRules.test_roc_distinguishes_weak_momentum_from_exit) ... ok
+test_settings_reject_invalid_lookbacks_and_thresholds (test_strategies.QuantRules.test_settings_reject_invalid_lookbacks_and_thresholds) ... ok
+test_supertrend_wilder_true_range_and_direction_changes (test_strategies.QuantRules.test_supertrend_wilder_true_range_and_direction_changes) ... ok
+test_all_rules_on_three_timeframes_reconcile (test_strategies.StrategyReplays.test_all_rules_on_three_timeframes_reconcile) ... ok
+test_cash_exit_on_momentum_fade_uses_following_open (test_strategies.StrategyReplays.test_cash_exit_on_momentum_fade_uses_following_open) ... ok
+test_compare_preserves_inputs_and_marks_short_series (test_strategies.StrategyReplays.test_compare_preserves_inputs_and_marks_short_series) ... ok
+test_comparison_reports_untradeable_window (test_strategies.StrategyReplays.test_comparison_reports_untradeable_window) ... ok
+test_csv_extremes_validation_and_close_only_fallback (test_strategies.StrategyReplays.test_csv_extremes_validation_and_close_only_fallback) ... ok
+test_opening_range_rejects_a_missing_candle (test_strategies.StrategyReplays.test_opening_range_rejects_a_missing_candle) ... ok
+test_opening_range_rejects_missing_open (test_strategies.StrategyReplays.test_opening_range_rejects_missing_open) ... ok
+test_signal_and_fills_before_a_changed_suffix_are_identical (test_strategies.StrategyReplays.test_signal_and_fills_before_a_changed_suffix_are_identical) ... ok
+test_chronological_folds_non_overlapping (test_walkforward.WalkForwardTests.test_chronological_folds_non_overlapping) ... ok
+test_directional_short_sl_and_gap (test_walkforward.WalkForwardTests.test_directional_short_sl_and_gap) ... ok
+test_gap_through_stop_fills_at_open (test_walkforward.WalkForwardTests.test_gap_through_stop_fills_at_open) ... ok
+test_nifty_baseline_matches_quant_evaluate (test_walkforward.WalkForwardTests.test_nifty_baseline_matches_quant_evaluate) ... ok
+test_sl_beats_tp_when_both_hit_same_bar (test_walkforward.WalkForwardTests.test_sl_beats_tp_when_both_hit_same_bar) ... ok
+
+----------------------------------------------------------------------
+Ran 154 tests in 42.880s
+
+OK
+[NIFTY 2026-12-17] ENTRY -> accepted=True Simulated BUY 65.0 NIFTY26D2225650CE @ 168.8
+[NIFTY 2026-12-17] EXIT (time @ 15:15) -> accepted=True Simulated SELL 65.0 NIFTY26D2225650CE @ 158.3
+[XAUUSD 2026-12-18] ENTRY -> accepted=True Simulated BUY 0.01 XAUUSD @ 3678.44781
+[XAUUSD 2026-12-18] EXIT (sl @ 13:10) -> accepted=True Simulated SELL 0.01 XAUUSD @ 3667.04573
+
+=== LEDGER SUMMARY ===
+{
+  "db_path": "[temporary folder]/test.sqlite3",
+  "trade_date": "2026-12-20",
+  "kill_switch": null,
+  "legacy_warning": null,
+  "pending_orders": 0,
+  "total_orders": 4,
+  "rejected_orders": 0,
+  "open_positions": 0,
+  "closed_positions": 2,
+  "by_broker": {
+    "vantage_mt5": {
+      "dry_run": {
+        "closed": 1,
+        "realized_pnl": -11.4
+      }
+    },
+    "zerodha": {
+      "dry_run": {
+        "closed": 1,
+        "realized_pnl": -754.4
+      }
+    }
+  }
+}
+{
+  "ledger": {
+    "db_path": "[temporary folder]/test.sqlite3",
+    "trade_date": "2026-12-20",
+    "kill_switch": null,
+    "legacy_warning": null,
+    "pending_orders": 0,
+    "total_orders": 4,
+    "rejected_orders": 0,
+    "open_positions": 0,
+    "closed_positions": 2,
+    "by_broker": {
+      "vantage_mt5": {
+        "dry_run": {
+          "closed": 1,
+          "realized_pnl": -11.4
+        }
+      },
+      "zerodha": {
+        "dry_run": {
+          "closed": 1,
+          "realized_pnl": -754.4
+        }
+      }
+    }
+  },
+  "open_positions": [],
+  "recent_orders": [
+    {
+      "id": 4,
+      "mode": "dry_run",
+      "broker": "vantage_mt5",
+      "symbol": "XAUUSD",
+      "side": "SELL",
+      "quantity": 0.01,
+      "order_type": "MARKET",
+      "status": "FILLED",
+      "broker_order_id": "DRY-VANTAGE_MT5-647d052764",
+      "fill_price": 3667.04573,
+      "filled_qty": 0.01,
+      "fees": 0.0,
+      "strategy_id": "xauusd_channel_sl30_tp60",
+      "trade_date": "2026-12-18",
+      "message": "Simulated SELL 0.01 XAUUSD @ 3667.04573"
+    },
+    {
+      "id": 3,
+      "mode": "dry_run",
+      "broker": "vantage_mt5",
+      "symbol": "XAUUSD",
+      "side": "BUY",
+      "quantity": 0.01,
+      "order_type": "MARKET",
+      "status": "FILLED",
+      "broker_order_id": "DRY-VANTAGE_MT5-642c06d40e",
+      "fill_price": 3678.44781,
+      "filled_qty": 0.01,
+      "fees": 0.0,
+      "strategy_id": "xauusd_channel_sl30_tp60",
+      "trade_date": "2026-12-18",
+      "message": "Simulated BUY 0.01 XAUUSD @ 3678.44781"
+    },
+    {
+      "id": 2,
+      "mode": "dry_run",
+      "broker": "zerodha",
+      "symbol": "NIFTY26D2225650CE",
+      "side": "SELL",
+      "quantity": 65.0,
+      "order_type": "MARKET",
+      "status": "FILLED",
+      "broker_order_id": "DRY-ZERODHA-0e445628e7",
+      "fill_price": 158.3,
+      "filled_qty": 65.0,
+      "fees": 43.36,
+      "strategy_id": "nifty_sweep_fvg_bos_2of3",
+      "trade_date": "2026-12-17",
+      "message": "Simulated SELL 65.0 NIFTY26D2225650CE @ 158.3"
+    },
+    {
+      "id": 1,
+      "mode": "dry_run",
+      "broker": "zerodha",
+      "symbol": "NIFTY26D2225650CE",
+      "side": "BUY",
+      "quantity": 65.0,
+      "order_type": "MARKET",
+      "status": "FILLED",
+      "broker_order_id": "DRY-ZERODHA-f219595e27",
+      "fill_price": 168.8,
+      "filled_qty": 65.0,
+      "fees": 28.54,
+      "strategy_id": "nifty_sweep_fvg_bos_2of3",
+      "trade_date": "2026-12-17",
+      "message": "Simulated BUY 65.0 NIFTY26D2225650CE @ 168.8"
+    }
+  ],
+  "env": {
+    "zerodha_api_key_set": false,
+    "zerodha_access_token_set": false,
+    "zerodha_static_ip_confirmed": false,
+    "mt5_enabled": false
+  }
+}
+Kill switch activated: drill
+Kill switch reset.

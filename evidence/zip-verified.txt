@@ -1,0 +1,89 @@
+Exported files 101
+{
+  "broker": "zerodha",
+  "plan": {
+    "market": "NIFTY",
+    "rules": [
+      "rsi",
+      "bollinger"
+    ],
+    "required": 2,
+    "size": 1.0,
+    "stop_pct": 20.0,
+    "target_pct": 40.0,
+    "first_entry": "09:20",
+    "last_entry": "15:10",
+    "parameters": {
+      "er_period": 10,
+      "er_threshold": 0.45,
+      "kc_period": 15,
+      "kc_width": 1.5,
+      "opening_minutes": 15,
+      "opening_buffer": 0,
+      "channel_period": 10,
+      "channel_buffer": 0,
+      "macd_fast": 6,
+      "macd_slow": 13,
+      "macd_signal": 5,
+      "atr_period": 10,
+      "atr_factor": 2,
+      "band_period": 14,
+      "band_width": 1.8,
+      "roc_period": 5,
+      "roc_percent": 0.15,
+      "regression_period": 12,
+      "min_r2": 0.55,
+      "vol_period": 10,
+      "cusum_limit": 3,
+      "cusum_drift": 0.25,
+      "fast": 5,
+      "slow": 13,
+      "period": 14,
+      "lower": 30,
+      "upper": 65,
+      "nr_length": 7,
+      "adx_floor": 25,
+      "squeeze_bars": 3
+    },
+    "expiry": "nearest",
+    "skip_zero_dte": false,
+    "strike_offset": 0,
+    "max_premium": null,
+    "max_spread_pct": 1.0,
+    "paper_only": true
+  }
+}
+NIFTY
+[NIFTY 2026-12-17] ENTRY -> accepted=True Simulated BUY 65.0 NIFTY26D2225650CE @ 168.8
+[NIFTY 2026-12-17] EXIT (time @ 15:15) -> accepted=True Simulated SELL 65.0 NIFTY26D2225650CE @ 158.3
+[XAUUSD 2026-12-18] ENTRY -> accepted=True Simulated BUY 0.01 XAUUSD @ 3678.44781
+[XAUUSD 2026-12-18] EXIT (sl @ 13:10) -> accepted=True Simulated SELL 0.01 XAUUSD @ 3667.04573
+
+=== LEDGER SUMMARY ===
+{
+  "db_path": "data/replay.sqlite3",
+  "trade_date": "2026-12-20",
+  "kill_switch": null,
+  "legacy_warning": null,
+  "pending_orders": 0,
+  "total_orders": 4,
+  "rejected_orders": 0,
+  "open_positions": 0,
+  "closed_positions": 2,
+  "by_broker": {
+    "vantage_mt5": {
+      "dry_run": {
+        "closed": 1,
+        "realized_pnl": -11.4
+      }
+    },
+    "zerodha": {
+      "dry_run": {
+        "closed": 1,
+        "realized_pnl": -754.4
+      }
+    }
+  }
+}
+ZIP replay verified
+ZIP recovery drill verified -1288.35 2 Blocked
