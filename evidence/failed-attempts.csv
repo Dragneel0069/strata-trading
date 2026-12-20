@@ -1,0 +1,13 @@
+Attempt,Action,Group or control,Observed output
+baseline-main,FAIL,backtest,Profit factor Total profits divided by absolute losses on closed trades. With no losing trades the ratio is undefined. []
+baseline-main,result,#formError,"Public data provider unavailable. Retry, import a CSV or use the generated sample."
+baseline-main,result,#formError,"Public data provider unavailable. Retry, import a CSV or use the generated sample."
+baseline-main,result,#formError,"Public data provider unavailable. Retry, import a CSV or use the generated sample."
+baseline-main,FAIL,public,"['NSE', 'Crypto', 'Forex'] []"
+baseline-main,FAIL,study,"Locator.click: Timeout 8500ms exceeded. Call log: - waiting for locator(""#grid button"").nth(9) - locator resolved to <button class=""pick"">ADX pullback</button> - attempting click action - waiting for element to be visible, enabled and stable - element is visible, enabled and stable - scrolling into view if needed - done scrolling - performing click action []"
+baseline-gold,FAIL,guide,[]
+baseline-gold,FAIL,rankings,[]
+baseline-quant,FAIL,kraken,Kraken data could not be verified. The previous snapshot is still available. []
+baseline-quant,FAIL,quant,"Locator.click: Timeout 8500ms exceeded. Call log: - waiting for locator(""#add"").first - locator resolved to <button id=""add"" type=""button"">＋ Add a signal</button> - attempting click action - waiting for element to be visible, enabled and stable []"
+gold,FAIL,rankings,"Locator.click: Timeout 8500ms exceeded. Call log: - waiting for locator(""#rows tr"").first.locator(""button"") - locator resolved to <button>RSI reversal + Donchian breakout + MACD crossover</button> - attempting click action - waiting for element to be visible, enabled and stable - element is visible, enabled and stable - scrolling into view if needed - done scrolling - performing click action []"
+heartbeat,FAIL,heartbeat,"Locator expected to contain text 'Floating P&L ₹0.00' Actual value: Realized today₹0.00Floating P&L₹0.00Open positions0Pending orders0 Call log: - Expect ""to_contain_text"" with timeout 18000ms - waiting for locator(""#balance"").first 35 × locator resolved to <div id=""balance"" class=""readings"">…</div> - unexpected value ""Realized today₹0.00Floating P&L₹0.00Open positions0Pending orders0"" Aria snapshot: - text: Realized today - strong: ₹0.00 - text: Floating P&L - strong: ₹0.00 - text: Open positions - strong: ""0"" - text: Pending orders - strong: ""0"" []"

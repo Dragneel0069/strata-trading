@@ -1,0 +1,93 @@
+Action,Control,Observed output
+open,/monitor,Trading monitor · Strata
+result,#readings,"Session time 09:15 IST Underlying 25,596.20 Position Flat Net P&L ₹0.00"
+click,#help,Monitor guide
+result,#guide,"Monitor guide Paper replay Choose an example or export a paper plan from Quant Lab. Load one date, then play, step or jump to the next event. Times are IST. Each signal uses completed bars only. The chart shows the underlying price at the start of each bar. NIFTY buys the nearest at-the-money call or put using the archived lot size. The replay uses the assumed spread, estimated fees and adverse slippage. Other symbols use the supplied lot multiplier. A missing price can leave the outcome unknown. Stops win intrabar ties. The time exit uses the 15:15 open. Forward testing Export a JSON plan in Quant Lab. Run the CLI monitor with broker data in paper mode. Use a separate ledger per account. The README and AUTOMATION.md describe the broker settings. python -m execution.cli --db data/nifty-paper.sqlite3 monitor --broker zerodha --plan nifty.json Broker ledger Pass the same database to the web app with --monitor-db. A heartbeat older than 30 seconds is stale. Orders show the latest 100 records. Daily results group realized P&L by the entry date. Check unresolved orders at the broker. No trading controls are exposed here."
+click,#close,Close
+click,#step,Step 5m
+result,#stamp,1 / 72 bars
+click,#play,Play
+click,#play,Pause
+select,#speed,250
+click,#event,Next event
+result,#activity,Time IST Event Details Price Qty 10:20 Entry BUY · NIFTY2026122225550CE 181.60 65 10:20 Contract 25550 CE · expires 2026-12-22 181.50 65 10:20 Signal Bullish · ema +1 — — 09:15 Ready NIFTY · opening observation — —
+result,#position,Entry 181.60 · Stop 145.28 · Target 254.24 · Fees ₹28.92
+capture,monitor-entry.jpg,
+result,#state,Open
+click,#flatten,Close paper trade
+result,#activity,Time IST Event Details Price Qty 10:20 Exit Manual exit 181.40 65 10:20 Entry BUY · NIFTY2026122225550CE 181.60 65 10:20 Contract 25550 CE · expires 2026-12-22 181.50 65 10:20 Signal Bullish · ema +1 — — 09:15 Ready NIFTY · opening observation — —
+click,#finish,Finish
+result,#stamp,72 / 72 bars
+click,#loadPlan,Load session
+result,#stamp,0 / 72 bars
+click,#finish,Finish
+result,#readings,"Session time 15:15 IST Underlying 25,641.60 Position Flat Net P&L ₹2,146.79"
+result,#activity,Time IST Event Details Price Qty 15:15 Exit 15:15 exit 215.85 65 10:20 Entry BUY · NIFTY2026122225550CE 181.60 65 10:20 Contract 25550 CE · expires 2026-12-22 181.50 65 10:20 Signal Bullish · ema +1 — — 09:15 Ready NIFTY · opening observation — —
+click,#exportPaper,Export CSV
+download,paper-NIFTY-2026-12-17.csv,5 rows 7 columns
+capture,monitor-time-exit.jpg,
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+capture,monitor-mobile.jpg,
+select,#preset,XAUUSD
+click,#loadPlan,Load session
+result,#stamp,0 / 72 bars
+click,#finish,Finish
+result,#stamp,72 / 72 bars
+result,#readings,"Session time 15:15 IST Underlying 3,683.16 Position Flat Net P&L −$11.40"
+result,#activity,"Time IST Event Details Price Qty 13:10 Exit Stop loss 3,687.53749 0.01 10:30 Entry SELL · XAUUSD 3,676.14035 0.01 10:30 Signal Bearish · channel -1 — — 09:15 Ready XAUUSD · opening observation — —"
+capture,replay-XAUUSD.jpg,
+select,#preset,EURUSD
+click,#loadPlan,Load session
+result,#stamp,0 / 72 bars
+click,#finish,Finish
+result,#stamp,72 / 72 bars
+result,#readings,Session time 15:15 IST Underlying 1.07089 Position Flat Net P&L −$28.40
+result,#activity,Time IST Event Details Price Qty 15:15 Exit 15:15 exit 1.07100 0.1 10:20 Entry SELL · EURUSD 1.06816 0.1 10:20 Signal Bearish · ema -1 — — 09:15 Ready EURUSD · opening observation — —
+capture,replay-EURUSD.jpg,
+select,#preset,NIFTY
+click,#loadPlan,Load session
+result,#stamp,0 / 72 bars
+click,#finish,Finish
+result,#stamp,72 / 72 bars
+result,#readings,"Session time 15:15 IST Underlying 25,641.60 Position Flat Net P&L ₹2,146.79"
+result,#activity,Time IST Event Details Price Qty 15:15 Exit 15:15 exit 215.85 65 10:20 Entry BUY · NIFTY2026122225550CE 181.60 65 10:20 Contract 25550 CE · expires 2026-12-22 181.50 65 10:20 Signal Bullish · ema +1 — — 09:15 Ready NIFTY · opening observation — —
+capture,replay-NIFTY.jpg,
+click,#viewLedger,Broker ledger
+result,#health,Disconnected
+click,#how,Setup guide
+result,#guide,"Monitor guide Paper replay Choose an example or export a paper plan from Quant Lab. Load one date, then play, step or jump to the next event. Times are IST. Each signal uses completed bars only. The chart shows the underlying price at the start of each bar. NIFTY buys the nearest at-the-money call or put using the archived lot size. The replay uses the assumed spread, estimated fees and adverse slippage. Other symbols use the supplied lot multiplier. A missing price can leave the outcome unknown. Stops win intrabar ties. The time exit uses the 15:15 open. Forward testing Export a JSON plan in Quant Lab. Run the CLI monitor with broker data in paper mode. Use a separate ledger per account. The README and AUTOMATION.md describe the broker settings. python -m execution.cli --db data/nifty-paper.sqlite3 monitor --broker zerodha --plan nifty.json Broker ledger Pass the same database to the web app with --monitor-db. A heartbeat older than 30 seconds is stale. Orders show the latest 100 records. Daily results group realized P&L by the entry date. Check unresolved orders at the broker. No trading controls are exposed here."
+click,#close,Close
+click,#refresh,Refresh
+result,#health,Disconnected
+click,#viewPaper,Paper replay
+result,#readings,"Session time 15:15 IST Underlying 25,641.60 Position Flat Net P&L ₹2,146.79"
+click,nav a[href='/quant'],Quant Lab
+input,#stop_pct,20
+input,#target_pct,40
+click,#execute,Run backtest
+response,/api/quant,200
+click,#paperPlan,Export paper plan
+click,#planForm button,Download JSON
+download,Strata-NIFTY-combined-paper.json,"{'market': 'NIFTY', 'rules': ['rsi', 'bollinger'], 'required': 2, 'size': 1, 'stop_pct': 20, 'target_pct': 40, 'first_entry': '09:20', 'last_entry': '15:10', 'parameters': {'er_period': 10, 'er_threshold': 0.45, 'kc_period': 15, 'kc_width': 1.5, 'opening_minutes': 15, 'opening_buffer': 0, 'channel_period': 10, 'channel_buffer': 0, 'macd_fast': 6, 'macd_slow': 13, 'macd_signal': 5, 'atr_period': 10, 'atr_factor': 2, 'band_period': 14, 'band_width': 1.8, 'roc_period': 5, 'roc_percent': 0.15, 'regression_period': 12, 'min_r2': 0.55, 'vol_period': 10, 'cusum_limit': 3, 'cusum_drift': 0.25, 'fast': 5, 'slow': 13, 'period': 14, 'lower': 30, 'upper': 65, 'nr_length': 7, 'adx_floor': 25, 'squeeze_bars': 3}, 'expiry': 'nearest', 'skip_zero_dte': False, 'strike_offset': 0, 'paper_only': True}"
+click,#paperPlan,Export paper plan
+click,#tryPaper,Open in replay
+result,#strategy,RSI reversal + Bollinger reversion · 2 of 2 votes · 09:20–15:10 IST
+click,#loadPlan,Load session
+result,#stamp,0 / 72 bars
+click,#finish,Finish
+result,#stamp,72 / 72 bars
+result,#activity,"Time IST Event Details Price Qty 14:10 Exit Stop loss 102.70 65 12:00 Entry BUY · NIFTY2026122225600PE 128.45 65 12:00 Contract 25600 PE · expires 2026-12-22 128.35 65 12:00 Signal Bearish · rsi -1, bollinger -1 — — 09:15 Ready NIFTY · opening observation — —"
+select,#preset,EURUSD
+click,#import,Import plan JSON
+result,#strategy,RSI reversal + Bollinger reversion · 2 of 2 votes · 09:20–15:10 IST
+click,#loadPlan,Load session
+result,#stamp,0 / 72 bars
+click,#event,Next event
+result,#activity,"Time IST Event Details Price Qty 12:00 Entry BUY · NIFTY2026122225600PE 128.45 65 12:00 Contract 25600 PE · expires 2026-12-22 128.35 65 12:00 Signal Bearish · rsi -1, bollinger -1 — — 09:15 Ready NIFTY · opening observation — —"
+capture,import-plan.jpg,
+PASS,monitor,

@@ -1,0 +1,35 @@
+Action,Control,Observed output
+open,/monitor,Trading monitor · Strata
+click,#viewLedger,Broker ledger
+result,#health,Stale
+result,#records,Session Symbol Side Status Filled Requested Price Fees Exit rule 2026-12-17 NIFTY26D2225550PE BUY SUBMITTED 0 65 — 0 — 2026-12-17 NIFTY26D2225550CE BUY FILLED 65 65 181.6 28.92 — 2026-12-17 NIFTY26D2225650CE SELL FILLED 65 65 158.3 43.36 time 2026-12-17 NIFTY26D2225650CE BUY FILLED 65 65 168.8 28.54 —
+result,#balance,Realized today ₹0.00 Floating P&L — Open positions 1 Pending orders 1
+result,#pending,Pending Side Qty Filled Status Cancel sent NIFTY26D2225550PE BUY 65 0 SUBMITTED 0
+capture,ledger.jpg,
+select,#poll,0
+click,#refresh,Refresh
+result,#health,Stale
+click,#exportLedger,Export CSV
+download,zerodha-dry_run-orders.csv,4 rows 11 columns
+click,#dailyTab,Daily results
+result,#records,Session Closed Wins Realized P&L 2026-12-17 1 0 -783.32
+click,#exportLedger,Export CSV
+download,zerodha-dry_run-daily.csv,1 rows 4 columns
+click,#ordersTab,Orders
+select,#broker,vantage_mt5
+result,#records,Session Symbol Side Status Filled Requested Price Fees Exit rule 2026-12-18 XAUUSD SELL FILLED 0.01 0.01 3667.04573 0 sl 2026-12-18 XAUUSD BUY FILLED 0.01 0.01 3678.44781 0 —
+select,#mode,live
+result,#context,Live · 2026-12-20 IST · No active heartbeat · 0 reported issues
+result,#records,No records in this broker and mode.
+select,#mode,dry_run
+result,#context,Paper · 2026-12-20 IST · No active heartbeat · 0 reported issues
+select,#broker,zerodha
+result,#health,Stale
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+click,#viewPaper,Paper replay
+PASS,ledger,

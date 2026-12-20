@@ -1,0 +1,113 @@
+Action,Control,Observed output
+open,/backtest,Strata · NIFTY options backtest
+result,#instrumentSummary,NIFTY 50 Long CE / PE · ATM at entry · 22 Dec 2026 expiry 1 lot · 65 units · Exit 15:15 IST
+result,#caption,18 Dec 2026 IST · 5 min · 75 bars · Synthetic options
+capture,nifty.jpg,
+click,[data-info],About Net profit
+result,#dialog,"Net profit Ending equity less starting capital, after simulated fees and slippage."
+click,#closeDialog,Close
+click,[data-info],About Max drawdown
+result,#dialog,Max drawdown Largest percentage decline from a previous peak in marked portfolio equity.
+click,#closeDialog,Close
+click,[data-info],About Win rate
+result,#dialog,Win rate Profitable round trips after costs divided by all closed trades.
+click,#closeDialog,Close
+click,[data-info],About Profit factor
+result,#dialog,Profit factor Total profits divided by absolute losses on closed trades. With no losing trades the ratio is undefined.
+click,#closeDialog,Close
+click,[data-chart=dd],Drawdown
+result,#legend,Drawdown −3.30%
+click,[data-chart=price],Index
+result,#legend,"NIFTY 50 25,730.85 IST · 5 min ▲ CE ▼ PE ● Exit"
+result,#tip,"18 Dec 2026 12:30:00 Index 25,619.77 High 25,625.84 · Low 25,619.77 Strike 25,700 CE ₹74.65 · PE ₹154.85 EMA gap -0.044%"
+click,[data-n],30 bars
+click,[data-n],All
+click,[data-chart=equity],Equity
+click,[data-table=events],Order log
+result,#table,"Time IST Contract Side Price Qty Fee Reason 15:15 25,750 PE Sell ₹78.05 65 ₹33.34 Intraday cutoff 15:00 25,750 PE Buy ₹80.70 65 ₹25.96 Bearish index 15:00 25,700 CE Sell ₹139.45 65 ₹41.01 Bearish index 13:00 25,700 CE Buy ₹91.75 65 ₹26.29 Bullish index 13:00 25,700 PE Sell ₹116.40 65 ₹38.13 Bullish index 11:05 25,700 PE Buy ₹105.50 65 ₹26.69 Bearish index 11:05 25,750 CE Sell ₹99.45 65 ₹36.01 Bearish index 10:20 25,750 CE Buy ₹128.70 65 ₹27.37 Bullish index"
+click,#export,Export CSV
+download,Strata-NIFTY-events.csv,8 rows 12 columns
+click,[data-table=stats],Summary
+result,#table,"Instrument NIFTY · NIFTY Index signal EMA crossover Expiry 22 Dec 2026 Strike ATM at entry Order quantity 1 × 65 Intraday exit 15:15 IST Premium target Off Call P&L +₹1,068.57 Put P&L +₹412.13 Signal parameters EMA 5 / 13 Warm-up 13 observations First observation 18 Dec 2026 09:15:00 Last observation 18 Dec 2026 15:25:00 Data Synthetic options Observations 75 Starting balance ₹100,000.00 Ending equity ₹101,480.70 Net return +1.48% NIFTY 50 change +0.20% Max drawdown −3.44% Exposure 78.67% Fees paid ₹254.80 Average closed P&L ₹370.17 Orders skipped 0 Drawdown halt No Allocation 100% Stop loss Off Fee / slippage Zerodha / 5 bps Drawdown limit 20%"
+click,#export,Export CSV
+download,Strata-NIFTY-stats.csv,29 rows 2 columns
+click,[data-table=trades],Trade log 4
+result,#table,"Entry IST Contract Exit IST Buy Sell Qty Net P&L Return 15:00 25,750 PE 15:15 ₹80.70 ₹78.05 65 −₹231.55 −4.39% 13:00 25,700 CE 15:00 ₹91.75 ₹139.45 65 +₹3,033.20 +50.64% 11:05 25,700 PE 13:00 ₹105.50 ₹116.40 65 +₹643.68 +9.35% 10:20 25,750 CE 11:05 ₹128.70 ₹99.45 65 −₹1,964.63 −23.41%"
+click,#export,Export CSV
+download,Strata-NIFTY-trades.csv,4 rows 16 columns
+click,tr[data-detail],"15:00 25,750 PE 15:15 ₹80.70 ₹78.05 65 −₹231.55 −4.39%"
+result,#dialog,Trade 4 · NIFTY Contract NIFTY 25750 PE Expiry 22 Dec 2026 Lots 1 × 65 Entry time 18 Dec 2026 15:00:00 Entry price ₹80.70 Quantity 65 Exit time 18 Dec 2026 15:15:00 Exit price ₹78.05 Exit reason Intraday cutoff Fees ₹59.30 Net P&L −₹231.55 Return on cost −4.39%
+click,#closeDialog,Close
+click,tr[data-detail],"13:00 25,700 CE 15:00 ₹91.75 ₹139.45 65 +₹3,033.20 +50.64%"
+result,#dialog,"Trade 3 · NIFTY Contract NIFTY 25700 CE Expiry 22 Dec 2026 Lots 1 × 65 Entry time 18 Dec 2026 13:00:00 Entry price ₹91.75 Quantity 65 Exit time 18 Dec 2026 15:00:00 Exit price ₹139.45 Exit reason Bearish index Fees ₹67.30 Net P&L +₹3,033.20 Return on cost +50.64%"
+click,#closeDialog,Close
+click,tr[data-detail],"11:05 25,700 PE 13:00 ₹105.50 ₹116.40 65 +₹643.68 +9.35%"
+result,#dialog,Trade 2 · NIFTY Contract NIFTY 25700 PE Expiry 22 Dec 2026 Lots 1 × 65 Entry time 18 Dec 2026 11:05:00 Entry price ₹105.50 Quantity 65 Exit time 18 Dec 2026 13:00:00 Exit price ₹116.40 Exit reason Bullish index Fees ₹64.82 Net P&L +₹643.68 Return on cost +9.35%
+click,#closeDialog,Close
+click,tr[data-detail],"10:20 25,750 CE 11:05 ₹128.70 ₹99.45 65 −₹1,964.63 −23.41%"
+result,#dialog,"Trade 1 · NIFTY Contract NIFTY 25750 CE Expiry 22 Dec 2026 Lots 1 × 65 Entry time 18 Dec 2026 10:20:00 Entry price ₹128.70 Quantity 65 Exit time 18 Dec 2026 11:05:00 Exit price ₹99.45 Exit reason Bearish index Fees ₹63.38 Net P&L −₹1,964.63 Return on cost −23.41%"
+click,#closeDialog,Close
+click,#risk summary,Costs & risk limits
+select,#costModel,bps
+input,#fee,0
+select,#direction,PE
+input,#lots,2
+input,#square_off,14:30
+click,#submit,Run backtest
+response,/api/backtest,200
+result,#metrics,"Net profit ₹1,417.00 +1.42% Max drawdown −6.50% Peak to trough Win rate 100.00% 1 of 1 trades Profit factor — No losing trades"
+click,#defaults,Reset configuration
+select,#direction,CE
+click,#undoSettings,Restore settings
+click,[data-open=history],Run history
+click,.historyitem,NIFTY · EMA crossover 2026-12-18 – 2026-12-18 · 5 min Synthetic options · 8:50:09 AM +1.48%
+click,#compare,Compare strategies
+click,#cmpSave,Export CSV
+download,Strata-NIFTY-comparison.csv,12 rows 11 columns
+capture,compare.jpg,
+click,"[data-apply=""rsi""]",View RSI reversal
+result,#metrics,"Net profit −₹3,006.74 −3.01% Max drawdown −5.51% Peak to trough Win rate 33.33% 1 of 3 trades Profit factor 0.38 Gross profit / loss"
+click,#compare,Compare strategies
+click,"[data-apply=""orb""]",View Opening range breakout
+result,#metrics,"Net profit −₹1,739.79 −1.74% Max drawdown −5.68% Peak to trough Win rate 33.33% 1 of 3 trades Profit factor 0.51 Gross profit / loss"
+click,#compare,Compare strategies
+click,"[data-apply=""channel""]",View Donchian breakout
+result,#metrics,"Net profit ₹10,725.58 +10.73% Max drawdown −1.53% Peak to trough Win rate 75.00% 3 of 4 trades Profit factor 10.85 Gross profit / loss"
+click,#compare,Compare strategies
+click,"[data-apply=""macd""]",View MACD crossover
+result,#metrics,"Net profit ₹12,733.44 +12.73% Max drawdown −1.67% Peak to trough Win rate 100.00% 3 of 3 trades Profit factor — No losing trades"
+click,#compare,Compare strategies
+click,"[data-apply=""supertrend""]",View Supertrend
+result,#metrics,"Net profit ₹12,061.89 +12.06% Max drawdown −1.90% Peak to trough Win rate 75.00% 3 of 4 trades Profit factor 20.30 Gross profit / loss"
+click,#compare,Compare strategies
+click,"[data-apply=""bollinger""]",View Bollinger reversion
+result,#metrics,"Net profit −₹6,783.60 −6.78% Max drawdown −6.95% Peak to trough Win rate 0.00% 0 of 3 trades Profit factor 0.00 Gross profit / loss"
+click,#compare,Compare strategies
+click,"[data-apply=""roc""]",View Rate of change
+result,#metrics,"Net profit ₹4,538.87 +4.54% Max drawdown −1.53% Peak to trough Win rate 40.00% 2 of 5 trades Profit factor 3.15 Gross profit / loss"
+click,#compare,Compare strategies
+click,"[data-apply=""regression""]",View Regression trend
+result,#metrics,"Net profit ₹8,321.99 +8.32% Max drawdown −3.05% Peak to trough Win rate 66.67% 2 of 3 trades Profit factor 10.04 Gross profit / loss"
+click,#compare,Compare strategies
+click,"[data-apply=""cusum""]",View CUSUM momentum
+result,#metrics,"Net profit ₹9,248.97 +9.25% Max drawdown −2.56% Peak to trough Win rate 100.00% 3 of 3 trades Profit factor — No losing trades"
+click,#compare,Compare strategies
+click,"[data-apply=""efficiency""]",View Kaufman efficiency
+result,#metrics,"Net profit ₹9,834.81 +9.83% Max drawdown −2.05% Peak to trough Win rate 66.67% 2 of 3 trades Profit factor 10.17 Gross profit / loss"
+click,#compare,Compare strategies
+click,"[data-apply=""keltner""]",View Keltner breakout
+result,#metrics,"Net profit ₹7,199.78 +7.20% Max drawdown −2.45% Peak to trough Win rate 66.67% 2 of 3 trades Profit factor 32.09 Gross profit / loss"
+click,#compare,Compare strategies
+click,#closeDialog,Close
+click,[data-open=history],Run history
+click,.historyitem,NIFTY · Keltner breakout 2026-12-18 – 2026-12-18 · 5 min Synthetic options · 8:50:35 AM +7.20%
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+click,#collapse,Edit
+click,#collapse,Hide
+capture,mobile-backtester.jpg,
+PASS,backtest,

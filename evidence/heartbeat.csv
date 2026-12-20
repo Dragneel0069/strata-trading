@@ -1,0 +1,12 @@
+Action,Control,Observed output
+open,/monitor,Trading monitor · Strata
+click,#viewLedger,Broker ledger
+result,#health,Healthy
+result,#limits,"Daily loss limit ₹1,000.00 · Max quantity 65 · Latest 100 orders"
+result,#balance,Realized today ₹0.00 Floating P&L ₹0.00 Open positions 0 Pending orders 0
+result,#context,Paper · 2026-12-20 IST · Last heartbeat 0 s ago · 0 reported issues
+poll,Latest heartbeat,2026-12-20T15:12:43.272458+00:00
+result,#context,Paper · 2026-12-20 IST · Last heartbeat 1 s ago · 0 reported issues
+result,#records,No records in this broker and mode.
+capture,heartbeat.jpg,
+PASS,heartbeat,

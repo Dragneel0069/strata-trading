@@ -1,0 +1,28 @@
+Action,Control,Observed output
+open,/static/intraday/xauusd.html,XAU/USD · Twelve months of intraday tests · Strata
+result,#metrics,"Net profit $1,234.01 12.34% return Win rate 52.94% 135 wins Daily drawdown 1.38% $153.90 Profit factor 1.71 After costs"
+click,#download,Rankings CSV
+download,XAUUSD-rankings.csv,3820 rows 20 columns
+click,#log,Trade log ↓
+download,XAUUSD-trades-1953.csv,255 rows 12 columns
+click,#pack,Research files ↓
+download,xau-study.zip,"27 files, 2459486 bytes"
+click,#next,Next
+click,#prev,Previous
+input,#find,Keltner
+select,#size,1
+click,#rows button,Keltner breakout
+result,#name,Keltner breakout
+click,#leader,Show yearly leader
+select,#sort,10
+result,#netLabel,Higher-cost net
+click,summary,How to read the results
+result,details,How to read the results
+capture,gold-study.jpg,
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+PASS,gold,

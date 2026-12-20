@@ -1,0 +1,59 @@
+Action,Control,Observed output
+open,/,Strata · NIFTY options backtest
+click,header [data-open=help],Help and broker setup
+result,#dialog,"Data & broker setup Strata simulates long-only positions. No orders go to a broker. Zerodha Kite · NSE & NFO Offline. Run the downloaded backtester locally with KITE_API_KEY and KITE_ACCESS_TOKEN in the server environment. A market data subscription may be required. For NIFTY options, select an active NFO expiry and strike. NIFTY options guide Vantage MT5 · Crypto and forex Offline. On Windows, log into your Vantage terminal, add the symbol to Market Watch and run the local server with MetaTrader5 installed and ENABLE_MT5=1. Use the exact symbol, including suffixes. Only USD quotes are supported. Public history Yahoo Finance provides NSE and indicative forex prices. Binance spot provides crypto bars in USDT, including taker buy volume. Broker prices and spreads can differ. Public coverage depends on the provider. Check the actual dates in Summary. Simulation assumptions Signals use completed observations and execute at the next open or quote with costs. Replay closes any remaining position on the final close. Buy & hold invests all starting cash without costs. Drawdown limits and stops are evaluated per observation. Gaps can exceed them. Forex and crypto use underlying units with no leverage, contract multiplier, swaps or margin. Cash equity taxes, dividends and liquidity constraints are excluded. NIFTY options use estimated charges. These are research simulations. Workspace storage The server keeps the last eight runs in memory. Sessions expire after two hours idle or a server restart. Export your results before leaving. CSV guide Download source"
+click,#dialog a[download],Download source
+download,Strata.zip,"88 files, 18501190 bytes"
+click,#dialog [data-open=nifty],NIFTY options guide
+result,#dialog,"NIFTY options guide Intraday NIFTY options All quantitative strategies use NIFTY 50 observations. The simulator buys a call (CE) on a bullish signal or a put (PE) on a bearish signal. A reversal closes the current leg before buying the opposite side. Only one leg is held at a time. The index has no trade volume or order book. Contract and fills ATM uses the nearest 50-point strike at the signal close and holds that strike until exit. Fixed mode buys the chosen strike. The next observation supplies the premium, using the ask for buys and bid for sells when available. Trade returns use the premium paid plus fees. The comparison line tracks the index return on initial capital. Session and risk Bar times are starts in IST. Indicators restart at 09:15. A stop or target watches the option premium, then exits on the next observation. Re-entry in the same direction waits for an opposite signal. The scheduled exit uses the first observation at or after your cutoff. Align it with your timeframe. A truncated replay closes at the last available price. Charges The Zerodha estimate uses ₹20 per fill plus estimated exchange, SEBI, GST, stamp and sell-side STT charges on premiums. This single schedule may differ from historical charges. Change it under Costs & risk limits. The simulator assumes the full quantity can fill. Data sources The Cloud example combines sampled NSE option charts with Yahoo Finance NIFTY 50 minute candles for one session. These are indicative observations and may miss trades between samples. The downloadable example is synthetic. For Kite, choose a listed expiry and a fixed strike. Older expired options require paired data from your own files."
+click,#closeDialog,Close
+click,footer [data-open=help],Data & assumptions
+click,#dialog [data-open=csvHelp],CSV guide
+click,#dialog a[download],Download synthetic 5-minute example
+download,nifty-example.csv,675 rows 9 columns
+click,[data-example=bars],Example bars
+download,sample-bars.csv,120 rows 7 columns
+click,[data-example=book],Example book
+download,sample-book.csv,120 rows 5 columns
+click,#closeDialog,Close
+click,[data-open=strategies],Strategy guide
+click,#dialog [data-open=nifty],NIFTY options rules
+click,#closeDialog,Close
+click,#setup [data-open=nifty],Details
+click,#closeDialog,Close
+click,[data-market=NIFTY],NIFTY
+select,#source,csv
+click,#setup [data-open=csvHelp],CSV format & examples
+click,#closeDialog,Close
+click,#upload,Choose CSV
+click,#submit,Run backtest
+response,/api/backtest,200
+replay,nifty.csv,"['NIFTY CSV', 75, 4]"
+result,#caption,18 Dec 2026 IST · 5 min · 75 bars · NIFTY CSV
+click,#bench,"NIFTY 50 baseline ₹100,198.52"
+click,[data-market=Crypto],Crypto
+select,#source,csv
+click,#setup [data-open=csvHelp],CSV format & examples
+click,#closeDialog,Close
+click,#upload,Choose CSV
+click,#submit,Run backtest
+response,/api/backtest,200
+replay,trades.csv,"['Imported CSV', 120, 3]"
+result,#caption,BTCUSD · 1 day · 120 bars · Imported CSV
+click,#bench,"Buy & hold $10,166.50"
+click,[data-market=NSE],NSE
+select,#source,csv
+click,#setup [data-open=csvHelp],CSV format & examples
+click,#closeDialog,Close
+click,#upload,Choose CSV
+click,#submit,Run backtest
+response,/api/backtest,200
+replay,depth.csv,"['Imported CSV', 120, 4]"
+result,#caption,RELIANCE · Snapshot · 120 quotes · Imported CSV
+click,#bench,"Buy & hold ₹101,665.00"
+click,#defaults,Reset configuration
+select,#strategy,keltner
+input,#kc_period,11
+click,#openQuant,Combine signals in Quant Lab
+result,#stats,"Net P&L −₹7,844 -7.84% return Win rate 41.27% 78 winning trades Max drawdown 24.90% Session close Trades 189 34 excluded"
+PASS,imports,

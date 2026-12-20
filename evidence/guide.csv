@@ -1,0 +1,64 @@
+Action,Control,Observed output
+open,/static/strategy-guide.html,Strata · NIFTY strategy research
+click,.filter,Start here
+result,#count,5 of 20 ideas
+click,.filter,SMC
+result,#count,5 of 20 ideas
+click,.filter,Order flow
+result,#count,5 of 20 ideas
+click,.filter,Quant
+result,#count,5 of 20 ideas
+click,.filter,Volume & auction
+result,#count,3 of 20 ideas
+click,.filter,Options filters
+result,#count,2 of 20 ideas
+click,.filter,All ideas
+result,#count,20 of 20 ideas
+click,details summary,01 Liquidity sweep reversal Does a failed break of yesterday’s range reverse? SMC Index candles
+click,details summary,02 Sweep continuation Does a rejected break resume in its original direction? SMC Index candles
+click,details summary,03 Break of structure and retest Does a broken swing high hold on the first pullback? SMC Index candles
+click,details summary,04 Fair value gap retest Can a three-candle gap support a continuation? SMC Index candles
+click,details summary,05 Order block retest Does the final down candle before a break define support? SMC Index candles
+click,details summary,06 Cumulative volume delta divergence Can aggressive selling fail to push the market lower? Order flow Futures trades
+click,details summary,07 Order flow imbalance Do changes at the best quotes confirm a breakout? Order flow Futures depth
+click,details summary,08 Five-level depth imbalance Do persistent bid queues improve entry timing? Order flow Futures depth
+click,details summary,09 Absorption at support Does heavy selling meet a price that holds? Order flow Futures trades
+click,details summary,10 Weighted midpoint confirmation Does near-touch liquidity support the next move? Order flow Futures depth
+click,details summary,11 Time-of-day volatility bands Is today’s index move unusually large for this time of day? Quant Index candles
+click,details summary,12 Morning to afternoon momentum Does the opening move carry into the final hour? Quant Index candles
+click,details summary,13 NR7 range expansion Does yesterday’s unusually narrow range break today? Quant Index candles
+click,details summary,14 Volatility squeeze release Does volatility expansion carry in the direction of momentum? Quant Index candles
+click,details summary,15 ADX trend pullback Does buying a pullback improve an existing trend rule? Quant Index candles
+click,details summary,16 Futures VWAP reclaim Can traded volume confirm an index recovery? Volume & auction Futures candles
+click,details summary,17 Failed auction at the value area Does a rejection outside yesterday’s traded range rotate inward? Volume & auction Futures trades
+click,details summary,18 Relative-volume opening breakout Do unusual participation levels improve your existing opening breakout? Volume & auction Futures candles
+click,details summary,19 Premium spread filter Can a liquidity check reduce execution costs? Options filters Option quotes
+click,details summary,20 Implied volatility and time decay Do expensive premiums erase a correct index signal? Options filters Option quotes
+click,details summary,Rules shared by all 20 ideas
+click,details summary,Rules shared by all 20 ideas
+click,details summary,What Zerodha and NSE data can support
+click,details summary,"Applying the ideas to Vantage MT5, forex and crypto"
+input,#query,zzzzmissing
+click,#reset,Clear filters
+click,#save,Export CSV ↓
+download,Strata-NIFTY-research.csv,20 rows 10 columns
+select,#feed,
+result,#count,20 of 20 ideas
+select,#feed,Index candles
+result,#count,10 of 20 ideas
+select,#feed,Futures candles
+result,#count,2 of 20 ideas
+select,#feed,Futures trades
+result,#count,3 of 20 ideas
+select,#feed,Futures depth
+result,#count,3 of 20 ideas
+select,#feed,Option quotes
+result,#count,2 of 20 ideas
+capture,research-guide.jpg,
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+PASS,guide,
