@@ -152,6 +152,8 @@ def download():
             "requirements*.txt",
             "README.md",
             "core/*.py",
+            "execution/*.py",
+            "AUTOMATION.md",
             "tests/*.py",
             "web/*",
             "web/intraday/*",

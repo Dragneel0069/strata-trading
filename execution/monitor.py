@@ -1,0 +1,183 @@
+"""Continuous single-broker position supervision and restart recovery."""
+
+import json
+import math
+import time
+from datetime import UTC, datetime
+
+from .engine import evaluate_exit
+from .ledger import IST
+
+
+class Monitor:
+    def __init__(self, engine, broker, *, paper_quotes=None, plan=None):
+        self.engine = engine
+        self.broker = broker
+        self.db = engine.ledger
+        self.paper_quotes = paper_quotes
+        self.plan = plan
+        if engine.live and paper_quotes is not None:
+            raise ValueError("Paper quotes are forbidden in live mode.")
+
+    def _quote(self, pos):
+        if self.paper_quotes is not None:
+            px = self.paper_quotes(pos.symbol)
+        else:
+            adapter = self.engine.adapters[self.broker]
+            px = (
+                adapter.quote(pos.symbol, pos.side)
+                if self.broker == "vantage_mt5"
+                else adapter.quote(pos.symbol)
+            )
+        if not math.isfinite(px) or px <= 0:
+            raise ValueError("Invalid quote")
+        return px
+
+    def _cancel(self, row):
+        if row["cancel_requested"] or not row["broker_order_id"]:
+            return
+        with self.db.atomic() as conn:
+            claimed = conn.execute(
+                """UPDATE orders SET cancel_requested=1 WHERE id=? AND
+                revision=? AND cancel_requested=0""",
+                (row["id"], row["revision"]),
+            ).rowcount
+        if claimed:
+            # A cancellation request is NOT a terminal broker report.
+            result = self.engine.adapters[self.broker].cancel_order(row["broker_order_id"])
+            self.db.log_event(
+                "INFO" if result.accepted else "ERROR",
+                "cancel_requested",
+                result.status,
+                {"order": row["id"]},
+            )
+
+    def _cycle(self):
+        engine = self.engine
+        now = engine.now().astimezone(IST)
+        hm = now.strftime("%H:%M")
+        day = str(now.date())
+        issues = engine.reconcile(self.broker)
+        mode = engine.mode
+        positions = self.db.list_open_positions(self.broker, mode)
+        pending = self.db.pending(self.broker, mode)
+        report = {
+            "time": now.isoformat(),
+            "mode": mode.value,
+            "broker": self.broker,
+            "issues": issues,
+            "orders": [],
+            "open_at_poll": len(positions),
+        }
+        prices = {}
+        due = {}
+        pnl = self.db.daily_realized_pnl(self.broker, day, mode)
+        for p in positions:
+            if p.trade_date < day or hm >= p.exit_time_ist:
+                due[p.symbol] = "time"
+            try:
+                if engine.live and (p.symbol in due or self.db.kill_switch_reason(mode)):
+                    continue  # Emergency and scheduled exits do not depend on a local quote.
+                price = prices[p.symbol] = self._quote(p)
+                if engine.live and self.broker == "vantage_mt5":
+                    pnl += engine.adapters[self.broker].floating_profit(p, price)
+                else:
+                    pnl += (
+                        (price - p.entry_price)
+                        * p.quantity
+                        * p.contract_size
+                        * (1 if p.side == "BUY" else -1)
+                    )
+                reason = evaluate_exit(p, price, hm)
+                if reason:
+                    due[p.symbol] = reason
+            except Exception as exc:
+                issues[p.symbol] = f"Quote/P&L unavailable ({type(exc).__name__})"
+                if engine.live:
+                    due[p.symbol] = "quote_failure"
+        if pnl <= -abs(engine.risk.limits.max_daily_loss) and not self.db.kill_switch_reason(mode):
+            self.db.trigger_kill_switch(f"{self.broker} marked loss limit reached", mode)
+        halt = self.db.kill_switch_reason(mode)
+        if halt:
+            report["halt"] = halt
+        for row in pending:
+            if not engine.live:
+                continue
+            if not row["exit_id"] and (
+                halt
+                or row["trade_date"] < day
+                or hm >= "15:15"
+                or row["symbol"] in due
+                or row["filled_qty"] > 0
+            ):
+                try:
+                    self._cancel(row)
+                except Exception as exc:
+                    issues[row["symbol"]] = f"Check cancellation ({type(exc).__name__})"
+        for p in positions:
+            reason = "kill" if halt else due.get(p.symbol)
+            if not reason or any(r["symbol"] == p.symbol for r in pending):
+                continue
+            if not engine.live and p.symbol not in prices:
+                continue
+            try:
+                result = engine.close_position(p, prices.get(p.symbol), reason)
+                report["orders"].append([p.symbol, reason, result.status])
+                if not result.accepted:
+                    issues[p.symbol] = result.message or result.status
+            except Exception as exc:
+                issues[p.symbol] = f"Exit unresolved ({type(exc).__name__})"
+        if self.plan and not (halt or issues or positions or pending):
+            result = self.plan.step(engine, now)
+            if result:
+                report["orders"].append(["signal", "entry", result.status])
+                if not result.accepted:
+                    issues["entry"] = result.message
+        return report
+
+    def cycle(self):
+        try:
+            report = self._cycle()
+        except Exception as exc:
+            report = {
+                "broker": self.broker,
+                "issues": {"*": f"Reconciliation unavailable ({type(exc).__name__})"},
+            }
+        if report["issues"]:
+            self.db.log_event("WARNING", "monitor", json.dumps(report["issues"]))
+        return report
+
+    def run(self, interval=3.0, once=False):
+        if not 1 <= interval <= 10:
+            raise ValueError("Use a polling interval of 1 to 10 seconds.")
+        key = f"watch:{self.engine.mode}:{self.broker}"
+        try:
+            while True:
+                report = self.cycle()
+                if not once:
+                    stamp = datetime.now(UTC).isoformat()
+                    with self.db.atomic() as conn:
+                        conn.execute(
+                            "INSERT OR REPLACE INTO state VALUES (?,?,?)",
+                            (
+                                key,
+                                json.dumps(
+                                    {
+                                        "ok": not report["issues"],
+                                        "stamp": stamp,
+                                        "max_loss": self.engine.risk.limits.max_daily_loss,
+                                        "max_qty": self.engine.risk.limits.max_order_qty,
+                                        "max_positions": self.engine.risk.limits.max_open_positions,
+                                    }
+                                ),
+                                stamp,
+                            ),
+                        )
+                print(json.dumps(report), flush=True)
+                if once:
+                    return int(bool(report["issues"]))
+                time.sleep(interval)
+        finally:
+            if not once:
+                with self.db.atomic() as conn:
+                    conn.execute("DELETE FROM state WHERE key=?", (key,))

@@ -14,10 +14,16 @@ from execution.brokers import (
     normalize_mt5_volume,
     slice_quantity,
 )
-from execution.cli import LIVE_CONFIRM_TOKEN, main as cli_main
+from execution.cli import LIVE_CONFIRM_TOKEN
+from execution.cli import main as cli_main
 from execution.engine import ExecutionEngine, compute_sl_tp, evaluate_exit
 from execution.ledger import TradeLedger
-from execution.models import ExecutionMode, OrderRequest, OrderResult, Position, RiskLimits
+from execution.models import (
+    ExecutionMode,
+    OrderRequest,
+    Position,
+    RiskLimits,
+)
 from execution.risk import RiskGuard
 
 
@@ -108,14 +114,22 @@ class LedgerAndRiskTests(unittest.TestCase):
     def test_sl_tp_and_exit_evaluator(self):
         req_opt = nifty_req(price=100.0)
         self.assertEqual(compute_sl_tp(req_opt, 100.0), (70.0, None))
-        pos = Position("p1", "zerodha", "SYM", "BUY", 65, 100.0, "s", "t", sl_price=70.0, exit_time_ist="15:15")
+        pos = Position(
+            "p1", "zerodha", "SYM", "BUY", 65, 100.0, "s", "t", sl_price=70.0, exit_time_ist="15:15"
+        )
         self.assertEqual(evaluate_exit(pos, 69.9, "11:00"), "sl")
         self.assertEqual(evaluate_exit(pos, 110.0, "15:15"), "time")
         self.assertIsNone(evaluate_exit(pos, 110.0, "14:00"))
 
         req_fx = OrderRequest(
-            broker="vantage_mt5", symbol="XAUUSD", side="SELL", quantity=1.0,
-            strategy_id="g", idempotency_key="gx1", sl_bps=30.0, tp_bps=60.0,
+            broker="vantage_mt5",
+            symbol="XAUUSD",
+            side="SELL",
+            quantity=1.0,
+            strategy_id="g",
+            idempotency_key="gx1",
+            sl_bps=30.0,
+            tp_bps=60.0,
         )
         sl, tp = compute_sl_tp(req_fx, 4000.0)
         self.assertEqual((sl, tp), (4012.0, 3976.0))
@@ -124,7 +138,9 @@ class LedgerAndRiskTests(unittest.TestCase):
 class BrokerAdapterTests(unittest.TestCase):
     def test_kite_symbol_and_slicing(self):
         self.assertEqual(build_kite_option_symbol("2026-12-22", 25600, "CE"), "NIFTY26D2225600CE")
-        self.assertEqual(build_kite_option_symbol("2026-12-29", 25600, "PE", monthly=True), "NIFTY26DEC25600PE")
+        self.assertEqual(
+            build_kite_option_symbol("2026-12-29", 25600, "PE", monthly=True), "NIFTY26DEC25600PE"
+        )
         self.assertEqual(slice_quantity(4000, freeze_qty=1800), [1800, 1800, 400])
         with self.assertRaises(ValueError):
             slice_quantity(20000, freeze_qty=1800, max_slices=10)
@@ -141,7 +157,11 @@ class BrokerAdapterTests(unittest.TestCase):
         self.assertTrue(res.accepted)
         self.assertEqual(res.order_id, "OID1,OID2")
         self.assertEqual([c[3]["quantity"] for c in calls], [1800, 200])
-        self.assertEqual(calls[0][3]["price"], 125.05)  # rounded to ₹0.05 tick
+        self.assertEqual(
+            calls[0][3]["price"], 125.00
+        )  # BUY rounding may never exceed the requested limit
+        self.assertEqual(res.filled_qty, 0)
+        self.assertIsNone(res.fill_price)
         self.assertEqual(calls[0][2]["Authorization"], "token ak:at")
 
     def test_zerodha_adapter_missing_creds(self):
@@ -150,6 +170,7 @@ class BrokerAdapterTests(unittest.TestCase):
         self.assertFalse(res.accepted)
         self.assertEqual(res.status, "ERROR")
 
+    @patch.dict(os.environ, {"VANTAGE_LOGIN": "7", "VANTAGE_SERVER": "Vantage-Demo"})
     def test_mt5_volume_normalization_and_adapter(self):
         self.assertEqual(normalize_mt5_volume(0.037, 0.01, 10.0, 0.01), 0.03)
         with self.assertRaises(ValueError):
@@ -166,6 +187,23 @@ class BrokerAdapterTests(unittest.TestCase):
             TRADE_RETCODE_DONE = 10009
             TIMEFRAME_M5 = 5
 
+            def account_info(self):
+                return SimpleNamespace(
+                    login=7,
+                    company="Vantage",
+                    server="Vantage-Demo",
+                    currency="USD",
+                    trade_allowed=True,
+                    trade_expert=True,
+                )
+
+            def history_deals_get(self, ticket):
+                return [
+                    SimpleNamespace(
+                        order=999111, position_id=12345, commission=0, fee=0, volume=0.05
+                    )
+                ]
+
             def terminal_info(self):
                 return SimpleNamespace(connected=True, trade_allowed=True)
 
@@ -173,22 +211,46 @@ class BrokerAdapterTests(unittest.TestCase):
                 return True
 
             def symbol_info(self, sym):
-                return SimpleNamespace(volume_min=0.01, volume_max=10.0, volume_step=0.01, digits=2)
+                return SimpleNamespace(
+                    volume_min=0.01,
+                    volume_max=10.0,
+                    volume_step=0.01,
+                    digits=2,
+                    trade_contract_size=100,
+                )
 
             def symbol_info_tick(self, sym):
-                return SimpleNamespace(ask=4000.0, bid=3999.5)
+                return SimpleNamespace(ask=4000.0, bid=3999.5, time=__import__("time").time())
 
             def order_send(self, payload):
                 sent.update(payload)
-                return SimpleNamespace(retcode=10009, order=999111, price=4000.0, comment="filled")
+                return SimpleNamespace(
+                    retcode=10009, order=999111, deal=1, volume=0.05, price=4000.0, comment="filled"
+                )
 
             def copy_rates_from_pos(self, sym, tf, start, count):
-                return [{"time": 1766190000, "open": 4000.0, "high": 4002.0, "low": 3999.0, "close": 4001.0, "tick_volume": 42}]
+                return [
+                    {
+                        "time": 1766190000,
+                        "open": 4000.0,
+                        "high": 4002.0,
+                        "low": 3999.0,
+                        "close": 4001.0,
+                        "tick_volume": 42,
+                    }
+                ]
 
         ad = VantageMT5Adapter(mt5_client=FakeMT5())
         req = OrderRequest(
-            broker="vantage_mt5", symbol="XAUUSD", side="BUY", quantity=0.056,
-            strategy_id="xau_ch", idempotency_key="m1", sl_bps=30.0, tp_bps=60.0,
+            broker="vantage_mt5",
+            symbol="XAUUSD",
+            side="BUY",
+            quantity=0.05,
+            order_type="MARKET",
+            strategy_id="xau_ch",
+            idempotency_key="m1",
+            sl_bps=30.0,
+            tp_bps=60.0,
         )
         res = ad.place_order(req)
         self.assertTrue(res.accepted)
@@ -214,36 +276,80 @@ class CLITests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             db = str(Path(tmp) / "test.sqlite3")
             with self.assertRaises(SystemExit):
-                cli_main([
-                    "--db", db, "order",
-                    "--broker", "zerodha", "--symbol", "NIFTY26D2225600CE",
-                    "--side", "BUY", "--qty", "65", "--strategy", "t",
-                    "--idempotency-key", "x", "--price", "100", "--live",
-                ])
+                cli_main(
+                    [
+                        "--db",
+                        db,
+                        "order",
+                        "--broker",
+                        "zerodha",
+                        "--symbol",
+                        "NIFTY26D2225600CE",
+                        "--side",
+                        "BUY",
+                        "--qty",
+                        "65",
+                        "--strategy",
+                        "t",
+                        "--idempotency-key",
+                        "x",
+                        "--price",
+                        "100",
+                        "--live",
+                    ]
+                )
             # With wrong token, still refuses
             with self.assertRaises(SystemExit):
-                cli_main([
-                    "--db", db, "order",
-                    "--broker", "zerodha", "--symbol", "NIFTY26D2225600CE",
-                    "--side", "BUY", "--qty", "65", "--strategy", "t",
-                    "--idempotency-key", "x", "--price", "100", "--live",
-                    "--confirm-live", LIVE_CONFIRM_TOKEN + "_NO",
-                ])
+                cli_main(
+                    [
+                        "--db",
+                        db,
+                        "order",
+                        "--broker",
+                        "zerodha",
+                        "--symbol",
+                        "NIFTY26D2225600CE",
+                        "--side",
+                        "BUY",
+                        "--qty",
+                        "65",
+                        "--strategy",
+                        "t",
+                        "--idempotency-key",
+                        "x",
+                        "--price",
+                        "100",
+                        "--live",
+                        "--confirm-live",
+                        LIVE_CONFIRM_TOKEN + "_NO",
+                    ]
+                )
 
 
 class KiteAuthTests(unittest.TestCase):
     def test_checksum_and_token_exchange(self):
         import hashlib
-        from execution.kite_auth import check_session, compute_checksum, exchange_request_token, list_nifty_expiries, resolve_nifty_option
+
+        from execution.kite_auth import (
+            check_session,
+            compute_checksum,
+            exchange_request_token,
+            list_nifty_expiries,
+            resolve_nifty_option,
+        )
 
         expected = hashlib.sha256(b"mykeyreqtokmysecret").hexdigest()
         self.assertEqual(compute_checksum("mykey", "reqtok", "mysecret"), expected)
 
         seen = {}
+
         def fake_http(method, url, headers, data=None):
             seen["url"] = url
             seen["data"] = data
-            return {"status": "success", "data": {"access_token": "tok123", "login_time": "2026-12-20 09:00:00"}}
+            return {
+                "status": "success",
+                "data": {"access_token": "tok123", "login_time": "2026-12-20 09:00:00"},
+            }
 
         res = exchange_request_token("mykey", "mysecret", "reqtok", http_fn=fake_http)
         self.assertEqual(res["access_token"], "tok123")
@@ -251,20 +357,56 @@ class KiteAuthTests(unittest.TestCase):
 
         def fake_check(method, url, headers, data=None):
             if url.endswith("/user/profile"):
-                return {"status": "success", "data": {"user_type": "individual", "exchanges": ["NSE", "NFO"], "products": ["MIS"], "order_types": ["LIMIT"]}}
-            return {"status": "success", "data": {"equity": {"available": {"cash": 100000, "live_balance": 100000}, "net": 100000}}}
+                return {
+                    "status": "success",
+                    "data": {
+                        "user_type": "individual",
+                        "exchanges": ["NSE", "NFO"],
+                        "products": ["MIS"],
+                        "order_types": ["LIMIT"],
+                    },
+                }
+            return {
+                "status": "success",
+                "data": {
+                    "equity": {"available": {"cash": 100000, "live_balance": 100000}, "net": 100000}
+                },
+            }
 
         info = check_session("mykey", "tok123", http_fn=fake_check)
         self.assertTrue(info["ok"])
         self.assertEqual(info["net_margin"], 100000)
 
         sample = [
-            {"name": "NIFTY", "instrument_type": "CE", "expiry": "2026-12-22", "strike": "25600", "tradingsymbol": "NIFTY26D2225600CE", "instrument_token": "12345", "lot_size": "65", "tick_size": "0.05", "exchange": "NFO"},
-            {"name": "BANKNIFTY", "instrument_type": "CE", "expiry": "2026-12-29", "strike": "52000", "tradingsymbol": "BANKNIFTY26DEC52000CE", "instrument_token": "99999", "lot_size": "30", "tick_size": "0.05", "exchange": "NFO"},
+            {
+                "name": "NIFTY",
+                "instrument_type": "CE",
+                "expiry": "2026-12-22",
+                "strike": "25600",
+                "tradingsymbol": "NIFTY26D2225600CE",
+                "instrument_token": "12345",
+                "lot_size": "65",
+                "tick_size": "0.05",
+                "exchange": "NFO",
+            },
+            {
+                "name": "BANKNIFTY",
+                "instrument_type": "CE",
+                "expiry": "2026-12-29",
+                "strike": "52000",
+                "tradingsymbol": "BANKNIFTY26DEC52000CE",
+                "instrument_token": "99999",
+                "lot_size": "30",
+                "tick_size": "0.05",
+                "exchange": "NFO",
+            },
         ]
         self.assertEqual(list_nifty_expiries(sample), ["2026-12-22"])
         c = resolve_nifty_option("2026-12-22", 25600, "CE", instruments=sample)
-        self.assertEqual((c["tradingsymbol"], c["lot_size"], c["instrument_token"]), ("NIFTY26D2225600CE", 65, 12345))
+        self.assertEqual(
+            (c["tradingsymbol"], c["lot_size"], c["instrument_token"]),
+            ("NIFTY26D2225600CE", 65, 12345),
+        )
 
 
 if __name__ == "__main__":

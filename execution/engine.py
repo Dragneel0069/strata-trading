@@ -1,68 +1,65 @@
-"""Execution engine wiring Strata signals, risk guardrails, broker adapters, and SQLite ledger."""
+"""Managed execution. Journal before submission and reconcile before taking risk."""
 
+import json
+import os
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime, timedelta
 from uuid import uuid4
 
-from core.quant import LabConfig, decisions, option_cost
+from core.quant import LabConfig, decisions
 from core.strategies import PRICE_STRATEGIES
 
-from .brokers import BrokerAdapter, DryRunAdapter
-from .ledger import TradeLedger
-from .models import ExecutionMode, OrderRequest, OrderResult, Position, RiskLimits
+from .brokers import DryRunAdapter
+from .fills import apply_report
+from .fills import compute_sl_tp as compute_sl_tp
+from .ledger import IST
+from .models import ExecutionMode, OrderRequest, OrderResult
 from .risk import RiskGuard
 
 
-def compute_sl_tp(req: OrderRequest, entry_price: float) -> tuple[float | None, float | None]:
-    """Derive hard SL/TP prices from explicit levels, % (options), or bps (FX/gold)."""
-    is_buy = req.side.upper() == "BUY"
-    sl = req.sl_price
-    tp = req.tp_price
-    if sl is None:
-        if req.sl_pct:
-            sl = round(entry_price * (1.0 - req.sl_pct / 100.0), 2)
-        elif req.sl_bps:
-            sl = round(entry_price * (1.0 - (1 if is_buy else -1) * req.sl_bps / 10000.0), 5)
-    if tp is None:
-        if req.tp_pct:
-            tp = round(entry_price * (1.0 + req.tp_pct / 100.0), 2)
-        elif req.tp_bps:
-            tp = round(entry_price * (1.0 + (1 if is_buy else -1) * req.tp_bps / 10000.0), 5)
-    return sl, tp
-
-
-def evaluate_exit(pos: Position, current_price: float, current_hm: str) -> str | None:
-    """Return exit reason ('sl', 'tp', 'time') or None if position should stay open."""
-    is_buy = pos.side.upper() == "BUY"
-    if pos.sl_price is not None:
-        if (is_buy and current_price <= pos.sl_price) or (
-            not is_buy and current_price >= pos.sl_price
-        ):
-            return "sl"
-    if pos.tp_price is not None:
-        if (is_buy and current_price >= pos.tp_price) or (
-            not is_buy and current_price <= pos.tp_price
-        ):
-            return "tp"
+def evaluate_exit(pos, current_price, current_hm):
     if current_hm >= pos.exit_time_ist:
         return "time"
+    sign = 1 if pos.side == "BUY" else -1
+    if pos.sl_price is not None and sign * (current_price - pos.sl_price) <= 0:
+        return "sl"
+    if pos.tp_price is not None and sign * (current_price - pos.tp_price) >= 0:
+        return "tp"
     return None
+
+
+class SignalConfig(LabConfig):
+    # Archive bounds belong to the historical API, never the streaming engine.
+    start: date
+    end: date
 
 
 def signal_from_bars(
     bars,
-    market: str,
-    rules: list[str],
-    required: int,
-    first_entry: str = "09:20",
-    last_entry: str = "15:10",
-    day: date | None = None,
-) -> tuple[int, int, list[int]] | None:
-    """Reuse Strata's exact quant.decisions signal engine (zero look-ahead)."""
-    d = day or date.fromisoformat(bars[0].t[:10])
-    cfg_market = "EURUSD" if market == "XAUUSD" else market
-    cfg = LabConfig(
-        market=cfg_market,
+    market,
+    rules,
+    required,
+    first_entry="09:20",
+    last_entry="15:10",
+    day=None,
+    *,
+    replay=False,
+):
+    """Only completed bars. For streaming, emit the first signal on its closing bar only."""
+    if not bars:
+        return None
+    ts = [datetime.fromisoformat(b.t) for b in bars]
+    d = day or ts[0].date()
+    start = datetime.combine(d, datetime.min.time(), IST) + timedelta(hours=9, minutes=15)
+    if any(
+        t.tzinfo is None
+        or t.utcoffset() != start.utcoffset()
+        or t != start + timedelta(minutes=5 * i)
+        for i, t in enumerate(ts)
+    ):
+        raise ValueError("Expected consecutive IST session bars from 09:15.")
+    cfg = SignalConfig(
+        market="EURUSD" if market == "XAUUSD" else market,
         rules=list(rules),
         required=required,
         start=d,
@@ -71,121 +68,286 @@ def signal_from_bars(
         last_entry=last_entry,
     )
     settings = {k: cfg.signal_config(k) for k in cfg.rules if k in PRICE_STRATEGIES}
-    key = "combined" if len(rules) > 1 else rules[0]
-    return decisions(bars, cfg, settings).get(key)
+    hit = decisions(bars, cfg, settings, closed_only=not replay).get(
+        "combined" if len(rules) > 1 else rules[0]
+    )
+    return hit if hit and (replay or hit[0] == len(bars) - 1) else None
+
+
+def reject(message):
+    return OrderResult(False, "REJECTED", message=message)
 
 
 class ExecutionEngine:
     def __init__(
-        self,
-        ledger: TradeLedger,
-        adapters: dict[str, BrokerAdapter] | None = None,
-        limits: RiskLimits | None = None,
-        mode: ExecutionMode = ExecutionMode.DRY_RUN,
-        clock=None,
+        self, ledger, adapters=None, limits=None, mode=ExecutionMode.DRY_RUN, clock=None, now=None
     ):
         self.ledger = ledger
-        self.mode = mode
+        self.mode = ExecutionMode(mode)
         self.risk = RiskGuard(ledger, limits=limits, **({"clock": clock} if clock else {}))
         self.adapters = adapters or {}
+        self.now = now or (lambda: datetime.now(IST))
 
-    def _adapter_for(self, broker: str) -> BrokerAdapter:
-        if self.mode == ExecutionMode.DRY_RUN:
-            slip = 5.0 if broker == "zerodha" else 1.0
-            tick = 0.05 if broker == "zerodha" else 0.0
-            return DryRunAdapter(name=broker, slip_bps=slip, tick=tick)
-        if broker not in self.adapters:
-            raise ValueError(f"No live adapter configured for broker '{broker}'.")
-        return self.adapters[broker]
+    @property
+    def live(self):
+        return self.mode == ExecutionMode.LIVE
 
-    def submit_entry(self, req: OrderRequest, trade_date: str | None = None) -> OrderResult:
-        decision = self.risk.check_entry(req, self.mode, trade_date=trade_date)
-        if not decision.allowed:
-            res = OrderResult(False, "REJECTED", message=decision.reason)
-            if not self.ledger.has_idempotency_key(req.idempotency_key):
-                self.ledger.record_order(req, res, self.mode.value, trade_date=trade_date)
-            self.ledger.log_event("WARNING", "risk_reject", decision.reason, {"symbol": req.symbol, "broker": req.broker})
-            return res
+    def _adapter_for(self, broker):
+        if self.live:
+            return self.adapters[broker]
+        return DryRunAdapter(
+            name=broker,
+            slip_bps=5 if broker == "zerodha" else 1,
+            tick=0.05 if broker == "zerodha" else 0,
+        )
 
-        adapter = self._adapter_for(req.broker)
-        res = adapter.place_order(req)
-        fill_px = res.fill_price or req.price or req.reference_price
-        if res.accepted and fill_px is not None:
-            sl, tp = compute_sl_tp(req, fill_px)
-            req = replace(req, sl_price=sl, tp_price=tp)
-            if req.broker == "zerodha" and res.fees == 0.0 and self.mode == ExecutionMode.DRY_RUN:
-                res = replace(
-                    res,
-                    fees=option_cost(res.filled_qty * fill_px, req.side.upper() == "BUY", trade_date or "2026-12-20"),
+    def _account(self, broker):
+        if not self.live:
+            return "paper"
+        legacy = self.ledger.state("legacy_live")
+        if legacy:
+            raise RuntimeError(legacy)
+        account = self._adapter_for(broker).account()
+        if (
+            broker == "zerodha"
+            and self.risk.limits.require_static_ip_env
+            and os.getenv("KITE_STATIC_IP_CONFIRMED") != "1"
+        ):
+            raise RuntimeError("Missing static IP confirmation")
+        if not account:
+            raise RuntimeError("Unverified broker account.")
+        return account
+
+    def _record(self, row, result):
+        return apply_report(self.ledger, row, result, self.risk.limits.max_daily_loss)
+
+    def _send(self, req, row):
+        try:
+            if self.live and self._account(req.broker) != row["account"]:
+                result = reject("Account changed before submission.")
+            elif (
+                not row["exit_id"]
+                and self.live
+                and (
+                    self.now().astimezone(IST).strftime("%H:%M") >= "15:15"
+                    or (req.valid_until and self.now() > datetime.fromisoformat(req.valid_until))
                 )
-        self.ledger.record_order(req, res, self.mode.value, trade_date=trade_date)
-
-        if res.accepted and fill_px is not None:
-            pid = f"POS-{uuid4().hex[:10]}"
-            self.ledger.open_position(
-                pid, self.mode.value, req, fill_px, res.filled_qty, trade_date=trade_date
+            ):
+                result = reject("Entry expired during preflight.")
+            elif not row["exit_id"] and self.ledger.kill_switch_reason(self.mode):
+                result = reject("Emergency stop before submission.")
+            else:
+                result = self._adapter_for(req.broker).place_order(req)
+            if result.status == "ERROR":
+                result = replace(result, status="UNKNOWN", accepted=False)
+            if result.status == "SUBMITTED":
+                result = replace(result, fill_price=None, filled_qty=0)
+            self._record(row, result)
+            if result.filled_qty and req.broker == "zerodha":
+                result = replace(result, fees=self.ledger.order(req.idempotency_key)["fees"])
+            return result
+        except Exception as exc:
+            # The committed intent remains recoverable even if the reply or DB write was lost.
+            message = (
+                f"Uncertain order {row['id']} ({type(exc).__name__}). Reconcile before retrying."
             )
-            self.ledger.log_event(
-                "INFO",
-                "entry_filled",
-                f"{req.side} {res.filled_qty} {req.symbol} @ {fill_px}",
-                {"position_id": pid, "mode": self.mode.value, "sl": req.sl_price, "tp": req.tp_price},
-            )
-        else:
-            self.ledger.log_event("ERROR", "entry_failed", res.message, {"symbol": req.symbol, "broker": req.broker})
-        return res
+            self.ledger.log_event("ERROR", "unconfirmed", message)
+            return OrderResult(False, "UNKNOWN", message=message)
 
-    def close_position(
-        self,
-        pos: Position,
-        exit_price: float,
-        reason: str,
-        idempotency_key: str | None = None,
-        trade_date: str | None = None,
-    ) -> OrderResult:
-        close_side = "SELL" if pos.side.upper() == "BUY" else "BUY"
-        idem = idempotency_key or f"exit:{pos.position_id}:{reason}"
-        req = OrderRequest(
+    def _rate_ok(self, broker):
+        # The monotonic limiter alone cannot protect against independent CLI processes.
+        return (
+            self.ledger.one(
+                """SELECT COUNT(*) FROM orders WHERE mode=? AND broker=? AND
+                julianday(created_at)>julianday('now','-1 second')""",
+                (self.mode, broker),
+            )[0]
+            < self.risk.limits.max_orders_per_sec
+        )
+
+    def submit_entry(self, req, trade_date=None):
+        now = self.now().astimezone(IST)
+        day = trade_date or str(now.date())
+        if req.position_ticket is not None or req.broker not in ("zerodha", "vantage_mt5"):
+            return reject("Invalid entry.")
+        if req.broker == "zerodha" and req.contract_size != 1:
+            return reject("NIFTY quantity is already expressed in units.")
+        if self.live:
+            if (
+                day != str(now.date())
+                or now.weekday() > 4
+                or not "09:15" <= now.strftime("%H:%M") < "15:15"
+                or req.exit_time_ist != "15:15"
+            ):
+                return reject("Outside intraday entry session.")
+            if not (req.sl_price or req.sl_pct or req.sl_bps):
+                return reject("Managed live entries require a stop.")
+            if req.broker == "zerodha" and req.quantity > self.risk.limits.max_order_qty:
+                return reject("Over size limit.")
+        if req.valid_until:
+            stamp = datetime.fromisoformat(req.valid_until)
+            if stamp.tzinfo is None or now > stamp:
+                return reject("Stale signal.")
+        if any(
+            sum(v is not None for v in levels) > 1
+            for levels in (
+                (req.sl_price, req.sl_pct, req.sl_bps),
+                (req.tp_price, req.tp_pct, req.tp_bps),
+            )
+        ):
+            return reject("Use one unit per protective level.")
+        for pct, bps in ((req.sl_pct, req.sl_bps), (req.tp_pct, req.tp_bps)):
+            if (pct and pct >= 100) or (bps and bps >= 10000):
+                return reject("Invalid risk distance.")
+        ref = req.price or req.reference_price
+        if ref:
+            sl, tp = compute_sl_tp(req, ref)
+            sign = 1 if req.side == "BUY" else -1
+            if (sl and sign * (sl - ref) >= 0) or (tp and sign * (tp - ref) <= 0):
+                return reject("Protective levels are on the wrong side.")
+        if not ref and (req.sl_price or req.tp_price):
+            return reject("Explicit protective prices require a reference.")
+        try:
+            account = self._account(req.broker)
+            if self.live:
+                if req.broker == "zerodha":
+                    self._adapter_for(req.broker).validate_contract(req, day)
+                if self.reconcile(req.broker):
+                    return reject("Unresolved broker state. Check the monitor.")
+        except Exception as exc:
+            return reject(f"Broker preflight failed: {type(exc).__name__}")
+        req = replace(req, tag="st" + uuid4().hex[:18])
+        with self.ledger.atomic():
+            decision = self.risk.check_entry(req, self.mode, trade_date=day)
+            if not decision.allowed:
+                self.ledger.log_event("WARNING", "risk_reject", decision.reason)
+                return reject(decision.reason)
+            if self.live and (
+                not self._rate_ok(req.broker)
+                or self.now().astimezone(IST).strftime("%H:%M") >= "15:15"
+            ):
+                return reject("Rate or entry window exceeded.")
+            row = self.ledger.reserve(req, self.mode, day, account)
+        return self._send(req, row)
+
+    def _exit_request(self, pos, price, key):
+        return OrderRequest(
             broker=pos.broker,
             symbol=pos.symbol,
-            side=close_side,
+            side="SELL" if pos.side == "BUY" else "BUY",
             quantity=pos.quantity,
             strategy_id=pos.strategy_id,
-            idempotency_key=idem,
-            order_type="LIMIT",
-            price=exit_price,
-            reference_price=exit_price,
+            idempotency_key=key,
+            order_type="MARKET",
+            reference_price=price,
+            market_protection_pct=1.0 if pos.broker == "zerodha" else None,
             exchange="NFO" if pos.broker == "zerodha" else "MT5",
+            position_ticket=pos.position_ticket,
+            contract_size=pos.contract_size,
+            tag="st" + uuid4().hex[:18],
         )
-        decision = self.risk.check_exit(req)
-        if not decision.allowed:
-            return OrderResult(False, "REJECTED", message=decision.reason)
 
-        adapter = self._adapter_for(pos.broker)
-        res = adapter.place_order(req)
-        fill_px = res.fill_price if res.fill_price is not None else exit_price
-        fees = res.fees
-        if res.accepted and pos.broker == "zerodha" and fees == 0.0 and self.mode == ExecutionMode.DRY_RUN:
-            buy_fee = option_cost(pos.quantity * pos.entry_price, True, trade_date or "2026-12-20")
-            sell_fee = option_cost(pos.quantity * fill_px, False, trade_date or "2026-12-20")
-            fees = round(buy_fee + sell_fee, 2)
-            res = replace(res, fees=sell_fee)
-        self.ledger.record_order(req, res, self.mode.value, trade_date=trade_date)
-
-        if res.accepted:
-            sign = 1.0 if pos.side.upper() == "BUY" else -1.0
-            realized = round(sign * (fill_px - pos.entry_price) * pos.quantity - fees, 2)
-            self.ledger.close_position(pos.position_id, fill_px, realized, reason)
-            self.ledger.log_event(
-                "INFO",
-                "position_closed",
-                f"Closed {pos.symbol} ({reason}) @ {fill_px}, PnL={realized}",
-                {"position_id": pos.position_id, "pnl": realized, "reason": reason},
+    def close_position(self, pos, exit_price, reason, idempotency_key=None, trade_date=None):
+        if pos.mode != self.mode or pos.status != "OPEN":
+            return reject("Position mode or status mismatch.")
+        broker = pos.broker
+        try:
+            account = self._account(broker)
+            if account != pos.account:
+                return reject("Wrong account.")
+            if self.live:
+                if broker == "vantage_mt5" and not pos.position_ticket:
+                    return reject("Missing MT5 ticket.")
+                issues = self.reconcile(broker)
+                if pos.symbol in issues or "*" in issues:
+                    return reject("Cannot confirm broker exposure.")
+        except Exception as exc:
+            return reject(f"Exit verification failed: {type(exc).__name__}")
+        req = self._exit_request(
+            pos, exit_price, idempotency_key or f"exit:{pos.position_id}:{uuid4().hex}"
+        )
+        with self.ledger.atomic():
+            if self.ledger.position(pos.position_id) != pos:
+                return reject("Position has changed.")
+            if any(r["symbol"] == pos.symbol for r in self.ledger.pending(broker, self.mode)):
+                return reject("Resolve outstanding orders first.")
+            decision = self.risk.check_exit(req)
+            if not decision.allowed:
+                return reject(decision.reason)
+            if self.live and self.ledger.one(
+                """SELECT 1 FROM orders WHERE exit_id=? AND
+                    status IN ('REJECTED','CANCELLED') AND julianday(updated_at)>julianday('now','-15 seconds')""",
+                (pos.position_id,),
+            ):
+                return reject("Recent exit declined. Verify at the broker before retry.")
+            if self.live and not self._rate_ok(broker):
+                return reject("Exit rate limit. Monitor will retry.")
+            row = self.ledger.reserve(
+                req, self.mode, trade_date or pos.trade_date, account, pos.position_id, reason
             )
-            # Auto-trip kill switch immediately after a breach of daily max loss.
-            day_pnl = self.ledger.daily_realized_pnl(pos.broker, trade_date)
-            if day_pnl <= -abs(self.risk.limits.max_daily_loss):
-                self.ledger.trigger_kill_switch(
-                    f"Auto kill switch: {pos.broker} daily PnL {day_pnl:.2f} <= -{self.risk.limits.max_daily_loss:.2f}"
-                )
-        return res
+        return self._send(req, row)
+
+    def reconcile(self, broker):
+        """Return blocked symbols. Never infer a fill just because a position disappeared."""
+        if not self.live:
+            return {}
+        account = self._account(broker)
+        adapter = self._adapter_for(broker)
+        issues = {}
+        for row in self.ledger.pending(broker, self.mode):
+            if row["account"] != account:
+                raise RuntimeError("Pending order belongs to another account")
+            req = OrderRequest(**json.loads(row["request_json"]))
+            try:
+                update = adapter.order_status(req, row["broker_order_id"])
+                if update is None:
+                    issues[req.symbol] = "No unambiguous broker confirmation"
+                else:
+                    self._record(row, update)
+            except Exception as exc:
+                issues[req.symbol] = f"Order poll failed ({type(exc).__name__})"
+        positions = self.ledger.list_open_positions(broker, self.mode)
+        pending = self.ledger.pending(broker, self.mode)
+        actual = adapter.get_positions()
+        working = adapter.working_orders()
+        if working - {r["broker_order_id"] for r in pending}:
+            issues["*"] = "Unmanaged working orders"
+        for row in pending:
+            issues[row["symbol"]] = issues.get(row["symbol"], "Order awaiting settlement")
+        for pos in positions:
+            if pos.account != account:
+                raise RuntimeError("Position belongs to another account")
+            signed = pos.quantity if pos.side == "BUY" else -pos.quantity
+            same = [p for p in actual if p["symbol"] == pos.symbol]
+            if (
+                len(same) == 1
+                and same[0]["ticket"] == pos.position_ticket
+                and abs(same[0]["qty"] - signed) < 1e-8
+            ):
+                continue
+            if broker == "vantage_mt5" and not same and pos.symbol not in issues:
+                result = adapter.native_exit(pos)
+                if result:
+                    with self.ledger.atomic():
+                        if self.ledger.position(pos.position_id) == pos and not any(
+                            r["symbol"] == pos.symbol
+                            for r in self.ledger.pending(broker, self.mode)
+                        ):
+                            req = self._exit_request(
+                                pos, result.fill_price, "native:" + pos.position_id
+                            )
+                            row = self.ledger.reserve(
+                                req,
+                                self.mode,
+                                pos.trade_date,
+                                account,
+                                pos.position_id,
+                                "broker_stop_or_target",
+                            )
+                            self._record(row, result)
+                    continue
+            issues[pos.symbol] = "Position quantity or ticket differs at broker"
+        for item in actual:
+            if item["symbol"] not in {p.symbol for p in positions}:
+                issues[item["symbol"]] = "Unmanaged broker position"
+        return issues

@@ -52,19 +52,14 @@ def spot_gold_sessions():
     for ts, row in df.iterrows():
         iso = ts.isoformat()
         day = iso[:10]
-        hm = iso[11:16]
         sessions.setdefault(day, []).append(
             Bar(iso, float(row["open"]), float(row["high"]), float(row["low"]), float(row["close"]))
         )
     times = ("09:15", *ENTRY_TIMES, "15:15")
-    return {
-        d: bars
-        for d, bars in sessions.items()
-        if tuple(b.t[11:16] for b in bars) == times
-    }
+    return {d: bars for d, bars in sessions.items() if tuple(b.t[11:16] for b in bars) == times}
 
 
-def resolve_sl_tp_long(bars_after_entry, entry_ref, sl_pct=None, tp_pct=None):
+def resolve_sl_tp_long(bars_after_entry, entry_ref, sl_pct=None, tp_pct=None, *, exit_time="15:15"):
     """Find earliest conservative exit for a long option position.
 
     Checks SL before TP inside the same 5-minute candle.
@@ -74,6 +69,11 @@ def resolve_sl_tp_long(bars_after_entry, entry_ref, sl_pct=None, tp_pct=None):
     sl_lvl = entry_ref * (1.0 - sl_pct / 100.0) if sl_pct else None
     tp_lvl = entry_ref * (1.0 + tp_pct / 100.0) if tp_pct else None
     for hm, o, h, l, _c in bars_after_entry:
+        # At the scheduled boundary only the opening print is knowable.
+        if hm == exit_time:
+            return hm, o, "time"
+        if hm > exit_time:
+            raise ValueError("Missing scheduled exit print.")
         if sl_lvl is not None and o <= sl_lvl:
             return hm, o, "sl"
         if tp_lvl is not None and o >= tp_lvl:
@@ -86,7 +86,9 @@ def resolve_sl_tp_long(bars_after_entry, entry_ref, sl_pct=None, tp_pct=None):
     return last_hm, last_o, "time"
 
 
-def resolve_sl_tp_directional(bars_after_entry, sign, entry_ref, sl_bps=None, tp_bps=None):
+def resolve_sl_tp_directional(
+    bars_after_entry, sign, entry_ref, sl_bps=None, tp_bps=None, *, exit_time="15:15"
+):
     """Find earliest conservative exit for a long (+1) or short (-1) FX/gold position.
 
     Checks SL before TP inside the same 5-minute candle.
@@ -96,6 +98,11 @@ def resolve_sl_tp_directional(bars_after_entry, sign, entry_ref, sl_bps=None, tp
     sl_lvl = entry_ref * (1.0 - sign * sl_bps / 10000.0) if sl_bps else None
     tp_lvl = entry_ref * (1.0 + sign * tp_bps / 10000.0) if tp_bps else None
     for hm, o, h, l in bars_after_entry:
+        # At the scheduled boundary only the opening print is knowable.
+        if hm == exit_time:
+            return hm, o, "time"
+        if hm > exit_time:
+            raise ValueError("Missing scheduled exit print.")
         if sign > 0:
             if sl_lvl is not None and o <= sl_lvl:
                 return hm, o, "sl"
@@ -149,7 +156,11 @@ def summarize_trades(pnls, capital=100000.0, reasons=None):
             losses += 1
             gross_loss += abs(p)
     n = len(pnls)
-    pf = round(gross_win / gross_loss, 2) if gross_loss > 0 else (None if gross_win == 0 else float("inf"))
+    pf = (
+        round(gross_win / gross_loss, 2)
+        if gross_loss > 0
+        else (None if gross_win == 0 else float("inf"))
+    )
     out = dict(
         trades=n,
         net=round(equity - capital, 2),
@@ -177,6 +188,7 @@ def evaluate_nifty_sl_tp(
     end=date(2026, 12, 18),
     n_folds=4,
     capital=100000.0,
+    matched_coverage=False,
 ):
     """Evaluate a NIFTY option rule/combo with real 5-min option-bar SL/TP."""
     cfg = LabConfig(
@@ -197,10 +209,15 @@ def evaluate_nifty_sl_tp(
     prem = premiums()
     folds = chronological_folds(days, n_folds)
 
-    use_bars = sl_pct is not None or tp_pct is not None or exit_time != "15:15"
+    use_bars = matched_coverage or sl_pct is not None or tp_pct is not None or exit_time != "15:15"
     all_pnls = []
     all_reasons = []
     by_day = {}
+    baseline = []
+    excluded = {}
+    grid = (*ENTRY_TIMES, "15:15")
+    if exit_time not in grid or exit_time <= first_entry:
+        raise ValueError("Invalid exit window.")
     missed_entry = 0
     missing_bars = 0
 
@@ -211,37 +228,39 @@ def evaluate_nifty_sl_tp(
             continue
         i, sign, _ = hits[key]
         entry_hm = bars[i + 1].t[11:16]
+        if entry_hm >= exit_time:
+            continue
         side = "CE" if sign > 0 else "PE"
         q = prem.get((d, entry_hm, side, False))
         if not q or not q["in_open"]:
             missed_entry += 1
+            excluded[d] = "missing entry"
             continue
         expiry = q["expiry"]
         strike = int(q["strike"])
         qty = int(q["lot"])
         raw_entry = float(q["in_open"])
+        buy = fill_price(raw_entry, True, slip, 0.05)
         if use_bars:
-            contract = ob.get((d, expiry, strike, side))
-            if not contract:
+            contract = ob.get((d, expiry, strike, side), {})
+            needed = grid[grid.index(entry_hm) : grid.index(exit_time) + 1]
+            if any(hm not in contract for hm in needed) or contract[entry_hm][0] != raw_entry:
                 missing_bars += 1
+                excluded[d] = "incomplete or inconsistent five-minute contract"
                 continue
-            seq = [
-                (hm, *contract[hm])
-                for hm in sorted(contract)
-                if entry_hm <= hm <= exit_time
-            ]
-            if not seq or seq[-1][0] < exit_time and len(seq) < 2:
-                missing_bars += 1
-                continue
-            exit_hm, raw_exit, reason = resolve_sl_tp_long(seq, raw_entry, sl_pct, tp_pct)
+            seq = [(hm, *contract[hm]) for hm in needed]
+            timed_exit = contract[exit_time][0]
+            _, raw_exit, reason = resolve_sl_tp_long(seq, buy, sl_pct, tp_pct, exit_time=exit_time)
         else:
             if not q["out_open"]:
                 missed_entry += 1
+                excluded[d] = "missing exit"
                 continue
-            raw_exit = float(q["out_open"])
-            exit_hm, reason = "15:15", "time"
-
-        buy = fill_price(raw_entry, True, slip, 0.05)
+            raw_exit = timed_exit = float(q["out_open"])
+            reason = "time"
+        ref = fill_price(timed_exit, False, slip, 0.05)
+        costs = round(option_cost(qty * buy, True, d) + option_cost(qty * ref, False, d), 2)
+        baseline.append(round((ref - buy) * qty - costs, 2))
         sell = fill_price(raw_exit, False, slip, 0.05)
         fees = round(option_cost(qty * buy, True, d) + option_cost(qty * sell, False, d), 2)
         pnl = round((sell - buy) * qty - fees, 2)
@@ -265,6 +284,11 @@ def evaluate_nifty_sl_tp(
         tp_pct=tp_pct,
         overall=summarize_trades(all_pnls, capital, all_reasons),
         folds=fold_stats,
+        coverage="complete intraday bars" if use_bars else "entry and exit prices",
+        excluded=excluded,
+        daily={d: v[0] for d, v in by_day.items()},
+        matched_baseline=summarize_trades(baseline, capital),
+        delta_vs_matched=round(sum(all_pnls) - sum(baseline), 2),
         missed_entry=missed_entry,
         missing_bars=missing_bars,
         pos_folds=sum(1 for f in fold_stats if f["net"] > 0),
@@ -288,6 +312,8 @@ def evaluate_spot_sl_tp(
     position_usd=9500.0,
 ):
     """Evaluate FX or archived spot XAUUSD with session window and bps SL/TP."""
+    if exit_time not in (*ENTRY_TIMES, "15:15") or exit_time <= first_entry:
+        raise ValueError("Invalid exit window.")
     is_gold = market == "XAUUSD"
     series = (
         {d: (bars, "xau") for d, bars in spot_gold_sessions().items()}
@@ -325,15 +351,16 @@ def evaluate_spot_sl_tp(
             continue
         raw_entry = bars[entry_idx].open
         seq = [
-            (b.t[11:16], b.open, b.high, b.low)
-            for b in bars[entry_idx:]
-            if b.t[11:16] <= exit_time
+            (b.t[11:16], b.open, b.high, b.low) for b in bars[entry_idx:] if b.t[11:16] <= exit_time
         ]
         if not seq:
             continue
-        _, raw_exit, reason = resolve_sl_tp_directional(seq, sign, raw_entry, sl_bps, tp_bps)
+        entry_fill = raw_entry * (1 + sign * slip / 10000)
+        _, raw_exit, reason = resolve_sl_tp_directional(
+            seq, sign, entry_fill, sl_bps, tp_bps, exit_time=exit_time
+        )
         qty = 1.0 if is_gold else (position_usd if usd_base else floor(position_usd / raw_entry))
-        buy_or_sell = raw_entry * (1.0 + sign * slip / 10000.0)
+        buy_or_sell = entry_fill
         close_px = raw_exit * (1.0 - sign * slip / 10000.0)
         pnl = round(sign * (close_px - buy_or_sell) * qty / (raw_exit if usd_base else 1.0), 2)
         all_pnls.append(pnl)
@@ -354,8 +381,75 @@ def evaluate_spot_sl_tp(
         required=required,
         sl_bps=sl_bps,
         tp_bps=tp_bps,
+        daily={d: v[0] for d, v in by_day.items()},
         session=f"{first_entry}-{last_entry}->{exit_time}",
         overall=summarize_trades(all_pnls, capital, all_reasons),
         folds=fold_stats,
         pos_folds=sum(1 for f in fold_stats if f["net"] > 0),
+    )
+
+
+def walk_forward(
+    market, candidates, *, n_folds=4, start=date(2025, 12, 19), end=date(2026, 12, 18), capital=None
+):
+    """Choose by net P&L on earlier folds. Score only on the next untouched fold.
+
+    Candidates are dictionaries of strategy arguments. Keep timing, capital and
+    transaction costs fixed across runs. Missing observations are removed from
+    every candidate on the same date. A valid day without a trade contributes zero.
+    """
+    if n_folds < 2 or not candidates:
+        raise ValueError("Supply candidates and at least two folds.")
+    nifty = market == "NIFTY"
+    allowed = {"rules", "required"} | ({"sl_pct", "tp_pct"} if nifty else {"sl_bps", "tp_bps"})
+    capital = capital if capital is not None else (100000 if nifty else 10000)
+    if capital <= 0:
+        raise ValueError("Capital must be positive.")
+    series = spot_gold_sessions() if market == "XAUUSD" else history()[market]
+    days = sorted(d for d in series if str(start) <= d <= str(end))
+    folds = chronological_folds(days, n_folds)
+    scores = []
+    missing = set()
+    for candidate in candidates:
+        if set(candidate) - allowed:
+            raise ValueError("Vary only signals, required votes, stop and target.")
+        args = dict(**candidate, start=start, end=end, n_folds=n_folds, capital=capital)
+        result = (
+            evaluate_nifty_sl_tp(**args, matched_coverage=True)
+            if nifty
+            else evaluate_spot_sl_tp(market, **args)
+        )
+        missing.update(result.get("excluded", {}))
+        scores.append(result["daily"])
+    trials = []
+    past = []
+    pnl = []
+    for i, fold in enumerate(folds):
+        usable = [d for d in fold if d not in missing]
+        if not usable:
+            raise ValueError("No common data in a fold. Reduce the candidate set.")
+        if i:
+            train = [round(sum(r.get(d, 0) for d in past), 2) for r in scores]
+            winner = max(range(len(train)), key=train.__getitem__)
+            test = [scores[winner][d] for d in usable if d in scores[winner]]
+            pnl.extend(test)
+            trials.append(
+                dict(
+                    train_start=past[0],
+                    train_end=past[-1],
+                    test_start=usable[0],
+                    test_end=usable[-1],
+                    test_sessions=len(usable),
+                    selected=winner,
+                    training_net=train,
+                    results=summarize_trades(test, capital),
+                )
+            )
+        past.extend(usable)
+    return dict(
+        market=market,
+        candidates=candidates,
+        excluded_dates=sorted(missing),
+        folds=trials,
+        out_of_sample=summarize_trades(pnl, capital),
     )

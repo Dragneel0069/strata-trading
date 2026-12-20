@@ -106,7 +106,12 @@ def check_session(api_key: str, access_token: str, http_fn=None) -> dict:
 def fetch_nfo_instruments(csv_text: str | None = None) -> list[dict]:
     """Fetch official public NFO instrument master CSV (no auth required)."""
     if csv_text is None:
-        req = urllib.request.Request(f"{BASE_URL}/instruments/NFO", method="GET")
+        headers = {"X-Kite-Version": "3"}
+        if os.getenv("KITE_API_KEY") and os.getenv("KITE_ACCESS_TOKEN"):
+            headers["Authorization"] = (
+                f"token {os.environ['KITE_API_KEY']}:{os.environ['KITE_ACCESS_TOKEN']}"
+            )
+        req = urllib.request.Request(f"{BASE_URL}/instruments/NFO", headers=headers, method="GET")
         with urllib.request.urlopen(req, timeout=20) as resp:
             csv_text = resp.read().decode("utf-8")
     return list(csv.DictReader(io.StringIO(csv_text)))
