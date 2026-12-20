@@ -1,5 +1,6 @@
-"""Pre-trade risk checks, SEBI compliance guards, and sliding-window rate limiter."""
+"""Pre-trade risk checks, broker constraints and a sliding-window rate limiter."""
 
+import math
 import os
 import threading
 import time
@@ -56,30 +57,80 @@ class RiskGuard:
         if self.ledger.has_idempotency_key(req.idempotency_key):
             return RiskDecision(False, f"Duplicate idempotency key: {req.idempotency_key}")
 
-        ks = self.ledger.kill_switch_reason()
+        ks = self.ledger.kill_switch_reason(mode)
         if ks:
             return RiskDecision(False, f"Kill switch active: {ks}")
 
-        if req.quantity <= 0 or req.quantity > self.limits.max_order_qty:
+        if (
+            req.broker not in ("zerodha", "vantage_mt5")
+            or req.side not in ("BUY", "SELL")
+            or req.order_type not in ("LIMIT", "MARKET")
+        ):
+            return RiskDecision(False, "Unsupported broker, side or order type.")
+        if not all(x.strip() for x in (req.symbol, req.strategy_id, req.idempotency_key)):
+            return RiskDecision(False, "Missing order identifiers.")
+        for value in (
+            req.price,
+            req.reference_price,
+            req.sl_price,
+            req.tp_price,
+            req.sl_pct,
+            req.tp_pct,
+            req.sl_bps,
+            req.tp_bps,
+            req.contract_size,
+            req.market_protection_pct,
+            self.limits.max_daily_loss,
+            self.limits.max_order_qty,
+        ):
+            if value is not None and (not math.isfinite(value) or value <= 0):
+                return RiskDecision(
+                    False, "Prices, sizes and risk limits must be finite and positive."
+                )
+        if req.order_type == "LIMIT" and req.price is None:
+            return RiskDecision(False, "Missing limit price.")
+        if req.broker == "zerodha" and (
+            req.side != "BUY"
+            or req.exchange != "NFO"
+            or req.product != "MIS"
+            or not req.symbol.startswith("NIFTY")
+            or not req.symbol.endswith(("CE", "PE"))
+            or not float(req.quantity).is_integer()
+        ):
+            return RiskDecision(False, "Only long intraday NIFTY options are supported.")
+        if (
+            not math.isfinite(req.quantity)
+            or req.quantity <= 0
+            or req.quantity > self.limits.max_order_qty
+        ):
             return RiskDecision(
                 False,
                 f"Order quantity {req.quantity} exceeds allowed range (0, {self.limits.max_order_qty}].",
             )
 
-        daily_pnl = self.ledger.daily_realized_pnl(req.broker, trade_date)
+        daily_pnl = self.ledger.daily_realized_pnl(req.broker, trade_date, mode)
         if daily_pnl <= -abs(self.limits.max_daily_loss):
             reason = f"Daily loss limit reached on {req.broker}: {daily_pnl:.2f} <= -{self.limits.max_daily_loss:.2f}"
-            self.ledger.trigger_kill_switch(reason)
+            self.ledger.trigger_kill_switch(reason, mode)
             return RiskDecision(False, reason)
 
-        open_count = len(self.ledger.list_open_positions(req.broker))
+        positions = self.ledger.list_open_positions(req.broker, mode)
+        pending = self.ledger.pending(req.broker, mode)
+        open_count = len(positions) + sum(
+            1 for o in pending if not o["exit_id"] and not o["filled_qty"]
+        )
+        if mode == ExecutionMode.LIVE and (
+            any(o["symbol"] == req.symbol for o in pending)
+            or any(p.symbol == req.symbol for p in positions)
+        ):
+            return RiskDecision(False, "Already exposed to this symbol.")
         if open_count >= self.limits.max_open_positions:
             return RiskDecision(
                 False,
                 f"Max open positions reached on {req.broker}: {open_count} >= {self.limits.max_open_positions}",
             )
 
-        daily_orders = self.ledger.daily_order_count(req.broker, trade_date)
+        daily_orders = self.ledger.daily_order_count(req.broker, trade_date, mode)
         if daily_orders >= self.limits.max_orders_per_day:
             return RiskDecision(
                 False,

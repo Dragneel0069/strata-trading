@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
+from math import isfinite
 
 
 class ExecutionMode(StrEnum):
@@ -33,19 +34,26 @@ class OrderRequest:
     exit_time_ist: str = "15:15"
     magic: int = 260101
     tag: str = "strata"
+    position_ticket: int | None = None
+    contract_size: float = 1.0
+    valid_until: str | None = None
     created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 @dataclass(frozen=True)
 class OrderResult:
     accepted: bool
-    status: str  # "FILLED" | "SUBMITTED" | "REJECTED" | "ERROR"
+    status: str  # INTENT, SUBMITTED, PARTIAL, FILLED, CANCELLED, REJECTED, UNKNOWN or ERROR
     order_id: str | None = None
     fill_price: float | None = None
     filled_qty: float = 0.0
     fees: float = 0.0
     message: str = ""
     raw: dict = field(default_factory=dict)
+    # Broker reports are cumulative over one order, including partial fills.
+    position_ticket: int | None = None
+    contract_size: float | None = None
+    profit: float | None = None  # actual gross account-currency profit on exits
 
 
 @dataclass(frozen=True)
@@ -66,6 +74,11 @@ class Position:
     closed_at: str | None = None
     realized_pnl: float = 0.0
     exit_reason: str | None = None
+    mode: str = "dry_run"
+    trade_date: str = ""
+    position_ticket: int | None = None
+    contract_size: float = 1.0
+    account: str = ""
 
 
 @dataclass(frozen=True)
@@ -77,3 +90,14 @@ class RiskLimits:
     max_orders_per_sec: int = 8  # headroom below SEBI's 10 orders/sec cap
     require_market_protection: bool = True
     require_static_ip_env: bool = True  # gate live Zerodha orders on KITE_STATIC_IP_CONFIRMED=1
+
+    def __post_init__(self):
+        for value in (
+            self.max_daily_loss,
+            self.max_order_qty,
+            self.max_open_positions,
+            self.max_orders_per_day,
+            self.max_orders_per_sec,
+        ):
+            if not isfinite(value) or value <= 0:
+                raise ValueError("Risk limits must be finite and positive.")

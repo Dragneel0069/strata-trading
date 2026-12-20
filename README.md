@@ -1,6 +1,8 @@
 # Strata
 
-A local Python web app for strategy research and simulated trading on intraday NIFTY 50 options, NSE cash equities, USD-quoted forex and crypto. **All executions are simulated.** The connectors only read market data. There is no live order placement.
+A local Python web app for strategy research and simulated trading on intraday NIFTY 50 options, NSE cash equities, USD-quoted forex and crypto. **The web app simulates trades and only reads market data.** The separate execution CLI can place real orders on Zerodha and Vantage MT5 when explicitly enabled. It defaults to paper trading.
+
+Read [Automation, monitoring and recovery](AUTOMATION.md) before using the CLI. The browser and the monitor run independently. Starting the web app does not start a trading service.
 
 ## Quick start
 

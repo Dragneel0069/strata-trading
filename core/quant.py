@@ -2,7 +2,7 @@
 
 import csv
 import gzip
-from datetime import date
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from math import floor
 from pathlib import Path
@@ -146,14 +146,18 @@ def consensus(votes, required):
     return 1 if up > down else -1
 
 
-def decisions(bars, cfg, settings):
+def decisions(bars, cfg, settings, *, closed_only=False):
     """Record only the first eligible signal. Never consult premiums in this step."""
     streams = {k: Signals(v) for k, v in settings.items()}
     patterns = pattern_votes(bars, cfg) if len(streams) < len(cfg.rules) else None
     hits = {}
     count = len(cfg.rules) + int(len(cfg.rules) > 1)
-    for i, b in enumerate(bars[:-2]):
-        entry = bars[i + 1].t[11:16]
+    for i, b in enumerate(bars if closed_only else bars[:-2]):
+        entry = (
+            (datetime.fromisoformat(b.t) + timedelta(minutes=5)).strftime("%H:%M")
+            if closed_only
+            else bars[i + 1].t[11:16]
+        )
         if entry > cfg.last_entry:
             break
         extra = next(patterns) if patterns else {}

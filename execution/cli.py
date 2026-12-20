@@ -4,11 +4,16 @@ import argparse
 import csv
 import json
 import os
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
-from core.quant import history, premiums
-from core.walkforward import option_bars_index, resolve_sl_tp_directional, resolve_sl_tp_long, spot_gold_sessions
+from core.quant import ENTRY_TIMES, history, premiums
+from core.walkforward import (
+    option_bars_index,
+    resolve_sl_tp_directional,
+    resolve_sl_tp_long,
+    spot_gold_sessions,
+)
 
 from .brokers import VantageMT5Adapter, ZerodhaKiteAdapter, build_kite_option_symbol
 from .engine import ExecutionEngine, signal_from_bars
@@ -87,13 +92,20 @@ def cmd_demo_run(args) -> int:
             if args.date and d != args.date:
                 continue
             bars, _ = nifty_series[d]
-            hit = signal_from_bars(bars, "NIFTY", ["sweep", "fvg", "bos"], 2, day=date.fromisoformat(d))
+            hit = signal_from_bars(
+                bars, "NIFTY", ["sweep", "fvg", "bos"], 2, day=date.fromisoformat(d), replay=True
+            )
             if hit:
                 i, sign, _ = hit
                 entry_hm = bars[i + 1].t[11:16]
                 side = "CE" if sign > 0 else "PE"
                 q = prem.get((d, entry_hm, side, False))
-                if q and q["in_open"] and ob.get((d, q["expiry"], int(q["strike"]), side)):
+                if not q or not q["in_open"]:
+                    continue
+                contract = ob.get((d, q["expiry"], int(q["strike"]), side), {})
+                if all(
+                    hm in contract for hm in (*ENTRY_TIMES, "15:15") if hm >= entry_hm
+                ) and contract[entry_hm][0] == float(q["in_open"]):
                     target_nifty = (d, entry_hm, side, q)
                     break
 
@@ -121,10 +133,14 @@ def cmd_demo_run(args) -> int:
             if res.accepted:
                 contract = ob[(d, q["expiry"], int(q["strike"]), side)]
                 seq = [(hm, *contract[hm]) for hm in sorted(contract) if entry_hm <= hm <= "15:15"]
-                exit_hm, raw_exit, reason = resolve_sl_tp_long(seq, res.fill_price, sl_pct=30.0, tp_pct=None)
-                pos = ledger.list_open_positions("zerodha")[-1]
+                exit_hm, raw_exit, reason = resolve_sl_tp_long(
+                    seq, res.fill_price, sl_pct=30.0, tp_pct=None
+                )
+                pos = ledger.list_open_positions("zerodha", ExecutionMode.DRY_RUN)[-1]
                 cres = nifty_engine.close_position(pos, raw_exit, reason, trade_date=d)
-                print(f"[NIFTY {d}] EXIT ({reason} @ {exit_hm}) -> accepted={cres.accepted} {cres.message}")
+                print(
+                    f"[NIFTY {d}] EXIT ({reason} @ {exit_hm}) -> accepted={cres.accepted} {cres.message}"
+                )
         else:
             print("[NIFTY] No eligible archived demo session found.")
 
@@ -137,7 +153,9 @@ def cmd_demo_run(args) -> int:
             if args.date and d != args.date:
                 continue
             bars = gold_series[d]
-            hit = signal_from_bars(bars, "XAUUSD", ["channel"], 1, day=date.fromisoformat(d))
+            hit = signal_from_bars(
+                bars, "XAUUSD", ["channel"], 1, day=date.fromisoformat(d), replay=True
+            )
             if hit:
                 target_gold = (d, bars, hit)
                 break
@@ -150,7 +168,8 @@ def cmd_demo_run(args) -> int:
                 broker="vantage_mt5",
                 symbol="XAUUSD",
                 side=side,
-                quantity=1.0,
+                quantity=0.01,
+                contract_size=100.0,
                 strategy_id="xauusd_channel_sl30_tp60",
                 idempotency_key=f"demo:xauusd:{d}:{side}",
                 order_type="MARKET",
@@ -163,10 +182,14 @@ def cmd_demo_run(args) -> int:
             print(f"[XAUUSD {d}] ENTRY -> accepted={res.accepted} {res.message}")
             if res.accepted:
                 seq = [(b.t[11:16], b.open, b.high, b.low) for b in bars[entry_idx:]]
-                exit_hm, raw_exit, reason = resolve_sl_tp_directional(seq, sign, res.fill_price, 30.0, 60.0)
-                pos = ledger.list_open_positions("vantage_mt5")[-1]
+                exit_hm, raw_exit, reason = resolve_sl_tp_directional(
+                    seq, sign, res.fill_price, 30.0, 60.0
+                )
+                pos = ledger.list_open_positions("vantage_mt5", ExecutionMode.DRY_RUN)[-1]
                 cres = gold_engine.close_position(pos, raw_exit, reason, trade_date=d)
-                print(f"[XAUUSD {d}] EXIT ({reason} @ {exit_hm}) -> accepted={cres.accepted} {cres.message}")
+                print(
+                    f"[XAUUSD {d}] EXIT ({reason} @ {exit_hm}) -> accepted={cres.accepted} {cres.message}"
+                )
 
         print("\n=== LEDGER SUMMARY ===")
         print(json.dumps(ledger.summary(), indent=2))
@@ -188,14 +211,70 @@ def cmd_fetch_mt5(args) -> int:
     return 0
 
 
+def cmd_monitor(args):
+    from .monitor import Monitor
+    from .strategy import Plan, Strategy
+
+    if args.live and args.confirm_live != LIVE_CONFIRM_TOKEN:
+        raise SystemExit("Missing explicit live confirmation.")
+    if args.live and args.paper_quotes:
+        raise SystemExit("A live monitor cannot use offline prices.")
+    if args.plan and (args.paper_quotes or args.once):
+        raise SystemExit("Automated entries require a continuous monitor with broker quotes.")
+    if args.live and (args.max_qty is None or args.max_daily_loss is None):
+        raise SystemExit("Explicit live size and loss limits are required.")
+    limits = RiskLimits(
+        max_daily_loss=args.max_daily_loss if args.max_daily_loss is not None else 10000,
+        max_order_qty=args.max_qty if args.max_qty is not None else 195,
+        max_open_positions=args.max_positions,
+    )
+    mode = ExecutionMode.LIVE if args.live else ExecutionMode.DRY_RUN
+    plan = (
+        Strategy(Plan.model_validate_json(Path(args.plan).read_text()), args.broker)
+        if args.plan
+        else None
+    )
+
+    def paper(symbol):
+        return float(json.loads(Path(args.paper_quotes).read_text())[symbol])
+
+    ledger = TradeLedger(args.db)
+    try:
+        adapters = {"zerodha": ZerodhaKiteAdapter(), "vantage_mt5": VantageMT5Adapter()}
+        engine = ExecutionEngine(ledger, adapters, limits, mode)
+        runner = Monitor(
+            engine, args.broker, paper_quotes=paper if args.paper_quotes else None, plan=plan
+        )
+        return runner.run(args.interval, args.once)
+    except KeyboardInterrupt:
+        print("Monitor stopped. Check outstanding exposure directly with the broker.")
+        return 130
+    finally:
+        ledger.close()
+
+
 def cmd_place_order(args) -> int:
     mode = ExecutionMode.LIVE if args.live else ExecutionMode.DRY_RUN
     if mode == ExecutionMode.LIVE and args.confirm_live != LIVE_CONFIRM_TOKEN:
-        raise SystemExit(
-            f"Refusing live execution without --confirm-live {LIVE_CONFIRM_TOKEN}"
-        )
+        raise SystemExit(f"Refusing live execution without --confirm-live {LIVE_CONFIRM_TOKEN}")
+    if args.broker == "vantage_mt5" and not args.live and not args.contract_size:
+        raise SystemExit("Specify --contract-size for the USD-quoted paper instrument.")
     ledger = TradeLedger(args.db)
     try:
+        if args.live:
+            heartbeat = json.loads(ledger.state("watch:live:" + args.broker) or "{}")
+            if (
+                not heartbeat.get("ok")
+                or not 0
+                <= (datetime.now(UTC) - datetime.fromisoformat(heartbeat["stamp"])).total_seconds()
+                <= 20
+                or heartbeat["max_loss"] != args.max_daily_loss
+                or args.max_qty > heartbeat["max_qty"]
+                or args.max_positions > heartbeat["max_positions"]
+            ):
+                raise SystemExit(
+                    "Start a healthy, matching live monitor for this broker and ledger first."
+                )
         adapters = {"zerodha": ZerodhaKiteAdapter(), "vantage_mt5": VantageMT5Adapter()}
         limits = RiskLimits(
             max_daily_loss=args.max_daily_loss,
@@ -208,6 +287,7 @@ def cmd_place_order(args) -> int:
             symbol=args.symbol,
             side=args.side.upper(),
             quantity=args.qty,
+            contract_size=args.contract_size if args.contract_size is not None else 1,
             strategy_id=args.strategy,
             idempotency_key=args.idempotency_key,
             order_type=args.order_type.upper(),
@@ -256,7 +336,9 @@ def cmd_kite_login(args) -> int:
         env_path.write_text(content, encoding="utf-8")
         print(f"Saved KITE_API_KEY and KITE_ACCESS_TOKEN to {env_path} (.gitignored).")
     else:
-        print("Set in your current PowerShell session using masked Read-Host (do not paste in chat).")
+        print(
+            "Set in your current PowerShell session using masked Read-Host (do not paste in chat)."
+        )
     return 0
 
 
@@ -292,10 +374,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("kite-check", help="Verify live Zerodha Kite session & margin (read-only)")
 
-    pkl = sub.add_parser("kite-login", help="Exchange daily Kite request_token using masked prompts")
-    pkl.add_argument("--save-env", default=".env", help="Path to .gitignored .env file (empty to skip)")
+    pkl = sub.add_parser(
+        "kite-login", help="Exchange daily Kite request_token using masked prompts"
+    )
+    pkl.add_argument(
+        "--save-env", default=".env", help="Path to .gitignored .env file (empty to skip)"
+    )
 
-    pkr = sub.add_parser("kite-resolve", help="Look up official NIFTY option symbol from public NFO master")
+    pkr = sub.add_parser(
+        "kite-resolve", help="Look up official NIFTY option symbol from public NFO master"
+    )
     pkr.add_argument("--list-expiries", action="store_true")
     pkr.add_argument("--expiry", default=None, help="YYYY-MM-DD")
     pkr.add_argument("--strike", type=float, default=None)
@@ -312,11 +400,26 @@ def build_parser() -> argparse.ArgumentParser:
     pfetch.add_argument("--count", type=int, default=5000)
     pfetch.add_argument("--out", required=True)
 
+    watch = sub.add_parser(
+        "monitor", help="Reconcile, manage exits and optionally follow a strategy plan"
+    )
+    watch.add_argument("--broker", choices=["zerodha", "vantage_mt5"], required=True)
+    watch.add_argument("--plan", help="Explicit strategy plan JSON file, enables entries")
+    watch.add_argument("--paper-quotes", help="Offline symbol-to-price JSON for dry runs")
+    watch.add_argument("--interval", type=float, default=3)
+    watch.add_argument("--once", action="store_true")
+    watch.add_argument("--max-qty", type=float)
+    watch.add_argument("--max-daily-loss", type=float)
+    watch.add_argument("--max-positions", type=int, default=2)
+    watch.add_argument("--live", action="store_true")
+    watch.add_argument("--confirm-live", default="")
+
     pord = sub.add_parser("order", help="Submit a single order (dry-run unless --live confirmed)")
     pord.add_argument("--broker", required=True, choices=["zerodha", "vantage_mt5"])
     pord.add_argument("--symbol", required=True)
     pord.add_argument("--side", required=True, choices=["BUY", "SELL"])
     pord.add_argument("--qty", type=float, required=True)
+    pord.add_argument("--contract-size", type=float, help="Paper account units per lot")
     pord.add_argument("--strategy", required=True)
     pord.add_argument("--idempotency-key", required=True)
     pord.add_argument("--order-type", default="LIMIT", choices=["LIMIT", "MARKET"])
@@ -345,6 +448,7 @@ def main(argv=None) -> int:
         "demo-run": cmd_demo_run,
         "fetch-mt5": cmd_fetch_mt5,
         "order": cmd_place_order,
+        "monitor": cmd_monitor,
         "kite-login": cmd_kite_login,
         "kite-check": cmd_kite_check,
         "kite-resolve": cmd_kite_resolve,
