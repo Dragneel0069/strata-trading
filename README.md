@@ -1,6 +1,6 @@
 # Strata
 
-A local Python web app for strategy research and simulated trading on intraday NIFTY 50 options, NSE cash equities, spot gold, forex and crypto. **The web app simulates trades and only reads market data.** The separate execution CLI can place real orders on Zerodha and Vantage MT5 when explicitly enabled. It defaults to paper trading.
+A local Python web app for strategy research and simulated trading on intraday NIFTY 50 options, NSE cash equities, spot gold, forex and crypto. **The web app simulates trades and can display a local execution ledger in read-only mode.** The separate execution CLI can place real orders on Zerodha and Vantage MT5 when explicitly enabled. It defaults to paper trading.
 
 Read [Automation, monitoring and recovery](AUTOMATION.md) before using the CLI. The browser and the monitor run independently. Starting the web app does not start a trading service.
 
@@ -36,6 +36,14 @@ Keep the local server bound to 127.0.0.1. This is a single-user application with
 2. Review **Costs & risk limits**, then click **Run backtest**. Check the dates and data source under **Summary**. The price chart shows buy and sell markers. Click a closed trade for a breakdown and use **Export CSV** to save the selected log.
 
 The private Cloud preview has cached public daily and hourly history for 15 symbols, including 2025. Its crypto hourly series covers 2025. The downloadable code requests public history when needed and omits the preview cache, personal data, broker credentials and local environment. Availability of public data varies by network and location. Select **Generated sample** for a deterministic offline test. Sample data is synthetic and capped at 5,000 rows.
+
+## Paper replay and monitoring
+
+Open [Monitor](http://127.0.0.1:3000/monitor) and use **Next event** to see the first entry in the example. **Finish** applies the remaining risk checks through the 15:15 IST open. For the 17 December 2026 NIFTY EMA example with one lot and zero assumed spread, the 25,550 call fills at ₹181.60 and closes at ₹215.85. Estimated fees are ₹79.46. The simulated net is ₹2,146.79. Changing the session, lot size or costs changes this result.
+
+To try your own rules, set a stop in Quant Lab, rerun and select **Export paper plan** → **Open in replay**. Review the date, units and spread, then load the session. A downloaded JSON plan works via **Import plan JSON**. Replay stays in memory and never writes to the CLI database.
+
+The **Broker ledger** tab is disconnected by default. For broker-fed paper testing and read-only monitoring, follow [Forward testing and the local dashboard](AUTOMATION.md#forward-testing-and-the-local-dashboard). See the [browser checks](qa/README.md) for reproducible customer workflows, downloads and screenshots.
 
 ## Kraken replay
 

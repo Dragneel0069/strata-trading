@@ -23,12 +23,16 @@ from core.engine import Settings, simulate
 from core.feeds import SYMBOLS, availability, history, read_csv
 from core.plans import PlanExport
 from core.strategies import PRICE_STRATEGIES, PriceStrategy
+from execution.dashboard import dashboard
+from execution.replay import Advance, PaperReplay, Rehearsal
+from execution.replay import sessions as replay_sessions
 
 ROOT = Path(__file__).resolve().parent
 
 
 @dataclass
 class Session:
+    rehearsal: PaperReplay | None = None
     runs: OrderedDict = field(default_factory=OrderedDict)
     rows: list = field(default_factory=list)
     lock: object = field(default_factory=threading.RLock)
@@ -44,6 +48,8 @@ def session(x_workspace: str = Header(pattern=r"^[a-f0-9]{32}$")):
         now = time.monotonic()
         for key, item in list(sessions.items()):
             if now - item.accessed > 7200:
+                if sessions[key].rehearsal:
+                    sessions[key].rehearsal.db.close()
                 del sessions[key]
         if x_workspace not in sessions and len(sessions) >= 32:
             raise ValueError("This local server is at session capacity.")
@@ -65,6 +71,7 @@ async def lifespan(_):
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app.state.monitor_path = None
 app.mount("/static", StaticFiles(directory=ROOT / "web"), name="static")
 
 
@@ -127,6 +134,58 @@ def export_plan(request: PlanExport, obj: Session = Depends(session)):
     return request.paper_plan().model_dump(mode="json", exclude_none=True)
 
 
+@app.get("/monitor")
+def monitor_page():
+    return FileResponse(ROOT / "web" / "monitor.html")
+
+
+@app.get("/api/monitor")
+def monitor_status(
+    request: Request,
+    broker: str = "zerodha",
+    mode: str = "dry_run",
+    obj: Session = Depends(session),
+):
+    # No browser-supplied database path, account details, secrets or raw broker replies.
+    if app.state.monitor_path and (
+        not request.client
+        or request.client.host not in ("127.0.0.1", "::1")
+        or request.url.hostname not in ("localhost", "127.0.0.1", "::1")
+        or request.headers.get("sec-fetch-site", "same-origin") != "same-origin"
+    ):
+        return JSONResponse({"error": "The ledger is available only from this computer."}, 403)
+    return dashboard(app.state.monitor_path, broker, mode)
+
+
+@app.get("/api/rehearsal")
+def rehearsal_status(obj: Session = Depends(session)):
+    from typing import get_args
+
+    with obj.lock:
+        return dict(
+            state=obj.rehearsal.snapshot() if obj.rehearsal else None,
+            dates={market: sorted(replay_sessions(market)) for market in get_args(quant.Market)},
+        )
+
+
+@app.post("/api/rehearsal")
+def start_rehearsal(config: Rehearsal, obj: Session = Depends(session)):
+    with obj.lock:
+        new = PaperReplay(config)
+        if obj.rehearsal:
+            obj.rehearsal.db.close()
+        obj.rehearsal = new
+        return new.snapshot()
+
+
+@app.post("/api/rehearsal/advance")
+def advance_rehearsal(command: Advance, obj: Session = Depends(session)):
+    with obj.lock:
+        if not obj.rehearsal:
+            raise ValueError("Load a paper session first.")
+        return obj.rehearsal.advance(command)
+
+
 @app.get("/kraken")
 def kraken_replay():
     return FileResponse(ROOT / "web" / "kraken.html")
@@ -161,6 +220,8 @@ def download():
             "execution/*.py",
             "AUTOMATION.md",
             "tests/*.py",
+            "qa/*.py",
+            "qa/README.md",
             "web/*",
             "web/intraday/*",
             "data/entries.csv.gz",
@@ -340,5 +401,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=3000)
+    parser.add_argument(
+        "--monitor-db", type=Path, help="Read an existing local ledger on loopback only"
+    )
     options = parser.parse_args()
+    if options.monitor_db:
+        if options.host not in ("127.0.0.1", "::1", "localhost"):
+            parser.error("--monitor-db requires a loopback server")
+        app.state.monitor_path = options.monitor_db.resolve()
     uvicorn.run(app, host=options.host, port=options.port, access_log=False)

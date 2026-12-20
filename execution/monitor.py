@@ -74,6 +74,7 @@ class Monitor:
         prices = {}
         due = {}
         pnl = self.db.daily_realized_pnl(self.broker, day, mode)
+        realized = pnl
         for p in positions:
             if p.trade_date < day or hm >= p.exit_time_ist:
                 due[p.symbol] = "time"
@@ -147,6 +148,12 @@ class Monitor:
                 report["orders"].append(["signal", "entry", result.status])
                 if not result.accepted:
                     issues["entry"] = result.message
+        # A fill, missing quote or scheduled exit invalidates this poll's mark.
+        report["floating"] = (
+            round(pnl - realized, 2)
+            if not report["orders"] and not issues and len(prices) == len(positions)
+            else None
+        )
         return report
 
     def cycle(self):
@@ -178,6 +185,15 @@ class Monitor:
                                 json.dumps(
                                     {
                                         "ok": not report["issues"],
+                                        "issues": len(report["issues"]),
+                                        "floating": report.get("floating"),
+                                        "strategy": None
+                                        if not self.plan
+                                        else {
+                                            "market": self.plan.plan.market,
+                                            "rules": self.plan.plan.rules,
+                                            "required": self.plan.plan.required,
+                                        },
                                         "stamp": stamp,
                                         "max_loss": self.engine.risk.limits.max_daily_loss,
                                         "max_qty": self.engine.risk.limits.max_order_qty,

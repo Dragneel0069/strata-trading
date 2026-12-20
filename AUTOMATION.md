@@ -37,6 +37,31 @@ python -m execution.cli --db data/nifty-paper.sqlite3 monitor --broker zerodha -
 
 A component export uses one vote from that rule. The combined export keeps the chosen vote threshold. Both carry tuned parameters, entry times and protective percentages. The monitor reads the broker’s current bid and ask. Historical coverage, dates, simulated fees and slippage remain research settings. Confirm the lot size and precise MT5 symbol, including any suffix, before use. A 0.01-lot gold position equals one ounce only if a lot contains 100 ounces. The quantity and loss limits above are examples.
 
+## Forward testing and the local dashboard
+
+### Rehearse on the archive
+
+Open `/monitor`. Use a preset or transfer a paper plan from Quant Lab. Choose a session, number of lots, loss limit and spread. For FX or gold enter the underlying units per lot for your contract. Load the session, then step, play, jump to an event, close a paper position manually or finish the day. Export the event log before replacing the session. Reloading restores the last observation while the server retains that browser workspace (up to two hours idle). Restarting the server clears the replay.
+
+The chart exposes successive five-minute opens from 09:15 IST. Only completed bars vote. The first qualifying signal gets one attempt at the next open. The archive supports nearest-expiry ATM NIFTY options only. A call or put is identified by date, strike and side. Its display ID is internal. Missing marks exclude the outcome. Stops win same-bar stop and target ties. The marked loss check runs at observations, so a gap or costs can exceed the limit. The scheduled exit uses the 15:15 open. The simulated timestamp on an intrabar exit identifies the bar. Exact trade times within the bar are unavailable.
+
+The assumed percentage spread is split across the two sides of the quote. Enter a positive assumption when testing a spread cap. The paper engine applies adverse market slippage of 5 basis points on options and 1 on FX or gold, plus estimated NIFTY fees. Market depth, resting queues and historical spreads are unavailable. A capped premium uses the paper limit model. Gold and FX use USD accounting and omit broker commissions and swaps. Research settings such as custom slippage do not transfer. This historical exercise cannot measure future execution quality.
+
+### Observe new sessions
+
+Use one dedicated database per account and strategy under test. Run the paper monitor in the previous section with current broker quotes. In another terminal with the same environment and working directory, run the following commands.
+
+```sh
+python -m execution.cli --db data/nifty-paper.sqlite3 forward-report --broker zerodha
+python app.py --monitor-db data/nifty-paper.sqlite3
+```
+
+Open `http://127.0.0.1:3000/monitor`, select **Broker ledger**, choose the broker and select **Paper**. For Vantage use `--broker vantage_mt5` with its ledger. The command reports only paper history. The browser can separately inspect recorded live activity. Selecting a mode never starts, stops or changes the execution process. Orders show the latest 100 entries. Positions and pending orders show all outstanding rows in the selected mode. The daily table groups realized P&L including fees by the position's trade date. Demo or manual trades in the same ledger also count. Export either table to CSV.
+
+For an offline check, point both commands at the `data/replay.sqlite3` created by `demo-run`. A stopped heartbeat is expected. The running CLI writes status, configured limits, strategy summary and available floating P&L after each cycle. The dashboard hides floating P&L on an unhealthy or stale heartbeat (over 30 seconds), invalid quote or order-changing poll. Check the CLI and broker directly when status is stale, an issue appears or the kill switch is active. Historical ledger entries can remain visible while the monitor is stopped.
+
+The HTTP server opens only the database supplied on startup, through a read-only SQLite connection. Keep it on loopback. The browser workspace ID is not an account login. Do not publish this server, put it behind a forwarding proxy or share ledger exports. Closing the site leaves the CLI running.
+
 ## Continuous operation
 
 Use a dedicated account and a local SQLite file per broker and mode. All processes managing one account must use the **same absolute database path**. Separate copies cannot coordinate orders. Run one supervisor per account. Keep the terminal, machine and network awake, and synchronize the system clock. There is no installed background service. A process supervisor can restart the same command and database after a crash.

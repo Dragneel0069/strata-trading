@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>Trading monitor · Strata</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/monitor.css" />
+    <script type="module" src="/static/monitor.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="/"><img src="/static/mark.svg" alt="" />Strata</a>
+        <nav aria-label="Research">
+          <a id="navtest" href="/backtest"><i data-icon="chart-candlestick"></i>Backtester</a>
+          <a href="/quant"><i data-icon="flask-conical"></i>Quant Lab</a>
+          <a href="/kraken"><i data-icon="activity"></i>Kraken replay</a>
+          <a class="studyNav" href="/static/intraday/report.html"
+            ><i data-icon="history"></i>5-minute study</a
+          >
+          <a href="/monitor" class="active" aria-current="page"><i data-icon="monitor"></i>Monitor</a>
+        </nav>
+        <div class="tools">
+          <span class="pill"><b></b>No order access</span><span class="divider"></span>
+          <button id="help" class="bare iconbtn" aria-label="Monitor guide" title="Monitor guide">
+            <i data-icon="circle-help"></i>
+          </button>
+          <a
+            href="/source.zip"
+            download
+            class="bare iconbtn"
+            title="Download backtester"
+            aria-label="Download backtester"
+            ><i data-icon="download"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main class="shell monitor">
+      <div class="heading">
+        <div>
+          <h1>Trading monitor</h1>
+          <p class="muted">Rehearse a session or follow your local trading ledger.</p>
+        </div>
+        <div class="segment" id="views">
+          <button id="viewPaper" class="active" aria-pressed="true">
+            <i data-icon="play"></i>Paper replay
+          </button>
+          <button id="viewLedger" aria-pressed="false"><i data-icon="database"></i>Broker ledger</button>
+        </div>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <div id="paper">
+        <section class="panel settings">
+          <div class="bar">
+            <h2>Paper plan</h2>
+            <a href="/quant" class="link">Quant Lab <i data-icon="arrow-right"></i></a>
+          </div>
+          <form id="plan">
+            <label for="preset">Strategy</label>
+            <div class="select">
+              <select id="preset">
+                <option value="NIFTY">NIFTY 50 · EMA crossover</option>
+                <option value="XAUUSD">XAU/USD · Donchian</option>
+                <option value="EURUSD">EUR/USD · EMA crossover</option>
+              </select>
+            </div>
+            <button id="import" type="button" class="secondary wide">
+              <i data-icon="upload"></i>Import plan JSON
+            </button>
+            <input id="pick" type="file" accept=".json" hidden />
+            <p id="strategy"></p>
+            <label for="day">Trading session · IST</label>
+            <div class="select"><select id="day"></select></div>
+            <div class="pair">
+              <div>
+                <label for="lots">Lots</label
+                ><input id="lots" type="number" required min=".0001" step="any" />
+              </div>
+              <div>
+                <label for="limit">Loss limit</label
+                ><input id="limit" type="number" min="0.01" step="any" max="1000000000" required />
+              </div>
+            </div>
+            <div class="pair">
+              <div>
+                <label for="spread">Spread %</label
+                ><input id="spread" type="number" min="0" max="99" step="any" value="0" required />
+              </div>
+              <div id="unitsBox">
+                <label for="units">Units per lot</label
+                ><input id="units" type="number" min=".01" max="100000000" step="any" required />
+              </div>
+            </div>
+            <p id="terms" class="muted"></p>
+            <button id="loadPlan" class="primary wide" type="submit">
+              <i data-icon="rotate-ccw"></i>Load session
+            </button>
+            <p class="muted">
+              Historical prices · Simulated orders only. Loading replaces this workspace’s rehearsal.
+            </p>
+          </form>
+        </section>
+        <div class="stack">
+          <section class="panel paperChart">
+            <div class="bar">
+              <div>
+                <h2 id="name">Preparing replay…</h2>
+                <div id="source" class="muted"></div>
+              </div>
+              <span class="badge" id="state" role="status">Waiting</span>
+            </div>
+            <div class="readings" id="readings"></div>
+            <div id="trace">
+              <svg
+                viewBox="0 0 780 236"
+                role="img"
+                id="chart"
+                aria-label="Underlying opening prices through the current bar"
+              ></svg>
+            </div>
+            <div id="timebar"><progress id="progress" max="72"></progress><span id="stamp"></span></div>
+            <div class="actions controls">
+              <button id="play" class="primary" disabled>Play</button
+              ><button id="step" class="secondary" disabled>Step 5m</button>
+              <button id="event" class="secondary" disabled>Next event</button
+              ><button id="finish" class="secondary" disabled>Finish</button>
+              <div class="select">
+                <select id="speed" aria-label="Replay speed">
+                  <option value="1500">0.5×</option>
+                  <option value="750" selected>1×</option>
+                  <option value="250">3×</option>
+                </select>
+              </div>
+              <button id="flatten" class="secondary" disabled>Close paper trade</button>
+            </div>
+            <p id="dirty" hidden>Settings changed. Load the session to apply them.</p>
+          </section>
+          <section class="panel">
+            <div class="bar">
+              <h2>Activity</h2>
+              <button id="exportPaper" class="link" disabled>
+                <i data-icon="download"></i>Export CSV
+              </button>
+            </div>
+            <div class="scroll" id="activity"></div>
+            <div id="position"></div>
+          </section>
+        </div>
+      </div>
+      <div id="ledger" hidden>
+        <section class="panel ledgerTop">
+          <div class="actions">
+            <div class="select">
+              <select id="broker" aria-label="Broker">
+                <option value="zerodha">Zerodha · INR</option>
+                <option value="vantage_mt5">Vantage MT5 · USD</option>
+              </select>
+            </div>
+            <div class="select">
+              <select id="mode" aria-label="Ledger mode">
+                <option value="dry_run">Paper</option>
+                <option value="live">Live · read only</option>
+              </select>
+            </div>
+            <div class="select">
+              <select id="poll" aria-label="Auto refresh">
+                <option value="5">Every 5 sec</option>
+                <option value="15">Every 15 sec</option>
+                <option value="0">Manual</option>
+              </select>
+            </div>
+            <button id="refresh" class="secondary"><i data-icon="refresh-cw"></i>Refresh</button>
+            <span id="health" role="status" class="badge">Checking</span>
+          </div>
+          <p class="muted" id="context"></p>
+        </section>
+        <section id="connect" class="panel" hidden>
+          <h2>Connect a local ledger</h2>
+          <p>
+            Start the web app on the same computer as the CLI monitor. Use the same SQLite file for both.
+            Here is an example for a paper monitor.
+          </p>
+          <code>python app.py --monitor-db data/nifty-paper.sqlite3</code>
+          <p>
+            Keep the app on localhost. The dashboard only reads the selected ledger. Switching views or
+            closing this page leaves the monitor running.
+          </p>
+          <button id="how" class="secondary">Setup guide</button>
+        </section>
+        <div id="report" class="stack" hidden>
+          <section class="panel">
+            <div id="balance" class="readings"></div>
+            <div id="limits"></div>
+          </section>
+          <section class="panel">
+            <div class="bar"><h2>Open positions</h2></div>
+            <div id="positions" class="scroll"></div>
+            <div id="pending" class="scroll"></div>
+          </section>
+          <section class="panel">
+            <div class="bar">
+              <div class="tabs">
+                <button id="ordersTab" class="active">Orders</button
+                ><button id="dailyTab">Daily results</button>
+              </div>
+              <button id="exportLedger" class="link"><i data-icon="download"></i>Export CSV</button>
+            </div>
+            <div class="scroll" id="records"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <dialog id="guide">
+      <div class="bar">
+        <h2>Monitor guide</h2>
+        <button class="iconbtn bare" id="close" aria-label="Close"><i data-icon="x"></i></button>
+      </div>
+      <div class="instructions">
+        <h3>Paper replay</h3>
+        <p>
+          Choose an example or export a paper plan from Quant Lab. Load one date, then play, step or jump
+          to the next event. Times are IST. Each signal uses completed bars only. The chart shows the
+          underlying price at the start of each bar.
+        </p>
+        <p>
+          NIFTY buys the nearest at-the-money call or put using the archived lot size. The replay uses
+          the assumed spread, estimated fees and adverse slippage. Other symbols use the supplied lot
+          multiplier. A missing price can leave the outcome unknown. Stops win intrabar ties. The time
+          exit uses the 15:15 open.
+        </p>
+        <h3>Forward testing</h3>
+        <p>
+          Export a JSON plan in Quant Lab. Run the CLI monitor with broker data in paper mode. Use a
+          separate ledger per account. The README and AUTOMATION.md describe the broker settings.
+        </p>
+        <code
+          >python -m execution.cli --db data/nifty-paper.sqlite3 monitor --broker zerodha --plan
+          nifty.json</code
+        >
+        <h3>Broker ledger</h3>
+        <p>
+          Pass the same database to the web app with --monitor-db. A heartbeat older than 30 seconds is
+          stale. Orders show the latest 100 records. Daily results group realized P&amp;L by the entry
+          date. Check unresolved orders at the broker. No trading controls are exposed here.
+        </p>
+      </div>
+    </dialog>
+  </body>
+</html>

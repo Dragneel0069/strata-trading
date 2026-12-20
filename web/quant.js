@@ -766,7 +766,8 @@ $('paperPlan').onclick = () => {
  <div><label for="planSpread">Max spread %</label><input type="number" id="planSpread" min="0.001" max="99" step="any" placeholder="Optional"/></div></div>
  <p>Paper trading only. Downloading a plan starts no service and sends no orders.</p>
  <p class="warn" role="alert" id="planError"></p>
- <button type="submit" class="primary">Download JSON</button></form>`,
+ <div class="actions"><button type="submit" class="primary">Download JSON</button>
+ <button id="tryPaper" type="submit" class="secondary">Open in replay</button></div></form>`,
   );
   $('planForm').onsubmit = async (e) => {
     e.preventDefault();
@@ -783,6 +784,11 @@ $('paperPlan').onclick = () => {
       });
       const plan = await response.json();
       if (!response.ok || plan.paper_only !== true) throw Error(plan.error || 'Plan validation failed.');
+      if (e.submitter?.id === 'tryPaper') {
+        sessionStorage.setItem('strata.nextPlan', JSON.stringify(plan));
+        location.assign('/monitor');
+        return;
+      }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(
         new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' }),

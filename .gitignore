@@ -29,3 +29,8 @@ credentials.*
 Thumbs.db
 .vscode/
 .idea/
+
+# Local market refreshes and browser output
+data/kraken-cache.*
+browser-evidence/
+history_cache/
