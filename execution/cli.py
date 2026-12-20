@@ -12,6 +12,14 @@ from core.walkforward import option_bars_index, resolve_sl_tp_directional, resol
 
 from .brokers import VantageMT5Adapter, ZerodhaKiteAdapter, build_kite_option_symbol
 from .engine import ExecutionEngine, signal_from_bars
+from .kite_auth import (
+    check_session,
+    exchange_request_token,
+    list_nifty_expiries,
+    load_local_env,
+    login_url,
+    resolve_nifty_option,
+)
 from .ledger import TradeLedger
 from .models import ExecutionMode, OrderRequest, RiskLimits
 
@@ -219,6 +227,59 @@ def cmd_place_order(args) -> int:
         ledger.close()
 
 
+def cmd_kite_login(args) -> int:
+    """Interactive daily Kite session login using masked prompts (writes only to .gitignored .env if requested)."""
+    import getpass
+
+    api_key = os.getenv("KITE_API_KEY") or getpass.getpass("Kite API key (hidden): ").strip()
+    if not api_key:
+        raise SystemExit("API key is required.")
+    print("\n1. Open this URL in your browser and log in to Zerodha:")
+    print(f"   {login_url(api_key)}")
+    print("2. Copy the `request_token` value from the redirect URL query string.\n")
+    request_token = getpass.getpass("request_token (hidden): ").strip()
+    api_secret = getpass.getpass("Kite API secret (hidden): ").strip()
+    data = exchange_request_token(api_key, api_secret, request_token)
+    access_token = data["access_token"]
+    print(f"Authenticated cleanly. Login time: {data.get('login_time')}")
+    if args.save_env:
+        env_path = Path(args.save_env)
+        existing = {}
+        if env_path.is_file():
+            for raw in env_path.read_text(encoding="utf-8").splitlines():
+                if "=" in raw and not raw.lstrip().startswith("#"):
+                    k, v = raw.split("=", 1)
+                    existing[k.strip()] = v.strip()
+        existing["KITE_API_KEY"] = api_key
+        existing["KITE_ACCESS_TOKEN"] = access_token
+        content = "\n".join(f"{k}={v}" for k, v in existing.items()) + "\n"
+        env_path.write_text(content, encoding="utf-8")
+        print(f"Saved KITE_API_KEY and KITE_ACCESS_TOKEN to {env_path} (.gitignored).")
+    else:
+        print("Set in your current PowerShell session using masked Read-Host (do not paste in chat).")
+    return 0
+
+
+def cmd_kite_check(args) -> int:
+    api_key = os.getenv("KITE_API_KEY", "")
+    access_token = os.getenv("KITE_ACCESS_TOKEN", "")
+    info = check_session(api_key, access_token)
+    info["static_ip_confirmed"] = os.getenv("KITE_STATIC_IP_CONFIRMED") == "1"
+    print(json.dumps(info, indent=2))
+    return 0
+
+
+def cmd_kite_resolve(args) -> int:
+    if args.list_expiries:
+        print(json.dumps(list_nifty_expiries()[:12], indent=2))
+        return 0
+    if not args.expiry or args.strike is None or not args.side:
+        raise SystemExit("Provide --expiry, --strike, and --side (or --list-expiries).")
+    contract = resolve_nifty_option(args.expiry, args.strike, args.side)
+    print(json.dumps(contract, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Strata execution engine CLI (dry-run by default)")
     p.add_argument("--db", default=str(DEFAULT_DB), help="Path to SQLite trade ledger DB")
@@ -226,8 +287,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("status", help="Show ledger summary, open positions, and env readiness")
 
-    pk = sub.add_parser("kill", help="Activate persistent kill switch")
-    pk.add_argument("--reason", default="Manual kill switch triggered via CLI")
+    pkill = sub.add_parser("kill", help="Activate persistent kill switch")
+    pkill.add_argument("--reason", default="Manual kill switch triggered via CLI")
+
+    sub.add_parser("kite-check", help="Verify live Zerodha Kite session & margin (read-only)")
+
+    pkl = sub.add_parser("kite-login", help="Exchange daily Kite request_token using masked prompts")
+    pkl.add_argument("--save-env", default=".env", help="Path to .gitignored .env file (empty to skip)")
+
+    pkr = sub.add_parser("kite-resolve", help="Look up official NIFTY option symbol from public NFO master")
+    pkr.add_argument("--list-expiries", action="store_true")
+    pkr.add_argument("--expiry", default=None, help="YYYY-MM-DD")
+    pkr.add_argument("--strike", type=float, default=None)
+    pkr.add_argument("--side", default=None, choices=["CE", "PE"])
 
     sub.add_parser("reset-kill", help="Clear persistent kill switch")
 
@@ -264,6 +336,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    load_local_env(".env")
     args = build_parser().parse_args(argv)
     dispatch = {
         "status": cmd_status,
@@ -272,6 +345,9 @@ def main(argv=None) -> int:
         "demo-run": cmd_demo_run,
         "fetch-mt5": cmd_fetch_mt5,
         "order": cmd_place_order,
+        "kite-login": cmd_kite_login,
+        "kite-check": cmd_kite_check,
+        "kite-resolve": cmd_kite_resolve,
     }
     return dispatch[args.command](args)
 

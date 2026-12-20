@@ -231,5 +231,41 @@ class CLITests(unittest.TestCase):
                 ])
 
 
+class KiteAuthTests(unittest.TestCase):
+    def test_checksum_and_token_exchange(self):
+        import hashlib
+        from execution.kite_auth import check_session, compute_checksum, exchange_request_token, list_nifty_expiries, resolve_nifty_option
+
+        expected = hashlib.sha256(b"mykeyreqtokmysecret").hexdigest()
+        self.assertEqual(compute_checksum("mykey", "reqtok", "mysecret"), expected)
+
+        seen = {}
+        def fake_http(method, url, headers, data=None):
+            seen["url"] = url
+            seen["data"] = data
+            return {"status": "success", "data": {"access_token": "tok123", "login_time": "2026-12-20 09:00:00"}}
+
+        res = exchange_request_token("mykey", "mysecret", "reqtok", http_fn=fake_http)
+        self.assertEqual(res["access_token"], "tok123")
+        self.assertEqual(seen["data"]["checksum"], expected)
+
+        def fake_check(method, url, headers, data=None):
+            if url.endswith("/user/profile"):
+                return {"status": "success", "data": {"user_type": "individual", "exchanges": ["NSE", "NFO"], "products": ["MIS"], "order_types": ["LIMIT"]}}
+            return {"status": "success", "data": {"equity": {"available": {"cash": 100000, "live_balance": 100000}, "net": 100000}}}
+
+        info = check_session("mykey", "tok123", http_fn=fake_check)
+        self.assertTrue(info["ok"])
+        self.assertEqual(info["net_margin"], 100000)
+
+        sample = [
+            {"name": "NIFTY", "instrument_type": "CE", "expiry": "2026-12-22", "strike": "25600", "tradingsymbol": "NIFTY26D2225600CE", "instrument_token": "12345", "lot_size": "65", "tick_size": "0.05", "exchange": "NFO"},
+            {"name": "BANKNIFTY", "instrument_type": "CE", "expiry": "2026-12-29", "strike": "52000", "tradingsymbol": "BANKNIFTY26DEC52000CE", "instrument_token": "99999", "lot_size": "30", "tick_size": "0.05", "exchange": "NFO"},
+        ]
+        self.assertEqual(list_nifty_expiries(sample), ["2026-12-22"])
+        c = resolve_nifty_option("2026-12-22", 25600, "CE", instruments=sample)
+        self.assertEqual((c["tradingsymbol"], c["lot_size"], c["instrument_token"]), ("NIFTY26D2225600CE", 65, 12345))
+
+
 if __name__ == "__main__":
     unittest.main()
