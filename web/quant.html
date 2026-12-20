@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>Quant Lab · Strata</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/quant.css" />
+    <script type="module" src="/static/quant.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="/"><img src="/static/mark.svg" alt="" />Strata</a>
+        <nav aria-label="Research">
+          <a id="navtest" href="/backtest"><i data-icon="chart-candlestick"></i>Backtester</a>
+          <a href="/quant" class="active" aria-current="page"
+            ><i data-icon="flask-conical"></i>Quant Lab</a
+          >
+          <a href="/kraken"><i data-icon="activity"></i>Kraken replay</a>
+          <a class="studyNav" href="/static/intraday/report.html"
+            ><i data-icon="history"></i>5-minute study</a
+          >
+        </nav>
+        <div class="tools">
+          <span class="pill"><b></b>Backtests only</span><span class="divider"></span>
+          <button
+            id="help"
+            class="bare iconbtn"
+            aria-label="How Quant Lab works"
+            title="How Quant Lab works"
+          >
+            <i data-icon="circle-help"></i>
+          </button>
+          <a
+            href="/source.zip"
+            download
+            class="bare iconbtn"
+            title="Download backtester"
+            aria-label="Download backtester"
+            ><i data-icon="download"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main class="shell lab">
+      <div class="labtop">
+        <div>
+          <h1>Quant Lab</h1>
+          <p>Build a signal and test it against its individual rules.</p>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="saved">
+            <i data-icon="layers"></i>My strategies<span id="saveCount"></span>
+          </button>
+          <button class="secondary" id="save"><i data-icon="file-down"></i>Save setup</button>
+          <button class="primary" id="execute" form="builder" disabled>
+            <i data-icon="play"></i>Run backtest
+          </button>
+        </div>
+      </div>
+      <div id="problem" role="alert" hidden></div>
+      <form id="builder" inert>
+        <div class="filters panel">
+          <div>
+            <label for="market">Market</label>
+            <div class="select">
+              <select id="market">
+                <option value="NIFTY">NIFTY 50 options</option>
+                <optgroup label="Forex · spot">
+                  <option value="EURUSD">EUR/USD</option>
+                  <option value="GBPUSD">GBP/USD</option>
+                  <option value="AUDUSD">AUD/USD</option>
+                  <option value="NZDUSD">NZD/USD</option>
+                  <option value="USDJPY">USD/JPY</option>
+                  <option value="USDCHF">USD/CHF</option>
+                  <option value="USDCAD">USD/CAD</option>
+                  <option value="USDINR">USD/INR · partial</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+          <div><label for="start">From</label><input id="start" type="date" required /></div>
+          <div><label for="end">Through</label><input id="end" type="date" required /></div>
+          <div id="contracts">
+            <label for="expiry">Option expiry</label>
+            <div class="select">
+              <select id="expiry">
+                <option value="nearest">Nearest expiry</option>
+                <option value="mixed">Mixed expiries</option>
+              </select>
+            </div>
+          </div>
+          <div id="fx" hidden><label>Position</label><span>Long / short</span></div>
+          <div class="timing">
+            <span><i data-icon="clock-3"></i>5 min bars</span><span>Exit 15:15 IST</span>
+          </div>
+        </div>
+        <div class="desk">
+          <div class="config panel">
+            <div class="lineup">
+              <h2><i data-icon="workflow"></i>Strategy builder</h2>
+              <button
+                class="bare iconbtn"
+                type="button"
+                title="Reset setup"
+                aria-label="Reset setup"
+                id="reset"
+              >
+                <i data-icon="rotate-ccw"></i>
+              </button>
+            </div>
+            <div class="configBody">
+              <div>
+                <label for="template">Starting point</label>
+                <div class="select"><select id="template"></select></div>
+              </div>
+              <div id="ruleList"></div>
+              <button type="button" id="add">＋ Add a signal</button>
+              <div id="voteBox">
+                <label for="required">Entry rule</label>
+                <div class="select"><select id="required"></select></div>
+                <p class="hint" id="logic"></p>
+              </div>
+              <details id="more">
+                <summary>
+                  <i data-icon="sliders-horizontal"></i>Timing, costs &amp; risk<i
+                    data-icon="chevron-down"
+                  ></i>
+                </summary>
+                <div class="double">
+                  <div>
+                    <label for="first_entry">First entry · IST</label>
+                    <div class="select"><select id="first_entry"></select></div>
+                  </div>
+                  <div>
+                    <label for="last_entry">Last entry · IST</label>
+                    <div class="select"><select id="last_entry"></select></div>
+                  </div>
+                  <div>
+                    <label for="slip">Cost per side · bp</label
+                    ><input type="number" id="slip" min="0" max="100" step="any" required />
+                  </div>
+                  <div>
+                    <label for="halt">Drawdown halt %</label
+                    ><input type="number" id="halt" min="0" max="100" step="any" required />
+                  </div>
+                </div>
+                <p class="hint" id="assumptions"></p>
+              </details>
+              <button class="primary wide" type="submit" id="runAgain" disabled>
+                <i data-icon="play"></i>Run backtest
+              </button>
+            </div>
+          </div>
+          <div class="output" id="output">
+            <div id="busy" class="panel" role="status">Loading five-minute archive…</div>
+            <div id="changed" hidden>
+              Settings changed. Run the backtest to update results.
+              <button type="button" id="revert" class="link">Restore</button>
+            </div>
+            <div id="last" hidden>
+              <section class="panel analysis">
+                <div class="lineup">
+                  <div>
+                    <h2 id="title"></h2>
+                    <p class="hint" id="context"></p>
+                  </div>
+                  <div class="segment" id="metric">
+                    <button class="active" type="button" data-mode="equity">Equity</button
+                    ><button type="button" data-mode="drawdown">Drawdown</button>
+                  </div>
+                </div>
+                <div id="stats"></div>
+                <div id="figure">
+                  <svg id="equity" role="img" aria-label="End-of-session account balance"></svg>
+                  <div id="hover" hidden></div>
+                </div>
+                <div id="keys"></div>
+                <div id="coverage" class="hint"></div>
+              </section>
+              <section class="panel comparison">
+                <div class="lineup">
+                  <h2>Strategy comparison</h2>
+                  <button type="button" id="exportResults" class="link">
+                    <i data-icon="download"></i>CSV
+                  </button>
+                </div>
+                <div class="pan">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Strategy</th>
+                        <th>Trades</th>
+                        <th>Unpriced</th>
+                        <th>Win rate</th>
+                        <th>Max DD</th>
+                        <th>Net P&amp;L</th>
+                        <th>Return</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                  </table>
+                </div>
+              </section>
+              <section class="panel log">
+                <div class="lineup">
+                  <h2>Signal log</h2>
+                  <div class="actions">
+                    <div class="select">
+                      <select id="filter" aria-label="Filter signal log">
+                        <option value="all">All signals</option>
+                        <option value="filled">Filled</option>
+                        <option value="unpriced">Unpriced</option>
+                        <option value="fallback">Alternate expiry</option>
+                      </select>
+                    </div>
+                    <button type="button" class="link" id="exportTrades">
+                      <i data-icon="download"></i>CSV
+                    </button>
+                  </div>
+                </div>
+                <div class="pan">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Trade</th>
+                        <th>Entry</th>
+                        <th>Exit</th>
+                        <th>Entry price</th>
+                        <th>Exit price</th>
+                        <th>Net P&amp;L</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="ledger"></tbody>
+                  </table>
+                </div>
+                <div class="lineup pager">
+                  <span id="count"></span>
+                  <div class="actions">
+                    <button type="button" class="secondary small" id="prev">Previous</button
+                    ><button type="button" class="secondary small" id="next">Next</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </form>
+      <footer>
+        Historical simulations only · <button id="method" class="link">Data &amp; assumptions</button> ·
+        <a class="link" href="/static/intraday/report.html">Original study</a>
+      </footer>
+    </main>
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <div class="lineup">
+        <h2 id="modalTitle"></h2>
+        <button class="iconbtn bare" id="closeModal" aria-label="Close"><i data-icon="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>

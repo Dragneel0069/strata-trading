@@ -1,0 +1,135 @@
+﻿market,strategy,day,status,bar_start_ist,signal_close,entry_bar_ist,exit_bar_ist,direction,expiry,strike,nse_token,price_source,entry_raw,exit_raw,entry_trade_ist,exit_trade_ist,units,model_entry,model_exit,gross,fees,total_cost,net,stress_net,net_after_20pct_halt,currency
+NIFTY,Opening range breakout,2026-09-23,both missing,10:45,23416.7,10:50,15:15,CE,2026-09-29,23400,73927,,,,,,,,,,,,,,,INR
+NIFTY,Opening range breakout,2026-09-24,both missing,11:50,23204.5,11:55,15:15,PE,2026-09-29,23200,73911,,,,,,,,,,,,,,,INR
+NIFTY,Opening range breakout,2026-09-25,both missing,14:00,23152.3,14:05,15:15,CE,2026-09-29,23150,73908,,,,,,,,,,,,,,,INR
+NIFTY,Opening range breakout,2026-09-28,both missing,09:30,22893.25,09:35,15:15,PE,2026-09-29,22900,73900,,,,,,,,,,,,,,,INR
+NIFTY,Opening range breakout,2026-09-29,both missing,09:30,22619.75,09:35,15:15,PE,2026-09-29,22600,73888,,,,,,,,,,,,,,,INR
+NIFTY,Opening range breakout,2026-09-30,both missing,10:05,22739.0,10:10,15:15,CE,2026-10-06,22750,40712,,,,,,,,,,,,,,,INR
+NIFTY,Opening range breakout,2026-10-01,both missing,10:00,22599.55,10:05,15:15,CE,2026-10-06,22600,40701,,,,,,,,,,,,,,,INR
+NIFTY,EMA crossover,2026-09-23,both missing,10:15,23393.25,10:20,15:15,PE,2026-09-29,23400,73928,,,,,,,,,,,,,,,INR
+NIFTY,EMA crossover,2026-09-24,both missing,10:15,23220.5,10:20,15:15,PE,2026-09-29,23200,73911,,,,,,,,,,,,,,,INR
+NIFTY,EMA crossover,2026-09-25,both missing,10:15,23097.8,10:20,15:15,CE,2026-09-29,23100,73906,,,,,,,,,,,,,,,INR
+NIFTY,EMA crossover,2026-09-28,both missing,10:15,22851.5,10:20,15:15,PE,2026-09-29,22850,73898,,,,,,,,,,,,,,,INR
+NIFTY,EMA crossover,2026-09-29,both missing,10:15,22585.6,10:20,15:15,PE,2026-09-29,22600,73888,,,,,,,,,,,,,,,INR
+NIFTY,EMA crossover,2026-09-30,both missing,10:15,22757.95,10:20,15:15,CE,2026-10-06,22750,40712,,,,,,,,,,,,,,,INR
+NIFTY,EMA crossover,2026-10-01,both missing,10:15,22568.75,10:20,15:15,CE,2026-10-06,22550,40699,,,,,,,,,,,,,,,INR
+NIFTY,EMA crossover,2026-11-30,missing entry,10:15,25811.25,10:20,15:15,PE,2026-12-01,25800,47846,ticks,,31.9,,15:15:00,,,,,,,,,,INR
+NIFTY,EMA crossover,2026-12-07,missing entry,10:15,25718.85,10:20,15:15,PE,2026-12-08,25700,42751,ticks,,31.95,,15:15:01,,,,,,,,,,INR
+NIFTY,RSI reversal,2026-09-23,both missing,10:35,23410.2,10:40,15:15,PE,2026-09-29,23400,73928,,,,,,,,,,,,,,,INR
+NIFTY,RSI reversal,2026-09-24,both missing,12:30,23175.45,12:35,15:15,CE,2026-09-29,23200,73910,,,,,,,,,,,,,,,INR
+NIFTY,RSI reversal,2026-09-25,both missing,11:15,23095.45,11:20,15:15,PE,2026-09-29,23100,73907,,,,,,,,,,,,,,,INR
+NIFTY,RSI reversal,2026-09-28,both missing,10:20,22838.2,10:25,15:15,CE,2026-09-29,22850,73897,,,,,,,,,,,,,,,INR
+NIFTY,RSI reversal,2026-09-29,both missing,11:10,22683.75,11:15,15:15,PE,2026-09-29,22700,73892,,,,,,,,,,,,,,,INR
+NIFTY,RSI reversal,2026-09-30,both missing,10:20,22759.25,10:25,15:15,PE,2026-10-06,22750,40714,,,,,,,,,,,,,,,INR
+NIFTY,RSI reversal,2026-10-01,both missing,12:15,22501.05,12:20,15:15,CE,2026-10-06,22500,40697,,,,,,,,,,,,,,,INR
+NIFTY,Donchian breakout,2026-09-23,both missing,10:15,23393.25,10:20,15:15,CE,2026-09-29,23400,73927,,,,,,,,,,,,,,,INR
+NIFTY,Donchian breakout,2026-09-24,both missing,11:15,23243.15,11:20,15:15,CE,2026-09-29,23250,73921,,,,,,,,,,,,,,,INR
+NIFTY,Donchian breakout,2026-09-25,both missing,12:00,23066.65,12:05,15:15,PE,2026-09-29,23050,73905,,,,,,,,,,,,,,,INR
+NIFTY,Donchian breakout,2026-09-28,both missing,10:05,22852.0,10:10,15:15,PE,2026-09-29,22850,73898,,,,,,,,,,,,,,,INR
+NIFTY,Donchian breakout,2026-09-29,both missing,10:55,22617.05,11:00,15:15,CE,2026-09-29,22600,73887,,,,,,,,,,,,,,,INR
+NIFTY,Donchian breakout,2026-09-30,both missing,10:05,22739.0,10:10,15:15,CE,2026-10-06,22750,40712,,,,,,,,,,,,,,,INR
+NIFTY,Donchian breakout,2026-10-01,both missing,11:05,22535.15,11:10,15:15,PE,2026-10-06,22550,40700,,,,,,,,,,,,,,,INR
+NIFTY,MACD crossover,2026-09-23,both missing,10:35,23410.2,10:40,15:15,CE,2026-09-29,23400,73927,,,,,,,,,,,,,,,INR
+NIFTY,MACD crossover,2026-09-24,both missing,10:35,23230.35,10:40,15:15,CE,2026-09-29,23250,73921,,,,,,,,,,,,,,,INR
+NIFTY,MACD crossover,2026-09-25,both missing,10:35,23070.4,10:40,15:15,PE,2026-09-29,23050,73905,,,,,,,,,,,,,,,INR
+NIFTY,MACD crossover,2026-09-28,both missing,10:35,22830.55,10:40,15:15,CE,2026-09-29,22850,73897,,,,,,,,,,,,,,,INR
+NIFTY,MACD crossover,2026-09-29,both missing,10:35,22595.5,10:40,15:15,CE,2026-09-29,22600,73887,,,,,,,,,,,,,,,INR
+NIFTY,MACD crossover,2026-09-30,both missing,10:35,22723.75,10:40,15:15,PE,2026-10-06,22700,40711,,,,,,,,,,,,,,,INR
+NIFTY,MACD crossover,2026-10-01,both missing,10:35,22580.95,10:40,15:15,CE,2026-10-06,22600,40701,,,,,,,,,,,,,,,INR
+NIFTY,Supertrend,2026-09-23,both missing,10:00,23376.65,10:05,15:15,PE,2026-09-29,23400,73928,,,,,,,,,,,,,,,INR
+NIFTY,Supertrend,2026-09-24,both missing,10:00,23235.65,10:05,15:15,CE,2026-09-29,23250,73921,,,,,,,,,,,,,,,INR
+NIFTY,Supertrend,2026-09-25,both missing,10:00,23080.75,10:05,15:15,CE,2026-09-29,23100,73906,,,,,,,,,,,,,,,INR
+NIFTY,Supertrend,2026-09-28,both missing,10:00,22872.85,10:05,15:15,CE,2026-09-29,22850,73897,,,,,,,,,,,,,,,INR
+NIFTY,Supertrend,2026-09-29,both missing,10:00,22590.5,10:05,15:15,PE,2026-09-29,22600,73888,,,,,,,,,,,,,,,INR
+NIFTY,Supertrend,2026-09-30,both missing,10:00,22730.1,10:05,15:15,CE,2026-10-06,22750,40712,,,,,,,,,,,,,,,INR
+NIFTY,Supertrend,2026-10-01,both missing,10:00,22599.55,10:05,15:15,CE,2026-10-06,22600,40701,,,,,,,,,,,,,,,INR
+NIFTY,Bollinger reversion,2026-09-23,both missing,10:35,23410.2,10:40,15:15,PE,2026-09-29,23400,73928,,,,,,,,,,,,,,,INR
+NIFTY,Bollinger reversion,2026-09-24,both missing,12:25,23187.85,12:30,15:15,CE,2026-09-29,23200,73910,,,,,,,,,,,,,,,INR
+NIFTY,Bollinger reversion,2026-09-25,both missing,12:40,23057.0,12:45,15:15,CE,2026-09-29,23050,73904,,,,,,,,,,,,,,,INR
+NIFTY,Bollinger reversion,2026-09-28,both missing,11:40,22842.05,11:45,15:15,PE,2026-09-29,22850,73898,,,,,,,,,,,,,,,INR
+NIFTY,Bollinger reversion,2026-09-29,both missing,11:10,22683.75,11:15,15:15,PE,2026-09-29,22700,73892,,,,,,,,,,,,,,,INR
+NIFTY,Bollinger reversion,2026-09-30,both missing,10:55,22687.9,11:00,15:15,CE,2026-10-06,22700,40710,,,,,,,,,,,,,,,INR
+NIFTY,Bollinger reversion,2026-10-01,both missing,11:05,22535.15,11:10,15:15,CE,2026-10-06,22550,40699,,,,,,,,,,,,,,,INR
+NIFTY,Rate of change,2026-09-23,both missing,10:15,23393.25,10:20,15:15,CE,2026-09-29,23400,73927,,,,,,,,,,,,,,,INR
+NIFTY,Rate of change,2026-09-24,both missing,09:50,23218.45,09:55,15:15,PE,2026-09-29,23200,73911,,,,,,,,,,,,,,,INR
+NIFTY,Rate of change,2026-09-25,both missing,09:50,23046.7,09:55,15:15,PE,2026-09-29,23050,73905,,,,,,,,,,,,,,,INR
+NIFTY,Rate of change,2026-09-28,both missing,09:40,22857.4,09:45,15:15,PE,2026-09-29,22850,73898,,,,,,,,,,,,,,,INR
+NIFTY,Rate of change,2026-09-29,both missing,09:40,22613.4,09:45,15:15,PE,2026-09-29,22600,73888,,,,,,,,,,,,,,,INR
+NIFTY,Rate of change,2026-09-30,both missing,10:00,22730.1,10:05,15:15,CE,2026-10-06,22750,40712,,,,,,,,,,,,,,,INR
+NIFTY,Rate of change,2026-10-01,both missing,09:45,22558.5,09:50,15:15,CE,2026-10-06,22550,40699,,,,,,,,,,,,,,,INR
+NIFTY,Regression trend,2026-09-23,both missing,10:35,23410.2,10:40,15:15,CE,2026-09-29,23400,73927,,,,,,,,,,,,,,,INR
+NIFTY,Regression trend,2026-09-24,both missing,10:20,23209.7,10:25,15:15,PE,2026-09-29,23200,73911,,,,,,,,,,,,,,,INR
+NIFTY,Regression trend,2026-09-25,both missing,10:55,23063.8,11:00,15:15,PE,2026-09-29,23050,73905,,,,,,,,,,,,,,,INR
+NIFTY,Regression trend,2026-09-28,both missing,10:10,22865.4,10:15,15:15,PE,2026-09-29,22850,73898,,,,,,,,,,,,,,,INR
+NIFTY,Regression trend,2026-09-29,both missing,10:10,22578.75,10:15,15:15,PE,2026-09-29,22600,73888,,,,,,,,,,,,,,,INR
+NIFTY,Regression trend,2026-09-30,both missing,10:20,22759.25,10:25,15:15,CE,2026-10-06,22750,40712,,,,,,,,,,,,,,,INR
+NIFTY,Regression trend,2026-10-01,both missing,10:15,22568.75,10:20,15:15,CE,2026-10-06,22550,40699,,,,,,,,,,,,,,,INR
+NIFTY,CUSUM momentum,2026-09-23,both missing,11:10,23435.95,11:15,15:15,CE,2026-09-29,23450,73964,,,,,,,,,,,,,,,INR
+NIFTY,CUSUM momentum,2026-09-24,both missing,12:30,23175.45,12:35,15:15,PE,2026-09-29,23200,73911,,,,,,,,,,,,,,,INR
+NIFTY,CUSUM momentum,2026-09-25,both missing,12:40,23057.0,12:45,15:15,PE,2026-09-29,23050,73905,,,,,,,,,,,,,,,INR
+NIFTY,CUSUM momentum,2026-09-28,both missing,11:40,22842.05,11:45,15:15,CE,2026-09-29,22850,73897,,,,,,,,,,,,,,,INR
+NIFTY,CUSUM momentum,2026-09-29,both missing,11:10,22683.75,11:15,15:15,CE,2026-09-29,22700,73891,,,,,,,,,,,,,,,INR
+NIFTY,CUSUM momentum,2026-09-30,both missing,10:30,22713.8,10:35,15:15,PE,2026-10-06,22700,40711,,,,,,,,,,,,,,,INR
+NIFTY,CUSUM momentum,2026-10-01,both missing,12:15,22501.05,12:20,15:15,PE,2026-10-06,22500,40698,,,,,,,,,,,,,,,INR
+NIFTY,Sweep reversal,2026-09-23,both missing,09:25,23367.85,09:30,15:15,PE,2026-09-29,23350,73926,,,,,,,,,,,,,,,INR
+NIFTY,Sweep reversal,2026-09-24,both missing,10:30,23228.15,10:35,15:15,CE,2026-09-29,23250,73921,,,,,,,,,,,,,,,INR
+NIFTY,Sweep reversal,2026-09-25,both missing,09:35,23077.55,09:40,15:15,PE,2026-09-29,23100,73907,,,,,,,,,,,,,,,INR
+NIFTY,Sweep reversal,2026-09-28,both missing,09:45,22874.75,09:50,15:15,CE,2026-09-29,22850,73897,,,,,,,,,,,,,,,INR
+NIFTY,Sweep reversal,2026-09-29,both missing,10:00,22590.5,10:05,15:15,PE,2026-09-29,22600,73888,,,,,,,,,,,,,,,INR
+NIFTY,Sweep reversal,2026-09-30,both missing,09:30,22690.0,09:35,15:15,PE,2026-10-06,22700,40711,,,,,,,,,,,,,,,INR
+NIFTY,Sweep reversal,2026-10-01,both missing,09:35,22564.5,09:40,15:15,CE,2026-10-06,22550,40699,,,,,,,,,,,,,,,INR
+NIFTY,Sweep continuation,2026-09-23,both missing,10:35,23410.2,10:40,15:15,CE,2026-09-29,23400,73927,,,,,,,,,,,,,,,INR
+NIFTY,Sweep continuation,2026-09-24,both missing,10:50,23237.05,10:55,15:15,CE,2026-09-29,23250,73921,,,,,,,,,,,,,,,INR
+NIFTY,Sweep continuation,2026-09-25,both missing,10:00,23080.75,10:05,15:15,CE,2026-09-29,23100,73906,,,,,,,,,,,,,,,INR
+NIFTY,Sweep continuation,2026-09-28,both missing,10:20,22838.2,10:25,15:15,PE,2026-09-29,22850,73898,,,,,,,,,,,,,,,INR
+NIFTY,Sweep continuation,2026-09-29,both missing,10:25,22600.3,10:30,15:15,CE,2026-09-29,22600,73887,,,,,,,,,,,,,,,INR
+NIFTY,Sweep continuation,2026-09-30,both missing,11:55,22737.1,12:00,15:15,CE,2026-10-06,22750,40712,,,,,,,,,,,,,,,INR
+NIFTY,Sweep continuation,2026-10-01,both missing,12:20,22485.7,12:25,15:15,PE,2026-10-06,22500,40698,,,,,,,,,,,,,,,INR
+NIFTY,Structure break and retest,2026-09-24,both missing,12:30,23175.45,12:35,15:15,PE,2026-09-29,23200,73911,,,,,,,,,,,,,,,INR
+NIFTY,Structure break and retest,2026-09-28,both missing,11:20,22810.6,11:25,15:15,PE,2026-09-29,22800,73896,,,,,,,,,,,,,,,INR
+NIFTY,Structure break and retest,2026-10-01,both missing,13:45,22282.95,13:50,15:15,PE,2026-10-06,22300,40681,,,,,,,,,,,,,,,INR
+NIFTY,Fair value gap retest,2026-09-23,both missing,09:35,23369.75,09:40,15:15,PE,2026-09-29,23350,73926,,,,,,,,,,,,,,,INR
+NIFTY,Fair value gap retest,2026-09-24,both missing,09:50,23218.45,09:55,15:15,PE,2026-09-29,23200,73911,,,,,,,,,,,,,,,INR
+NIFTY,Fair value gap retest,2026-09-25,both missing,10:15,23097.8,10:20,15:15,CE,2026-09-29,23100,73906,,,,,,,,,,,,,,,INR
+NIFTY,Fair value gap retest,2026-09-28,both missing,09:50,22871.2,09:55,15:15,PE,2026-09-29,22850,73898,,,,,,,,,,,,,,,INR
+NIFTY,Fair value gap retest,2026-09-29,both missing,09:40,22613.4,09:45,15:15,PE,2026-09-29,22600,73888,,,,,,,,,,,,,,,INR
+NIFTY,Fair value gap retest,2026-09-30,both missing,10:25,22758.1,10:30,15:15,CE,2026-10-06,22750,40712,,,,,,,,,,,,,,,INR
+NIFTY,Fair value gap retest,2026-10-01,both missing,10:50,22556.95,10:55,15:15,PE,2026-10-06,22550,40700,,,,,,,,,,,,,,,INR
+NIFTY,Order block retest,2026-09-24,both missing,11:00,23233.1,11:05,15:15,CE,2026-09-29,23250,73921,,,,,,,,,,,,,,,INR
+NIFTY,Order block retest,2026-09-25,both missing,12:10,23081.95,12:15,15:15,PE,2026-09-29,23100,73907,,,,,,,,,,,,,,,INR
+NIFTY,Order block retest,2026-09-28,both missing,10:10,22865.4,10:15,15:15,PE,2026-09-29,22850,73898,,,,,,,,,,,,,,,INR
+NIFTY,Order block retest,2026-09-29,both missing,10:45,22603.3,10:50,15:15,CE,2026-09-29,22600,73887,,,,,,,,,,,,,,,INR
+NIFTY,Order block retest,2026-09-30,both missing,11:20,22681.05,11:25,15:15,PE,2026-10-06,22700,40711,,,,,,,,,,,,,,,INR
+NIFTY,Order block retest,2026-10-01,both missing,10:30,22579.55,10:35,15:15,CE,2026-10-06,22600,40701,,,,,,,,,,,,,,,INR
+NIFTY,Order block retest,2026-12-07,missing entry,10:15,25718.85,10:20,15:15,PE,2026-12-08,25700,42751,ticks,,31.95,,15:15:01,,,,,,,,,,INR
+NIFTY,NR7 expansion,2026-09-23,both missing,10:35,23410.2,10:40,15:15,CE,2026-09-29,23400,73927,,,,,,,,,,,,,,,INR
+NIFTY,NR7 expansion,2026-09-24,both missing,10:00,23235.65,10:05,15:15,CE,2026-09-29,23250,73921,,,,,,,,,,,,,,,INR
+NIFTY,NR7 expansion,2026-09-25,both missing,09:50,23046.7,09:55,15:15,PE,2026-09-29,23050,73905,,,,,,,,,,,,,,,INR
+NIFTY,NR7 expansion,2026-09-28,both missing,11:10,22820.7,11:15,15:15,PE,2026-09-29,22800,73896,,,,,,,,,,,,,,,INR
+NIFTY,NR7 expansion,2026-09-29,both missing,10:25,22600.3,10:30,15:15,CE,2026-09-29,22600,73887,,,,,,,,,,,,,,,INR
+NIFTY,NR7 expansion,2026-09-30,both missing,10:55,22687.9,11:00,15:15,PE,2026-10-06,22700,40711,,,,,,,,,,,,,,,INR
+NIFTY,NR7 expansion,2026-10-01,both missing,10:20,22560.55,10:25,15:15,PE,2026-10-06,22550,40700,,,,,,,,,,,,,,,INR
+NIFTY,Volatility squeeze,2026-09-24,both missing,12:05,23205.85,12:10,15:15,PE,2026-09-29,23200,73911,,,,,,,,,,,,,,,INR
+NIFTY,Volatility squeeze,2026-09-25,both missing,12:45,23048.75,12:50,15:15,PE,2026-09-29,23050,73905,,,,,,,,,,,,,,,INR
+NIFTY,Volatility squeeze,2026-09-28,both missing,14:20,22797.65,14:25,15:15,PE,2026-09-29,22800,73896,,,,,,,,,,,,,,,INR
+NIFTY,Volatility squeeze,2026-10-01,both missing,11:30,22544.15,11:35,15:15,CE,2026-10-06,22550,40699,,,,,,,,,,,,,,,INR
+NIFTY,ADX pullback,2026-09-23,both missing,12:55,23453.0,13:00,15:15,CE,2026-09-29,23450,73964,,,,,,,,,,,,,,,INR
+NIFTY,ADX pullback,2026-09-24,both missing,13:15,23179.55,13:20,15:15,PE,2026-09-29,23200,73911,,,,,,,,,,,,,,,INR
+NIFTY,ADX pullback,2026-09-28,both missing,11:30,22825.75,11:35,15:15,PE,2026-09-29,22850,73898,,,,,,,,,,,,,,,INR
+NIFTY,ADX pullback,2026-09-29,both missing,12:55,22687.65,13:00,15:15,CE,2026-09-29,22700,73891,,,,,,,,,,,,,,,INR
+NIFTY,ADX pullback,2026-09-30,both missing,13:30,22777.5,13:35,15:15,CE,2026-10-06,22800,40715,,,,,,,,,,,,,,,INR
+NIFTY,ADX pullback,2026-10-01,both missing,14:15,22274.6,14:20,15:15,PE,2026-10-06,22250,40678,,,,,,,,,,,,,,,INR
+NIFTY,Bullish control,2026-09-23,both missing,09:15,23406.35,09:20,15:15,CE,2026-09-29,23400,73927,,,,,,,,,,,,,,,INR
+NIFTY,Bullish control,2026-09-24,both missing,09:15,23227.0,09:20,15:15,CE,2026-09-29,23250,73921,,,,,,,,,,,,,,,INR
+NIFTY,Bullish control,2026-09-25,both missing,09:15,23074.3,09:20,15:15,CE,2026-09-29,23050,73904,,,,,,,,,,,,,,,INR
+NIFTY,Bullish control,2026-09-28,both missing,09:15,22949.5,09:20,15:15,CE,2026-09-29,22950,73901,,,,,,,,,,,,,,,INR
+NIFTY,Bullish control,2026-09-29,both missing,09:15,22683.75,09:20,15:15,CE,2026-09-29,22700,73891,,,,,,,,,,,,,,,INR
+NIFTY,Bullish control,2026-09-30,both missing,09:15,22702.7,09:20,15:15,CE,2026-10-06,22700,40710,,,,,,,,,,,,,,,INR
+NIFTY,Bullish control,2026-10-01,both missing,09:15,22556.05,09:20,15:15,CE,2026-10-06,22550,40699,,,,,,,,,,,,,,,INR
+NIFTY,Bearish control,2026-09-23,both missing,09:15,23406.35,09:20,15:15,PE,2026-09-29,23400,73928,,,,,,,,,,,,,,,INR
+NIFTY,Bearish control,2026-09-24,both missing,09:15,23227.0,09:20,15:15,PE,2026-09-29,23250,73922,,,,,,,,,,,,,,,INR
+NIFTY,Bearish control,2026-09-25,both missing,09:15,23074.3,09:20,15:15,PE,2026-09-29,23050,73905,,,,,,,,,,,,,,,INR
+NIFTY,Bearish control,2026-09-28,both missing,09:15,22949.5,09:20,15:15,PE,2026-09-29,22950,73902,,,,,,,,,,,,,,,INR
+NIFTY,Bearish control,2026-09-29,both missing,09:15,22683.75,09:20,15:15,PE,2026-09-29,22700,73892,,,,,,,,,,,,,,,INR
+NIFTY,Bearish control,2026-09-30,both missing,09:15,22702.7,09:20,15:15,PE,2026-10-06,22700,40711,,,,,,,,,,,,,,,INR
+NIFTY,Bearish control,2026-10-01,both missing,09:15,22556.05,09:20,15:15,PE,2026-10-06,22550,40700,,,,,,,,,,,,,,,INR

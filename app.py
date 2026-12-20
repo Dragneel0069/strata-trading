@@ -1,0 +1,336 @@
+"""Strata historical strategy backtester."""
+
+import argparse
+import io
+import threading
+import time
+from collections import OrderedDict
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from uuid import uuid4
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from fastapi import Depends, FastAPI, Header, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from core import kraken, nifty_data, quant
+from core.engine import Settings, simulate
+from core.feeds import SYMBOLS, availability, history, read_csv
+from core.strategies import PRICE_STRATEGIES, PriceStrategy
+
+ROOT = Path(__file__).resolve().parent
+
+
+@dataclass
+class Session:
+    runs: OrderedDict = field(default_factory=OrderedDict)
+    rows: list = field(default_factory=list)
+    lock: object = field(default_factory=threading.RLock)
+    accessed: float = field(default_factory=time.monotonic)
+
+
+sessions = {}
+sessions_lock = threading.Lock()
+
+
+def session(x_workspace: str = Header(pattern=r"^[a-f0-9]{32}$")):
+    with sessions_lock:
+        now = time.monotonic()
+        for key, item in list(sessions.items()):
+            if now - item.accessed > 7200:
+                del sessions[key]
+        if x_workspace not in sessions and len(sessions) >= 32:
+            raise ValueError("This local server is at session capacity.")
+        obj = sessions.setdefault(x_workspace, Session())
+        obj.accessed = now
+        return obj
+
+
+@asynccontextmanager
+async def lifespan(_):
+    def warm():
+        try:
+            history(Settings())
+        except Exception:
+            pass
+
+    threading.Thread(target=warm, daemon=True).start()
+    yield
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=ROOT / "web"), name="static")
+
+
+@app.middleware("http")
+async def headers(request: Request, call_next):
+    if request.method == "POST" and int(request.headers.get("content-length", "0")) > 12_000_000:
+        return JSONResponse({"error": "Upload a smaller file."}, status_code=413)
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(_, exc):
+    err = exc.errors()[0]
+    name = str(err["loc"][-1]).replace("_", " ").title()
+    return JSONResponse(
+        {
+            "error": (name + " · " if name not in ("Body", "Config") else "")
+            + err["msg"].replace("Value error, ", "")
+        },
+        422,
+    )
+
+
+@app.exception_handler(ValueError)
+async def bad_value(_, exc):
+    return JSONResponse({"error": str(exc)}, 400)
+
+
+@app.get("/")
+@app.get("/backtest")
+def page():
+    return FileResponse(ROOT / "web" / "index.html")
+
+
+@app.get("/quant")
+def quant_page():
+    return FileResponse(ROOT / "web" / "quant.html")
+
+
+@app.get("/api/quant")
+def quant_options():
+    return quant.options()
+
+
+@app.post("/api/quant")
+def quant_run(config: quant.LabConfig, obj: Session = Depends(session)):
+    with obj.lock:
+        return quant.evaluate(config)
+
+
+@app.get("/kraken")
+def kraken_replay():
+    return FileResponse(ROOT / "web" / "kraken.html")
+
+
+@app.get("/api/kraken")
+def kraken_info():
+    return kraken.info()
+
+
+@app.post("/api/kraken")
+def kraken_run(config: kraken.Replay, obj: Session = Depends(session)):
+    with obj.lock:
+        return kraken.run(config)
+
+
+@app.post("/api/kraken/refresh")
+def kraken_check(obj: Session = Depends(session)):
+    with obj.lock:
+        return kraken.refresh()
+
+
+@app.get("/source.zip")
+def download():
+    buf = io.BytesIO()
+    with ZipFile(buf, "w", ZIP_DEFLATED) as z:
+        for mask in (
+            "app.py",
+            "requirements*.txt",
+            "README.md",
+            "core/*.py",
+            "tests/*.py",
+            "web/*",
+            "web/intraday/*",
+            "data/entries.csv.gz",
+            "data/kraken-xau.json.gz",
+            "examples/*.csv",
+            "LICENSES/*",
+        ):
+            for path in sorted(ROOT.glob(mask)):
+                if path.is_file() and not path.name.startswith("."):
+                    z.write(path, "Strata/" + path.relative_to(ROOT).as_posix())
+    return Response(
+        buf.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="Strata.zip"'},
+    )
+
+
+def run_list(obj):
+    return [
+        dict(id=k, config=v[0].model_dump(mode="json"), name=v[2], pct=v[3], at=v[4])
+        for k, v in reversed(obj.runs.items())
+    ]
+
+
+@app.get("/api/init")
+def init(obj: Session = Depends(session)):
+    with obj.lock:
+        return dict(
+            defaults=nifty_data.options_init()["defaults"],
+            options=nifty_data.options_init(),
+            cash=Settings().model_dump(mode="json"),
+            symbols=SYMBOLS,
+            ready=availability(),
+            cached=(ROOT / "history_cache").exists(),
+            runs=run_list(obj),
+            csv=csv_info(obj),
+        )
+
+
+@app.get("/api/nifty/example")
+def example():
+    return FileResponse(
+        ROOT / "examples" / "nifty.csv", filename="nifty-example.csv", media_type="text/csv"
+    )
+
+
+@app.get("/api/nifty/contracts")
+def contracts(obj: Session = Depends(session)):
+    if not availability()["kite"]:
+        raise ValueError("Enable Kite locally to load current NFO instruments.")
+    return nifty_data.kite_contracts(datetime.now(nifty_data.IST).date())
+
+
+def csv_info(obj):
+    if not obj.rows:
+        return None
+    r = obj.rows
+    if isinstance(r[0], nifty_data.Frame):
+        return nifty_data.csv_info(r)
+    return dict(
+        start=r[0].t[:10],
+        end=r[-1].t[:10],
+        count=len(r),
+        depth=r[0].bid_size is not None,
+        flow=all(b.buy is not None for b in r),
+    )
+
+
+class Upload(BaseModel):
+    text: str
+    nifty: bool = False
+
+
+@app.post("/api/import")
+def load_csv(upload: Upload, obj: Session = Depends(session)):
+    with obj.lock:
+        obj.rows = nifty_data.parse_csv(upload.text) if upload.nifty else read_csv(upload.text)
+        return csv_info(obj)
+
+
+def load(cfg, obj):
+    try:
+        return history(cfg, obj.rows)
+    except (KeyError, IndexError, TypeError, AttributeError, OverflowError):
+        raise ValueError(
+            "Unexpected provider data. Check symbol and date range or choose CSV."
+        ) from None
+
+
+def save_run(obj, cfg, rows, name):
+    result = simulate(cfg, rows)
+    key = uuid4().hex
+    obj.runs[key] = (cfg, rows, name, result["stats"]["pct"], datetime.now(UTC).isoformat())
+    while len(obj.runs) > 8:
+        obj.runs.popitem(last=False)
+    return JSONResponse(dict(**result, id=key, name=name, runs=run_list(obj), csv=csv_info(obj)))
+
+
+@app.post("/api/backtest")
+def run(cfg: Settings, obj: Session = Depends(session)):
+    with obj.lock:
+        rows, name = load(cfg, obj)
+        return save_run(obj, cfg, rows, name)
+
+
+def get_run(obj, key):
+    if key not in obj.runs:
+        raise ValueError("Run expired. Run the backtest again.")
+    return obj.runs[key][:3]
+
+
+@app.get("/api/run/{key}")
+def read_run(key: str, obj: Session = Depends(session)):
+    with obj.lock:
+        cfg, rows, name = get_run(obj, key)
+        if cfg.source == "csv":
+            obj.rows = rows
+        return JSONResponse(
+            dict(**simulate(cfg, rows), id=key, name=name, runs=run_list(obj), csv=csv_info(obj))
+        )
+
+
+def candidate(cfg, strategy):
+    # Revalidate strategy-specific constraints, keeping all other run inputs frozen.
+    return Settings.model_validate({**cfg.model_dump(), "strategy": strategy})
+
+
+@app.get("/api/run/{key}/compare")
+def compare(key: str, obj: Session = Depends(session)):
+    with obj.lock:
+        cfg, rows, _ = get_run(obj, key)
+    # Only keep compact summaries. The frozen observations can reproduce a selected result.
+    results = []
+    for strategy in PRICE_STRATEGIES:
+        if strategy == "orb" and cfg.market != "NIFTY":
+            continue
+        try:
+            result = simulate(candidate(cfg, strategy), rows)
+        except ValueError as exc:
+            results.append(dict(strategy=strategy, error=str(exc).splitlines()[0]))
+            continue
+        if result.get("has_fill_window") is False:
+            results.append(
+                dict(
+                    strategy=strategy,
+                    error="No time to fill after warm-up. Use a shorter lookback or a longer session.",
+                )
+            )
+            continue
+        equity = result["curve"]
+        points = [equity[round(i * (len(equity) - 1) / 47)][1] for i in range(48)]
+        results.append(
+            dict(
+                strategy=strategy,
+                stats=result["stats"],
+                trades=len(result["trades"]),
+                skipped=sum(e["side"] == "Skip" for e in result["events"]),
+                halted=result["halted"],
+                points=points,
+            )
+        )
+    return dict(results=results, run_id=key)
+
+
+@app.post("/api/run/{key}/strategy/{strategy}")
+def apply_strategy(key: str, strategy: PriceStrategy, obj: Session = Depends(session)):
+    with obj.lock:
+        cfg, rows, name = get_run(obj, key)
+        if cfg.source == "csv":
+            obj.rows = rows
+        return save_run(obj, candidate(cfg, strategy), rows, name)
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=3000)
+    options = parser.parse_args()
+    uvicorn.run(app, host=options.host, port=options.port, access_log=False)

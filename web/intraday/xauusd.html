@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>XAU/USD · Twelve months of intraday tests · Strata</title>
+    <link rel="icon" href="mark.svg" />
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(inter.woff2);
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f7f9;
+        color: #192637;
+        font:
+          14px/1.55 Inter,
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.014em;
+      }
+      header {
+        background: #fff;
+        border-bottom: 1px solid #e0e6ec;
+      }
+      main,
+      .wrap {
+        width: min(94%, 1200px);
+        margin: auto;
+      }
+      .wrap,
+      .row,
+      .page,
+      .controls,
+      .downloads,
+      .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .wrap {
+        min-height: 68px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 23px;
+        font-weight: 720;
+        letter-spacing: -0.05em;
+      }
+      .logo img {
+        width: 32px;
+      }
+      .logo span {
+        letter-spacing: 0;
+        border-left: 1px solid #dfe3ea;
+        margin-left: 10px;
+        padding-left: 18px;
+        font-size: 13px;
+        color: #69768a;
+        font-weight: 550;
+      }
+      a {
+        color: #007860;
+        font-weight: 570;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      main {
+        padding: 26px 0 40px;
+      }
+      h1,
+      h2,
+      p,
+      h3 {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(24px, 3vw, 31px);
+        letter-spacing: -0.045em;
+        line-height: 1.35;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.03em;
+        line-height: 1.4;
+      }
+      h3 {
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      p,
+      small {
+        color: #617080;
+        font-size: 13px;
+      }
+      p {
+        margin-top: 4px;
+      }
+      .panel {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #dee5eb;
+        margin-top: 18px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px #11223304;
+      }
+      .pad,
+      .row {
+        padding: 19px 24px;
+      }
+      .tag {
+        color: #875e15;
+        background: #fff7e7;
+        border: 1px solid #f9e6bd;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 620;
+      }
+      button,
+      input,
+      select,
+      .download {
+        font: inherit;
+        color: inherit;
+        font-size: 13px;
+        border-radius: 7px;
+        border: 1px solid #d7dee5;
+        padding: 9px 11px;
+        background: white;
+        font-weight: 540;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      .download {
+        background: #007f66;
+        color: #fff;
+        border-color: #007f66;
+        font-weight: 620;
+      }
+      .controls {
+        gap: 8px;
+      }
+      input {
+        max-width: 210px;
+        cursor: text;
+      }
+      button:hover:enabled {
+        background: #eff7f6;
+      }
+      button:disabled {
+        opacity: 0.46;
+        cursor: auto;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 316px;
+        gap: 16px;
+      }
+      .side {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .side p,
+      .side small {
+        font-size: 12.5px;
+        line-height: 1.64;
+      }
+      .note {
+        border-left: 3px solid #ca8828;
+        background: #fffaef;
+        padding: 10px 13px;
+        font-size: 12.5px;
+        color: #84530c;
+        line-height: 1.55;
+      }
+      .num {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 6px 24px 0;
+      }
+      .num > div {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .num > div + div {
+        padding-left: 14px;
+        border-left: 1px solid #e7ebee;
+      }
+      .num span,
+      .num small,
+      .fine {
+        font-size: 12px;
+        color: #617080;
+      }
+      .num b {
+        font-size: clamp(18px, 2vw, 23px);
+        letter-spacing: -0.04em;
+        font-weight: 640;
+      }
+      .good {
+        color: #00795e;
+      }
+      .loss {
+        color: #c43646;
+      }
+      #container {
+        padding: 8px 12px 0;
+        position: relative;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: 235px;
+        fill: #6d7c8d;
+        font-size: 11px;
+      }
+      #tip {
+        position: absolute;
+        background: #1d2c38;
+        color: white;
+        font-size: 12px;
+        border-radius: 7px;
+        padding: 8px 12px;
+        top: 28px;
+        pointer-events: none;
+        line-height: 1.65;
+      }
+      .sub {
+        display: flex;
+        gap: 8px 20px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 12.5px;
+        color: #526377;
+        padding: 6px 24px 15px;
+      }
+      .sub i {
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        display: inline-block;
+        margin-right: 5px;
+      }
+      #checks {
+        border-top: 1px solid #e7ebef;
+        padding: 12px 24px;
+        background: #fbfcfd;
+        font-size: 12.5px;
+        color: #4c5b6b;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #e7ebef;
+      }
+      td:nth-child(2),
+      th:nth-child(2) {
+        text-align: left;
+        white-space: normal;
+        min-width: 220px;
+      }
+      td:first-child,
+      th:first-child {
+        padding-left: 24px;
+      }
+      td:last-child,
+      th:last-child {
+        padding-right: 24px;
+      }
+      th {
+        font-size: 12px;
+        background: #f6f8fa;
+        font-weight: 540;
+        color: #536378;
+      }
+      tbody tr[data-i] {
+        cursor: pointer;
+      }
+      tbody tr[data-i]:hover {
+        background: #f5f9fb;
+      }
+      tr.active {
+        background: #eaf8f3;
+        box-shadow: inset 3px 0 #008568;
+      }
+      td button {
+        padding: 0;
+        border: none;
+        text-align: left;
+        background: none;
+        font-size: 12.5px;
+      }
+      td button:hover {
+        text-decoration: underline;
+      }
+      .page {
+        padding: 14px 24px;
+      }
+      details {
+        padding: 16px 24px;
+      }
+      summary {
+        font-weight: 610;
+        cursor: pointer;
+      }
+      details p {
+        max-width: 94ch;
+        color: #46586a;
+        margin-block: 9px;
+      }
+      details a {
+        text-decoration: underline;
+      }
+      footer {
+        margin-top: 19px;
+        font-size: 12px;
+        color: #617080;
+      }
+      @media (max-width: 970px) {
+        .hero {
+          display: block;
+        }
+        .side {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .side .note,
+        .side h2,
+        .side > div:last-child {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 620px) {
+        .row,
+        .pad,
+        details,
+        .page {
+          padding: 15px;
+        }
+        .num {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          margin: 3px 15px;
+        }
+        .num > div:nth-child(3) {
+          padding-left: 0;
+          border: 0;
+        }
+        .side {
+          display: flex;
+        }
+        .tag {
+          font-size: 11px;
+        }
+        .num b {
+          font-size: 21px;
+        }
+        .logo span {
+          display: none;
+        }
+        .wrap {
+          min-height: 58px;
+        }
+        .sub,
+        #checks {
+          padding: 12px 15px;
+        }
+        .controls input {
+          width: 100%;
+          max-width: none;
+        }
+        .scroll th:first-child,
+        .scroll td:first-child {
+          padding-left: 12px;
+        }
+        table {
+          font-size: 12px;
+        }
+        .downloads {
+          font-size: 12px;
+        }
+        #container {
+          padding-inline: 3px;
+        }
+        .page button {
+          font-size: 12px;
+        }
+        svg {
+          height: 210px;
+        }
+        h2 {
+          font-size: 16px;
+        }
+      }
+    </style>
+    <script defer src="xau-data.js"></script>
+    <script defer src="xau.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="logo"><img src="mark.svg" alt="" />Strata <span>Quant Lab research</span></div>
+        <span class="tag">XAU/USD · Historical simulation</span>
+      </div>
+    </header>
+    <main>
+      <div class="head">
+        <div>
+          <h1>Gold intraday backtest</h1>
+          <p>19 Dec 2025 – 18 Dec 2026 · 258 sessions · 5-minute bars · 15:15 IST exit</p>
+        </div>
+        <div class="downloads">
+          <button id="download">Rankings CSV</button
+          ><a href="xau-study.zip" download class="download" id="pack">Research files ↓</a>
+        </div>
+      </div>
+      <div class="hero">
+        <section class="panel">
+          <div class="row">
+            <div>
+              <h2 id="name">Strategy performance</h2>
+              <p id="spec"></p>
+            </div>
+            <button id="log">Trade log ↓</button>
+          </div>
+          <div class="num" id="metrics"></div>
+          <div id="container">
+            <svg id="chart" role="img" aria-label="End-of-session account balance, in US dollars"></svg>
+            <div id="tip" hidden></div>
+          </div>
+          <div id="sub" class="sub"></div>
+          <div id="checks"></div>
+        </section>
+        <aside class="panel pad side">
+          <h2>What led the full year?</h2>
+          <div>
+            <b>Donchian + regression + NR7</b>
+            <p>
+              Take the first two matching votes on a completed bar. Enter long or short at the next quote.
+              These three rules also ranked first through 18 September.
+            </p>
+          </div>
+          <div class="note">
+            <b>Most profit came early.</b><br />The leader made $1,219.99 in the first nine months and
+            $14.02 in the last three. At $0.50 slippage per side, the final three months lost $37.98.
+          </div>
+          <div>
+            <b>Risk between closes</b>
+            <p>
+              The leader’s maximum drawdown was 1.38% at session close and 3.31% using intraday bid and
+              ask quotes. The table uses daily balances for every strategy.
+            </p>
+          </div>
+          <div><button id="leader">Show yearly leader</button></div>
+        </aside>
+      </div>
+      <section class="panel">
+        <div class="row">
+          <div>
+            <h2>Strategy rankings</h2>
+            <p>Select a row to see its chart and export its trades.</p>
+          </div>
+          <div class="controls">
+            <input
+              type="search"
+              id="find"
+              aria-label="Find a signal"
+              placeholder="Search by signal"
+            /><select id="size" aria-label="Number of rules">
+              <option value="0">All sizes</option>
+              <option value="1">Single rules</option>
+              <option value="2">Pairs</option>
+              <option value="3">Triples</option>
+            </select>
+            <select id="sort" aria-label="Rank by">
+              <option value="6">Yearly profit</option>
+              <option value="8">First 9 months</option>
+              <option value="9">Final 3 months</option>
+              <option value="10">Higher costs</option>
+            </select>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Year rank</th>
+                <th>Signals</th>
+                <th>Votes</th>
+                <th>Trades</th>
+                <th>Wins</th>
+                <th>Daily DD</th>
+                <th>First 9 mo.</th>
+                <th>Final 3 mo.</th>
+                <th id="netLabel">Year net</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="page">
+          <small id="count"></small>
+          <div class="controls"><button id="prev">Previous</button><button id="next">Next</button></div>
+        </div>
+      </section>
+      <details class="panel" open>
+        <summary>How to read the results</summary>
+        <h3>Universe and execution</h3>
+        <p>
+          The study uses 21,236,485
+          <a href="https://www.exness.com/tick-history/">Exness XAU/USD quotes</a> in 18,834 five-minute
+          windows. All 258 available weekdays have complete sessions. Christmas Day, New Year’s Day and
+          Good Friday had no quotes in this window. On 18,452 shared bars, the median absolute
+          closing-price difference against the
+          <a href="https://huggingface.co/datasets/bunqi/OANDA_XAUUSD_Gold">OANDA-labelled archive</a> was
+          $0.126 per ounce. Broker pricing varies.
+        </p>
+        <p>
+          Starting equity is $10,000 with a fixed one troy ounce per trade. Signals use midpoint bars from
+          09:15 IST. The first qualifying completed bar determines direction for entry at the first quote
+          in the next bar from 09:20 through 15:10. All positions close at the first quote at or after
+          15:15 IST. Longs buy at the ask and sell at the bid. Shorts do the reverse. Slippage is $0.10
+          per ounce per side on top of the quoted spread, with zero added commission. There are no stops,
+          targets, overnight positions or compounding.
+        </p>
+        <h3>Scope and risk</h3>
+        <p>
+          Quant Lab has 20 price signals. We ran all 20 singles, 190 pairs with two thresholds and 1,140
+          triples with three thresholds at default parameters. Ties skip the bar. Neutral votes do not
+          count. Of 3,820 configurations, 383 never traded. Some combinations produced identical trades.
+          The quotes contain no order book sizes or signed transaction volume to test order flow directly.
+        </p>
+        <p>
+          The first 193 sessions end on 18 September 2026. The remaining 65 begin on 21 September. The
+          training winner was chosen by net profit on the first period. Sorting by final-period results is
+          exploratory. The annual winner is the best historical result in a large search and needs
+          independent validation.
+        </p>
+        <p>
+          In 10,000 joint resamples of five-session blocks with each strategy’s mean daily profit removed,
+          about 49% of searches produced a best result at least as high as the observed winner. This check
+          suggests chance could explain the lead. It does not estimate the probability of future profit.
+        </p>
+        <h3>Yearly leader rules</h3>
+        <p>
+          <b>Donchian.</b> A close above the prior 10 highs votes long. A close below the prior 10 lows
+          votes short. <b>Regression.</b> Follow the slope of the last 12 log closes when R² is at least
+          0.55. <b>NR7.</b> If the previous candle had the strictly narrowest range of the last seven
+          completed candles, a close beyond that candle’s high or low votes in that direction.
+        </p>
+      </details>
+      <footer>
+        Exness spot gold quotes · Values in USD · Results reflect the stated execution assumptions.
+        Vantage MT5 prices and charges can differ.
+      </footer>
+    </main>
+  </body>
+</html>

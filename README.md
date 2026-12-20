@@ -1,0 +1,181 @@
+# Strata
+
+A local Python web app for strategy research and simulated trading on intraday NIFTY 50 options, NSE cash equities, USD-quoted forex and crypto. **All executions are simulated.** The connectors only read market data. There is no live order placement.
+
+## Quick start
+
+Use a 64-bit Python 3.12 installation. NautilusTrader uses a large binary wheel. The first install may take a few minutes.
+
+### Windows PowerShell
+
+Open a terminal in the extracted Strata folder. For Vantage, use a Windows machine with the MetaTrader 5 terminal installed.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-mt5.txt
+.\.venv\Scripts\python.exe app.py
+```
+
+### Linux or macOS
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+Open [Backtester](http://127.0.0.1:3000/backtest). The **5-minute study** tab opens a separate historical report covering 19 December 2025 through 18 December 2026. Select **Download study** for the five-minute inputs, trade ledger, source manifest and Python replay. The report uses first-signal entries and a 15:15 IST exit. The interactive backtester uses the parameters shown on its own configuration form.
+
+Keep the local server bound to 127.0.0.1. This is a single-user application without an account login. Keep credentials on your own machine and out of chat, source files, logs and downloads. Press Ctrl+C to stop the server.
+
+## First run
+
+1. In **Backtester**, choose a market, instrument, source and time period. The initial example uses NIFTY 50 signals to buy calls and puts. It starts with ₹100,000 and a 5/13 EMA rule. These are editable examples.
+2. Review **Costs & risk limits**, then click **Run backtest**. Check the dates and data source under **Summary**. The price chart shows buy and sell markers. Click a closed trade for a breakdown and use **Export CSV** to save the selected log.
+
+The private Cloud preview has cached public daily and hourly history for 15 symbols, including 2025. Its crypto hourly series covers 2025. The downloadable code requests public history when needed and omits the preview cache, personal data, broker credentials and local environment. Availability of public data varies by network and location. Select **Generated sample** for a deterministic offline test. Sample data is synthetic and capped at 5,000 rows.
+
+## Kraken replay
+
+Open [Kraken replay](http://127.0.0.1:3000/kraken) to explore the gold perpetual PF_XAUUSD. This instrument follows the Gold 24/7 Pyth Index. Prices can differ from spot XAU/USD and broker quotes. The snapshot works without credentials. The Kraken connector uses only public, read-only data requests.
+
+1. Pick a session date and press **Replay** to see one completed five-minute candle at a time. **Signal** jumps to the deciding candle. **Entry** and **Exit** go to the reference windows. Use the slider, pause, single-step or hover a visible bar to see its taker volume and votes. The x-axis labels are IST bar starts. The final candle starts at 15:15. The daily ledger is hidden during playback.
+2. Under **Set up backtest**, choose one to three of the 20 price rules and volume delta. Each uses Quant Lab's default lookbacks. Volume delta measures signed taker volume over five bars with a 5% threshold. There is no historical order book in this replay. The first eligible completed bar with sufficient directional votes wins, with ties skipped. Indicators start fresh every day at 09:15. Enter at the next bar, no later than 15:10, and exit at 15:15 IST. The default Donchian, regression and NR7 example needs two votes. It was previously selected on spot gold, so this is an exploratory backtest.
+3. Choose the pricing assumption. **Mark price** uses the mark at the scheduled boundary. It can be untradeable. **First trade** uses Kraken's first execution inside each scheduled five-minute window. The actual time may be later by up to five minutes. If either window contains no trade, the day is left unpriced, with no retry. Missing exits can leave real positions open. Incomplete outcomes can materially bias the sample. Neither mode guarantees available size or models the queue.
+4. The default is one ounce, $10,000 starting capital, 5 bp per side in fees and 1 bp per side in adverse slippage. Funding uses the hourly absolute rate, prorated over the holding period, with positive rates charged to longs. No compounding, stop-loss, collateral or liquidation model is included. Maximum drawdown uses session-end balances. Export **Trade log** for the complete range including missing prices.
+5. **Refresh data** checks the latest completed days, up to seven per update, through 15:20 IST plus two minutes for publication. It verifies the combined taker volumes against Kraken trade candles and writes the optional local cache separately from the release snapshot. A failed check preserves the previous archive. Incomplete dates are listed beneath the summary.
+
+The packaged data in `data/kraken-xau.json.gz` contains 135 validated sessions including weekends and 41,676 public trade observations aggregated by bar from 6 August through 19 December 2026. The release excludes 30 October owing to an absent hourly funding rate. Each session includes 73 mark candles, first trade references, taker buy and sell totals and funding rates. Source references include [market candles](https://docs.kraken.com/api-reference/candles/market-candles), [executions](https://docs.kraken.com/api-reference/market-history/get-public-execution-events), [historical funding](https://docs.kraken.com/api-reference/historical-funding-rates/historical-funding-rates) and [Kraken Pro fees](https://www.kraken.com/pro/fees).
+
+## Quant Lab
+
+Open [Quant Lab](http://127.0.0.1:3000/quant). It works offline after installation. You can also select **Combine signals in Quant Lab** from a supported NIFTY or forex rule in Backtester. The link copies the market, rule and its parameters. The lab uses its own five-minute archive, dates, sizing, costs and exits.
+
+1. Choose NIFTY options or one of the eight forex pairs and set the date range. The default example combines RSI and Bollinger reversion. Presets are research examples.
+2. Select one to three distinct signals. Click the parameter line below each rule to adjust it. The 12 price rules below, narrow-range breakout, ADX pullback and volatility squeeze supply 15 quantitative signals. The five price patterns use sweeps, market structure, gaps and order blocks. These bar patterns cannot measure actual order flow.
+3. Choose the number of votes required on the **same completed bar**. A direction must meet the minimum and have more votes than the opposite direction. Neutral votes do not count. Every session starts at 09:15 IST with fresh indicators. The first eligible signal enters at the next open, between 09:20 and 15:10 inclusive. There is at most one entry attempt a day, with a time exit at 15:15 IST. The standard Backtester exit rules below do not apply here.
+4. Set optional entry times, costs and drawdown halt under **Timing, costs & risk**. A positive halt prevents further entries in that simulation after the session balance reaches the drawdown limit. This is a daily check. Losses can exceed the limit. Zero disables it. Fixed sizing can exhaust capital and produce drawdowns above 100%.
+5. Select **Run backtest**. The combination and each rule run independently under the same assumptions. Select a chart label or comparison row for that simulation’s statistics and signal log. Open a log row to inspect votes, direction, prices and costs. The comparison CSV includes all results. The log CSV includes the selected simulation and filter, across all pages. **Save setup** stores settings locally in this browser. Use **My strategies** to load a saved setup before rerunning it. Use new date ranges for out-of-sample checks.
+
+### Lab archive and pricing
+
+- The included archive spans 19 December 2025 through 18 December 2026. `web/intraday/signal_bars.csv` contains aligned five-minute sessions. `data/entries.csv.gz` includes NIFTY candidate premiums keyed by session, entry time, side and alternate-expiry flag. See `web/intraday/README.md` and `web/intraday/sources.csv` for the original study and source details.
+- NIFTY includes 246 regular index sessions. Bullish signals buy one call lot and bearish signals buy one put lot. Nearest expiry includes same-day contracts. The index close determines the strike, rounded to 50 with ties up. The same contract is sold at exit. The simulation starts at ₹100,000. Each side applies 5 basis points of adverse slippage by default with ₹0.05 tick rounding, plus the study's estimated brokerage, charges, GST and taxes.
+- NSE archives validate contracts, lot sizes and daily price ranges. Intraday prices come from public vendor archives and some sparse ticks. A candle open may differ from the first executable quote. The log shows specific observed times for tick data. The archive contains prices for 28,454 of 34,932 possible nearest-expiry entries. Missing prices exclude that attempt from P&L and prevent any retry that day. The resulting sample can be biased.
+- **Mixed expiries** can substitute an available longer-dated contract when the nearest entry is missing. This changes the exposure. In 2026, the alternate plan uses 29 December expiry on 23 September–7 October with a listed 500-point strike grid, 9 November expiry on 8 October–4 November and 29 December expiry on 5 November–15 December. No substitution is made after entry. This optional plan does not guarantee prices for custom rules.
+- Seven major forex pairs have 259 complete sessions each. USD/INR has 54 sessions from 29 September 2026. The archive uses indicative OANDA-labelled and Yahoo Finance prices. Vantage MT5 quotes and spreads may differ. Each simulation starts at $10,000, takes long or short positions of about $9,500 and applies 1 basis point per side by default. USD-base pairs convert quote-currency P&L to dollars at the reference exit rate.
+
+## Comparing quantitative strategies
+
+Use **Compare strategies** on a finished backtest. It reuses that run's saved observations, capital, costs, contract choices and risk limits. Edit the settings of any rule and run a new test to include your changes. Each rule has its own warm-up. The comparison reports any rule that lacks data or time to enter. A valid test with zero trades has no win rate.
+
+The small equity charts share a scale and use 48 samples. The statistics use the full replay. Use **Export CSV** to save the comparison. Click **View** to inspect the individual trade log.
+
+The table gives the editable NIFTY defaults. Lookbacks count completed bars in candle mode. The first decision determines a possible fill at the next observation. A new opposite signal takes precedence over a neutral exit. NIFTY uses bullish and bearish signals to buy calls and puts respectively. NSE cash, crypto and forex use the same rules except opening range, enter long on bullish signals and exit on bearish signals or the specified neutral exit.
+
+| Rule | Default parameters | Signal and exit |
+| --- | --- | --- |
+| EMA crossover | 5 and 13 | Bullish above the slow EMA, bearish below it. The two averages use index closes. |
+| MACD crossover | 6, 13 and 5 | Follow the sign of the fast minus slow EMA less its signal EMA. The signal EMA starts after the slow EMA warms up. |
+| Supertrend | ATR 10, multiplier 2 | Seed Wilder’s average true range with a simple mean. Initial direction follows the close against the bar midpoint, using the last price change on a tie. Reverse beyond the opposite trailing band. |
+| Regression trend | 12 bars, minimum R² 0.55 | Fit a line to log closes and follow its slope if the fit meets the threshold. Exit on a flat or reversed slope. |
+| Kaufman efficiency | 10 changes, minimum 0.45 | Divide net change by the sum of absolute changes. Follow its sign when the magnitude reaches the minimum. Exit on a flat or reversed direction. |
+| Keltner breakout | 15 bars, width 1.5 ATR | Trade a close outside an EMA channel using Wilder ATR. Exit at the center line. |
+| Opening range breakout | 15 minutes, 0 bps | Build the high and low starting at 09:15 IST. Enter on a later close beyond the buffered range and exit at its midpoint. NIFTY only. |
+| Donchian breakout | 10 bars, 0 bps | Compare the close with the previous bars’ high and low plus an outward buffer. Exclude the current bar. Exit at the channel midpoint. |
+| Rate of change | 5 bars, 0.15% | Follow the sign of the percentage move once its magnitude reaches the threshold. Exit on a return through zero. |
+| CUSUM momentum | 10 returns, trigger 3, drift 0.25 | Divide each log return by the preceding window’s population standard deviation. Accumulate positive and negative changes separately with a drift allowance. A trigger gives a directional signal and resets both sums. Zero volatility clears the sums. |
+| RSI reversal | 14 bars, 30 and 65 | Bullish at or below the lower level, bearish at or above the upper level. Hold between them. |
+| Bollinger reversion | 14 bars, 1.8 standard deviations | Turn bullish at the lower band and bearish at the upper band. Exit at the mean. Bands use the population standard deviation including the current close. |
+
+Opening range, Donchian, Keltner and Supertrend use index highs and lows when available. A close-only file or a quote feed gives an approximation based on observed prices, which can miss intrabar moves. The opening range needs observations from the first minute of the session and all opening candles for a bar replay. For example, on 5-minute bars the 09:15, 09:20 and 09:25 candles define the default range. The 09:30 candle can signal a breakout when it closes, and the 09:35 open is the earliest fill.
+
+A comparison is exploratory. Choosing the best result on one sample can overfit it. Check performance on separate sessions that you did not use to choose the rule or its settings, including different volatility conditions and expiries.
+
+## Intraday NIFTY 50 options
+
+Choose **NIFTY** for long calls and puts. The separate **NSE** tab handles cash equities. The default is one lot, 5-minute bars, a 5/13 EMA rule on the index, at-the-money strikes when a chain is available, and a 15:15 IST exit. These are editable examples. Check the selected expiry, order quantity, cash limit and costs before testing.
+
+- **Entry and exit** use NIFTY 50 signals. The EMA rule holds CE when fast exceeds slow and PE when fast is below slow. RSI buys CE at the lower threshold and PE at the upper threshold. A reversal exits the old side before entering the other. Calls-only and puts-only modes exit on opposite signals. The index has no executable order book or aggressor volume.
+- **Strike selection** can use a fixed pair or the nearest 50 points at the time of a signal, with ties rounded up. ATM holds the same contract until exit. A missing ATM premium stops the simulation with a data error. An expiry is fixed for a run. No leg is written short.
+- **Fills** use the next premium open for candles or ask and bid for quote snapshots, rounded adversely to tick size after slippage. Cost and proceeds use the selected number of whole lots times the contract's lot size. The simulator skips orders that exceed the cash limit. Profit and loss come from option fills. The chart baseline scales the index return to starting capital. The Index tab shows entry sides and exits.
+- **Intraday risk** is evaluated per observation. A premium stop or target schedules a next-observation exit, then waits for a change of signal before re-entering that side. The drawdown halt lasts for the whole run. Signals warm up again each day. Scheduled exits use the first observation at or after the cutoff, so choose a cutoff aligned with the bar interval. A truncated session closes at its final available price and is marked in the log. No expiry exercise, settlement, holidays or special sessions are modeled. A paused or disconnected forward session cannot guarantee an exit.
+- **Costs** are estimates based on [Zerodha charges](https://zerodha.com/charges/). The preset applies ₹20 per executed order, 0.03553% exchange turnover charge, ₹10 per crore SEBI fee, 18% GST on those three components, 0.003% buy-side stamp duty and 0.15% sell-side STT on premium. The schedule is applied to every test date. Historical rates, account terms, minor levies, broker rounding and special charges may differ. Select custom basis points to replace the estimate. This is not a broker contract note.
+
+### NIFTY data
+
+The Cloud preview includes one illustrative regular session on 18 December 2026, with 22 and 29 December expiries. It combines samples from NSE intraday option charts with NIFTY 50 minute candles from Yahoo Finance. Each minute uses the first and last available option samples, then groups them into the chosen timeframe. Chart samples can miss trades and spreads and are unsuitable for tick-accurate execution research. One session cannot establish a strategy's performance. The downloadable package opens a visibly labeled synthetic session and includes a synthetic paired file in `examples/nifty.csv`.
+
+For **Zerodha Kite**, configure the local server as described below. Select an expiry and fixed strike from the [NFO instrument master](https://api.kite.trade/instruments/NFO). The server matches the CE and PE by expiry, strike, tick and lot size. The [NSE contract specifications](https://www.nseindia.com/products-services/equity-derivatives-contract-specifications) and [market lot file](https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv) are reference sources. Never assume the same lot size for all dates.
+
+Kite history reads completed NIFTY 50, CE and PE candles for currently listed contracts with matching timestamps. For older expired options, use archived CSVs because the [Kite historical API](https://kite.trade/docs/connect/v3/historical/) does not provide continuous expired option chains.
+
+For **Import CSV**, supply one expiry per file and at most 50,000 rows or 8 MB. Use a comma-separated header like this one.
+
+```text
+timestamp,index_close,expiry,strike,lot_size,ce_open,ce_close,pe_open,pe_close
+2026-12-18T09:15:00,25602.35,2026-12-22,25600,65,145.50,151.25,132.15,127.00
+```
+
+For range-based strategies, add `index_high,index_low` together. The low and high must include the close and be consistent across strikes at each timestamp. Use ISO dates and bar start timestamps in Indian time. Explicit offsets are converted to IST. For quote snapshots replace the last four fields with `ce_bid,ce_ask,pe_bid,pe_ask`. To use ATM mode, repeat each timestamp for every available strike and keep the index close identical. Keep the same strikes throughout a file. CSV premiums use a ₹0.05 tick. Choose the matching source timeframe because imports are not resampled.
+
+
+## Broker setup
+
+### Zerodha Kite for NSE and NFO
+
+Use an active [Kite Connect](https://kite.trade/docs/connect/v3/) app with market quote and historical candle access. Use the [official login flow](https://kite.trade/docs/connect/v3/user/) to obtain an access token. Supply the API key and current access token to the local server through your process environment. Refresh the token when it expires. No app secret is required by Strata.
+
+For example, in PowerShell 7, use masked prompts before starting the server.
+
+```powershell
+$env:KITE_API_KEY = Read-Host 'Kite API key' -MaskInput
+$env:KITE_ACCESS_TOKEN = Read-Host 'Kite access token' -MaskInput
+.\.venv\Scripts\python.exe app.py
+```
+
+Choose **NIFTY → Zerodha Kite** for listed options. For cash equities choose **NSE → Zerodha Kite**. Enter the exact cash equity symbol, such as RELIANCE. Strata reads [instrument identifiers](https://kite.trade/docs/connect/v3/market-quotes/) and [historical candles](https://kite.trade/docs/connect/v3/historical/). Intraday history is subject to Kite range limits. Historical candle volume alone cannot identify trade aggressors or reconstruct depth.
+
+### Vantage MT5 for forex and crypto
+
+1. Install the Windows dependencies above on the same PC as the terminal. Use your signed-in Vantage MT5 terminal and add the exact symbol, including any broker suffix, to Market Watch. Examples are EURUSD and BTCUSD where available.
+2. In PowerShell, set `$env:ENABLE_MT5 = '1'` and run `.\.venv\Scripts\python.exe app.py`. If the server was already running, restart it from this shell.
+3. Select **Forex** or **Crypto**, then **Vantage MT5**. Choose a USD-quoted symbol. The integration checks the connected account company or server, symbol visibility and profit currency. It uses the [MetaTrader 5 Python interface](https://www.mql5.com/en/docs/python_metatrader5) for historical rates.
+4. Export bars from MT5 for use on another computer.
+
+The broker paths were tested with mocked responses. Confirm availability and time settings against your own terminal before relying on a result. No broker accounts are connected in the Cloud preview.
+
+## Other markets and order flow
+
+Upload a single instrument in ascending order, with unique timestamps. CSV, semicolon and tab separators are accepted. The maximum file size is 8 MB or 50,000 observations. Use ISO 8601 or Unix seconds, milliseconds or microseconds. Timestamps with an explicit zone become UTC. Naive times are used as supplied. Select the source timeframe, as imports are not resampled. Intraday provider timestamps are shown in UTC and daily labels follow the provider's trading date.
+
+| CSV type | Required headers | Use |
+| --- | --- | --- |
+| Price bars | timestamp, open, high, low, close | Price strategies |
+| Classified bars | timestamp, open, high, low, close, volume, buy_volume | Volume delta |
+| Top of book | timestamp, bid, ask, bid_size, ask_size | Book imbalance and price strategies |
+| Quote prices | timestamp, bid, ask | Price strategies with observed spread |
+
+MT5 bar exports with separate DATE and TIME columns are supported. The other two files in `examples` contain generated one-minute observations. Load `depth.csv` for book imbalance or `trades.csv` for volume delta. For a public example of actual traded volume, use **Crypto → Public history → BTCUSDT → Volume delta**. Public crypto prices and volume come from [Binance spot klines](https://github.com/binance/binance-public-data). USDT and USD are separate quote units. Public NSE and indicative forex series come from Yahoo Finance. Those series can differ from broker quotes. Where an indicative FX close is outside the reported bar, the high or low is expanded to contain open and close.
+
+## Simulation details for cash equities, forex and crypto
+
+- **EMA crossover** goes long when the fast EMA exceeds the slow EMA and exits at or below it. **RSI reversal** buys at or below its lower threshold and exits at or above its upper threshold. NautilusTrader supplies the EMA and RSI indicators.
+- **Volume delta** uses 100 × sum(2 × buy_volume − volume) / sum(volume). **Book imbalance** uses 100 × sum(bid_size − ask_size) / sum(bid_size + ask_size). Both apply the chosen rolling window, buy at the positive threshold and exit at the corresponding negative threshold.
+- Decisions use completed observations. Orders fill at the next bar open or next quote's ask for buys and bid for sells. Slippage worsens both sides. Fees apply per fill. One basis point is 0.01%. Simulations liquidate any remaining position on the final replay close. Live quote mode marks long positions at the bid.
+- Equity is free cash plus marked holdings. Drawdown is the percentage decline from peak equity, including starting capital. Hitting the drawdown limit blocks new buys for that session. A stop or risk exit is evaluated at observation time and fills on the next observation. Losses can exceed those thresholds. Buy and hold invests the whole balance without fees from the first open. Win rate and profit factor use closed trades after costs.
+- The model holds one long position or cash, uses whole NSE shares and whole underlying forex units, and supports fractional crypto units. It assumes sufficient liquidity. It omits leverage, short sales, CFD contract sizing, margin, swaps, queue position, partial fills, exchange-specific fees, taxes and corporate-action cash flows. Broker depth is venue-specific. The public data, synthetic samples and backtest results do not predict live returns.
+
+## Code and verification
+
+- `core/nifty.py` and `core/nifty_data.py` handle NIFTY intraday execution, contract matching and paired premium data.
+- `core/engine.py` handles signal dispatch, accounting and risk checks.
+- `core/strategies.py` contains the breakout, momentum, regression, Bollinger, MACD and Supertrend calculations.
+- `core/feeds.py` validates imports and reads historical and broker data.
+- `app.py` serves the API and interfaces under `web`.
+
+Run `python -m unittest discover -s tests -v` with the virtual environment active. Tests cover signal values, look-ahead checks, comparison behavior, the fill model, cash reconciliation, risk limits, missing data and simulated broker responses.
+
+The research review covered [NautilusTrader](https://github.com/nautechsystems/nautilus_trader), [HftBacktest](https://github.com/nkaz001/hftbacktest), [vectorbt](https://github.com/polakowo/vectorbt) and [TensorTrade](https://github.com/tensortrade-org/tensortrade). Only NautilusTrader is a runtime trading-library dependency. The order flow rules and simulator are local implementations. HftBacktest's full-depth queue simulation, vectorbt parameter sweeps and TensorTrade reinforcement learning are outside this version.
+
+Inter and Lucide assets are distributed with their notices under `LICENSES`. Python dependencies retain their respective licenses.

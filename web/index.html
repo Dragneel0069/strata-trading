@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>Strata · Trading workspace</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="/"><img src="/static/mark.svg" alt="" />Strata</a>
+        <nav aria-label="Research">
+          <a id="navtest" href="/backtest"><i data-icon="chart-candlestick"></i>Backtester</a>
+          <a href="/quant"><i data-icon="flask-conical"></i>Quant Lab</a>
+          <a href="/kraken"><i data-icon="activity"></i>Kraken replay</a>
+          <a class="studyNav" href="/static/intraday/report.html"
+            ><i data-icon="history"></i>5-minute study</a
+          >
+        </nav>
+        <div class="tools">
+          <span class="pill"><b></b>Backtests only</span><span class="divider"></span>
+          <button
+            data-open="help"
+            class="bare iconbtn"
+            aria-label="Help and broker setup"
+            title="Help and broker setup"
+          >
+            <i data-icon="circle-help"></i>
+          </button>
+          <a
+            href="/source.zip"
+            download
+            class="bare iconbtn"
+            title="Download backtester"
+            aria-label="Download backtester"
+            ><i data-icon="download"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div id="load">Loading workspace…</div>
+      <div hidden id="workspace">
+        <div class="heading">
+          <h1 id="pageTitle">Strategy backtest</h1>
+          <div id="testActions" class="actions">
+            <button id="compare" class="secondary" disabled>
+              <i data-icon="scale"></i>Compare<span>strategies</span>
+            </button>
+            <button data-open="history" class="secondary"><i data-icon="history"></i>Run history</button>
+          </div>
+        </div>
+        <div class="layout">
+          <aside class="panel">
+            <div class="row panelhead">
+              <h2><i data-icon="sliders-horizontal"></i>Configuration</h2>
+              <div class="inline">
+                <button
+                  id="defaults"
+                  class="bare iconbtn"
+                  title="Reset configuration"
+                  aria-label="Reset configuration"
+                >
+                  <i data-icon="rotate-ccw"></i></button
+                ><button id="collapse"></button>
+              </div>
+            </div>
+            <div id="mobileSummary"></div>
+            <form id="setup">
+              <div>
+                <label id="marketlabel">Market</label>
+                <div id="market" class="segment" role="group" aria-labelledby="marketlabel">
+                  <button type="button" data-market="NIFTY">NIFTY</button
+                  ><button type="button" data-market="NSE">NSE</button
+                  ><button type="button" data-market="Crypto">Crypto</button
+                  ><button type="button" data-market="Forex">Forex</button>
+                </div>
+              </div>
+              <div>
+                <label for="source">Data source</label>
+                <div class="select hasicon">
+                  <i data-icon="database"></i
+                  ><select id="source"></select>
+                </div>
+                <div id="sourceNote" class="note" hidden></div>
+                <div id="fileArea" hidden>
+                  <input type="file" id="csv" accept=".csv,.txt,.tsv" hidden />
+                  <button type="button" id="upload" class="secondary wide">
+                    <i data-icon="upload"></i>Choose CSV
+                  </button>
+                  <button type="button" class="link" data-open="csvHelp">
+                    CSV format &amp; examples
+                  </button>
+                </div>
+              </div>
+              <div id="niftyFields" hidden>
+                <div class="pair">
+                  <div>
+                    <label for="expiry">Expiry</label>
+                    <div class="select"><select id="expiry"></select></div>
+                  </div>
+                  <div>
+                    <label for="strike">Strike</label>
+                    <div class="select"><select id="strike"></select></div>
+                  </div>
+                </div>
+                <div class="pair">
+                  <div>
+                    <label for="lots" id="lotLabel">Lots</label
+                    ><input id="lots" type="number" min="1" max="1000" step="1" required />
+                  </div>
+                  <div>
+                    <label for="square_off">Exit by · IST</label
+                    ><input id="square_off" type="time" min="09:16" max="15:29" required />
+                  </div>
+                </div>
+                <div class="note" id="contractNote"></div>
+              </div>
+              <div class="pair instrument">
+                <div id="sideField" hidden>
+                  <label for="direction">Buy</label>
+                  <div class="select">
+                    <select id="direction">
+                      <option value="both">Calls &amp; puts</option>
+                      <option value="CE">Calls only · CE</option>
+                      <option value="PE">Puts only · PE</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="assetField">
+                  <label id="symLabel" for="symbol">Instrument</label>
+                  <div class="select" id="publicSym"><select id="symbol"></select></div>
+                  <input id="custom" autocomplete="off" maxlength="30" hidden />
+                </div>
+                <div id="periodGroup">
+                  <label for="interval">Timeframe</label>
+                  <div class="select"><select id="interval"></select></div>
+                </div>
+              </div>
+              <div id="dates" class="pair">
+                <div><label for="start">Start date</label><input id="start" type="date" required /></div>
+                <div><label for="end">End date</label><input id="end" type="date" required /></div>
+              </div>
+              <div class="line"></div>
+              <div>
+                <label for="strategy"
+                  >Strategy
+                  <button type="button" class="bare" aria-label="Strategy guide" data-open="strategies">
+                    <i data-icon="info"></i></button
+                ></label>
+                <div class="select hasicon">
+                  <i data-icon="activity"></i
+                  ><select id="strategy"></select>
+                </div>
+                <a href="/quant" id="openQuant" class="link"
+                  ><i data-icon="layers"></i>Combine signals in Quant Lab</a
+                >
+                <div id="strategyNote" class="note" hidden></div>
+              </div>
+              <div id="params" class="pair"></div>
+              <div id="funds"></div>
+              <details id="risk">
+                <summary>
+                  <i data-icon="shield-check"></i>Costs &amp; risk limits<i data-icon="chevron-down"></i>
+                </summary>
+                <div id="costs" hidden>
+                  <label for="costModel">Option charges</label>
+                  <div class="select">
+                    <select id="costModel">
+                      <option value="zerodha">Zerodha estimate</option>
+                      <option value="bps">Custom fee in bps</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="riskfields" class="pair"></div>
+                <p class="note">
+                  Fees and slippage apply to each fill. 1 bp = 0.01%. A zero stop disables it. Risk exits
+                  fill on the next observation.
+                </p>
+              </details>
+              <div id="formError" role="alert" class="error" hidden></div>
+              <button class="primary wide" id="submit"><i data-icon="play"></i>Run backtest</button>
+            </form>
+          </aside>
+          <section class="results">
+            <section id="empty" class="panel" hidden></section>
+            <div id="results" hidden>
+              <div id="runStrip" hidden>
+                Settings have changed. Results reflect the last completed run.
+                <button class="link" id="undoSettings">Restore settings</button>
+              </div>
+              <div id="instrumentSummary" hidden></div>
+              <div id="metrics"></div>
+              <section class="panel performance">
+                <div class="row charthead">
+                  <h2>Performance</h2>
+                  <div id="tabs" class="segment">
+                    <button data-chart="equity" class="active">Equity</button
+                    ><button data-chart="dd">Drawdown</button><button data-chart="price">Price</button>
+                  </div>
+                </div>
+                <div id="legend"></div>
+                <div id="plot">
+                  <svg id="chart" role="img" aria-label="Strategy performance"></svg>
+                  <div id="tip" hidden></div>
+                </div>
+                <div class="row chartfooter">
+                  <span id="caption"></span>
+                  <div id="range"></div>
+                </div>
+              </section>
+              <section class="panel ledger">
+                <div class="row ledgerhead">
+                  <div class="tabs">
+                    <button class="active" data-table="trades">
+                      Trade log <span id="tradesCount"></span></button
+                    ><button data-table="events">Order log</button
+                    ><button data-table="stats">Summary</button>
+                  </div>
+                  <button id="export" class="secondary small">
+                    <i data-icon="download"></i><span>Export CSV</span>
+                  </button>
+                </div>
+                <div id="table"></div>
+              </section>
+            </div>
+          </section>
+        </div>
+        <footer>
+          Strata <span>·</span> Simulated execution only <span>·</span>
+          <button class="link" data-open="help">Data &amp; assumptions</button>
+        </footer>
+      </div>
+    </main>
+    <dialog id="dialog">
+      <div class="row dialoghead">
+        <h2 id="dialogTitle"></h2>
+        <button id="closeDialog" class="bare iconbtn" aria-label="Close"><i data-icon="x"></i></button>
+      </div>
+      <div id="dialogBody"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Strata · Five-minute intraday study</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="report.css" />
+    <script defer src="data.js"></script>
+    <script defer src="report.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <img src="mark.svg" width="32" height="32" alt="" /><strong>Strata</strong
+        ><span>Research reports</span><a href="#method">Methods &amp; sources ↓</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <small>19 DEC 2025 – 18 DEC 2026 &nbsp; / &nbsp; INDIA TIME</small>
+          <h1>Five-minute intraday study</h1>
+          <p>18 strategies · First signal of the day · 3:15 PM exit</p>
+        </div>
+        <a id="download" class="button" href="Strata-5m.zip" download>Download study ↓</a>
+      </section>
+      <aside id="headline"></aside>
+      <section class="overview">
+        <button data-asset="NIFTY" aria-pressed="true">
+          <span>NIFTY · nearest expiry</span><b id="front"></b><span id="frontdays"></span>
+        </button>
+        <button data-asset="EXTENDED" aria-pressed="false">
+          <span>NIFTY · mixed expiries</span><b id="wide"></b><span id="widedays"></span>
+        </button>
+        <button data-asset="NZDUSD" aria-pressed="false">
+          <span>Forex · seven majors</span><b>8 <em>of 126 positive</em></b
+          ><span>259 sessions per pair</span>
+        </button>
+      </section>
+      <section class="panel" id="focus">
+        <div class="bar">
+          <div>
+            <h2 id="title"></h2>
+            <p id="status"></p>
+          </div>
+          <div class="inputs">
+            <label>Market<select id="instrument"></select></label
+            ><label>Strategy<select id="rule"></select></label>
+          </div>
+        </div>
+        <div id="metrics"></div>
+        <div class="bar">
+          <div class="legend"><b>Session balance</b> &nbsp;<span id="read"></span></div>
+          <div class="switch" id="chartMode" role="group" aria-label="Chart scenario">
+            <button data-mode="0" aria-pressed="true">Fixed size</button>
+            <button data-mode="2" aria-pressed="false">20% halt</button>
+            <button data-mode="3" aria-pressed="false">Higher costs</button>
+          </div>
+        </div>
+        <div class="chart">
+          <svg id="svg" role="img" aria-label="End of session balance"></svg>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="chartnote"><span id="interpret"></span><span id="ending"></span></div>
+        <section id="detail"></section>
+        <p class="definition" id="definition"></p>
+      </section>
+      <section class="panel tablepanel">
+        <div class="bar">
+          <div>
+            <h2 id="gridTitle"></h2>
+            <p id="gridNote"></p>
+          </div>
+          <a href="summary.csv" download>All results CSV ↓</a>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Strategy</th>
+                <th>Priced / signals</th>
+                <th>Win rate</th>
+                <th>Net P&amp;L</th>
+                <th>Return</th>
+                <th>Max drawdown</th>
+                <th>Higher costs</th>
+                <th>With 20% halt</th>
+              </tr>
+            </thead>
+            <tbody id="grid"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel tablepanel" id="matrix">
+        <div class="bar">
+          <div>
+            <h2>Forex returns by strategy</h2>
+            <p>
+              Independent USD accounts with 1 bp per side. Choose a return to see the trades and balance
+              above.
+            </p>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead id="headfx"></thead>
+            <tbody id="fx"></tbody>
+          </table>
+        </div>
+        <div class="bar">
+          <p>
+            USD/INR is a separate 54-session spot sample. Its dates and instrument differ from NSE currency
+            futures.
+          </p>
+          <button class="pick" id="rupee">View USD/INR →</button>
+        </div>
+      </section>
+      <section class="panel" id="method">
+        <h2>How to interpret the results</h2>
+        <p class="finding" id="finding"></p>
+        <details open>
+          <summary>Timing, entries and exits</summary>
+          <p>
+            We used five-minute bars starting at 09:15 IST for every market. Indicators restart each morning.
+            The first directional signal from a completed bar enters at the next bar’s open, from 09:20
+            through 15:10. A 09:15 signal bar ends at 09:20. Exits use the opening price of the 15:15 bar,
+            with no reversal, profit target or overnight holding. Orders can fill later or at different prices
+            in real trading.
+          </p>
+          <p>
+            Each strategy can take one position per session. No second signal is selected if the first cannot
+            be priced. Bullish signals buy a call or go long the base currency. Bearish signals buy a put or
+            go short the base currency. The two controls take those directions at 09:20 every session. The
+            study applies the previous 17 rules to bars and adds the 15-minute opening range breakout. SMC
+            denotes the five price-pattern rules. Volume delta and book imbalance require aggressor volume or
+            order-book history that these feeds lack across the year.
+          </p>
+        </details>
+        <details open>
+          <summary>NIFTY contract selection and missing prices</summary>
+          <p>
+            The index calendar covers 246 regular NSE sessions, including the 1 February Budget session. The
+            short 8 November session fell outside the selected hours. The nearest-expiry test uses the closest
+            listed expiry including same-day expiry. This differs from the earlier daily test, which avoided
+            expiry days. Round the signal close to the nearest 50 points, with ties up. The same strike,
+            expiry, side and actual lot size are held through the exit.
+          </p>
+          <p id="gap"></p>
+          <p>
+            The nearest-expiry archive lacks 23–25 September, 28–30 September and 1 October. Three additional
+            entries lacked a 10:20 print on 30 November and 7 December. Observed tick exits occurred from
+            15:15:00 to 15:15:02 IST. For candle data the exact second of the opening trade is unknown.
+          </p>
+          <p>
+            The mixed test replaces 134 missing entries with the 29 December 2026 expiry. The seven missing
+            days use the closest listed strike on a 500-point grid. The three other entries use the nearest
+            50-point strike. A missing exit never triggers a switch. Longer maturity changes option
+            sensitivity, time decay and liquidity.
+          </p>
+          <p>
+            Contract identifiers, expiry, lot size, range and activity are checked against NSE derivatives
+            bhavcopies. One-minute sources use the first minute’s open at each five-minute boundary. A direct
+            five-minute bar uses its open. Where only tick data exists, the entry or exit is the first
+            observed traded price with an exchange trade timestamp in the first ten seconds of the bar. Exact
+            tick seconds are recorded in the ledger. These sampled prints can differ from an official candle
+            open.
+          </p>
+          <p>
+            Orange chart markers indicate unpriced signals. The curve carries the previous balance across them
+            for display. Results exclude the unknown profit or loss, including cases where the exit is
+            missing. This can bias returns. Coverage counts sessions with at least one priced signal across
+            the rules. Each row shows its own count.
+          </p>
+        </details>
+        <details>
+          <summary>Capital, trading costs and drawdown</summary>
+          <p>
+            Each independent NIFTY calculation starts from ₹100,000 and uses one exchange lot, 75 or 65 units
+            as applicable. The fixed-size series measures all priced signals even after a drawdown. It ignores
+            funding limits. A separate model stops new trades after a 20% decline from peak session-end equity
+            and checks the premium budget. Real intraday losses can exceed these session-end drawdowns.
+          </p>
+          <p>
+            Option fills assume 5 basis points of adverse slippage per side, rounded outward to a ₹0.05 tick.
+            The high-cost scenario uses 25 bp. Estimated Zerodha costs include ₹20 per order, exchange and
+            SEBI charges of 0.03563%, 18% GST on those charges and brokerage, 0.003% buy-side stamp duty and
+            sell-side STT of 0.10% before 1 April 2026 and 0.15% thereafter. Actual contract notes and bid–ask
+            spreads can differ.
+          </p>
+          <p>
+            Each forex account starts at $10,000. The position is up to $9,500 of fixed entry exposure in
+            whole base currency units, with P&amp;L converted to USD at the exit price. Costs are 1 bp per
+            side, or 2 bp in the stress test. One basis point is 0.01%. No extra commission, swap, leverage or
+            Vantage CFD terms are assumed. Fixed-size results are research calculations without compounding.
+            The market and strategy rankings use the same sample as the test and provide no out-of-sample
+            validation.
+          </p>
+        </details>
+        <details>
+          <summary>Public data sources</summary>
+          <p>
+            Use <a href="sources.csv" download>the source manifest</a> for dated files, input checksums and
+            archive locations. NSE provides the contract and index reference files. Upstox supplies NIFTY 50
+            five-minute prices. Public Upstox and Kite archives supply historical premiums, supplemented by
+            public option ticks. Prices from different vendors can vary. No theoretical option prices are
+            used.
+          </p>
+          <p>
+            Each major FX pair uses 253 complete sessions from the OANDA-labelled public archive and six full
+            Yahoo Finance sessions covering 30 November and 14–18 December. Christmas Day and New Year’s Day
+            have no full session. FX bars are indicative. USD/INR uses only complete Yahoo sessions in the
+            available sample. None of the currency prices are broker-specific Vantage MT5 executions.
+          </p>
+          <div class="links">
+            <a href="https://www.nseindia.com/all-reports-derivatives">NSE archives ↗</a
+            ><a href="https://upstox.com/developer/api-documentation/v3/get-historical-candle-data/"
+              >Upstox ↗</a
+            ><a href="https://huggingface.co/datasets/umangbhm/nse-options-intraday">NFO minutes ↗</a
+            ><a href="https://huggingface.co/datasets/manishbaliii/nifty-options-data">NIFTY minutes ↗</a
+            ><a href="https://www.kaggle.com/vaibhav9401/datasets">Kite ticks ↗</a
+            ><a href="https://huggingface.co/datasets/bunqi/OANDA_EURUSD_EURUSD">FX archive ↗</a
+            ><a href="https://zerodha.com/charges/">Zerodha fees ↗</a>
+          </div>
+        </details>
+        <div class="links bottom">
+          <a href="trades.csv" download>All signals &amp; trades ↓</a
+          ><a href="signal_bars.csv" download>Index &amp; FX bars ↓</a
+          ><a href="option_bars.csv" download>Option bars ↓</a
+          ><a href="option_marks.csv" download>Option prices ↓</a
+          ><a href="monthly.csv" download>Monthly P&amp;L ↓</a
+          ><a href="coverage.csv" download>Session coverage ↓</a
+          ><a href="unpriced.csv" download>Unpriced signals ↓</a><a href="sources.csv" download>Sources ↓</a
+          ><a href="Strata-5m.zip" download>Complete study ↓</a>
+        </div>
+      </section>
+      <footer>Strata &nbsp; / &nbsp; Historical simulations &nbsp; / &nbsp; All times in Asia/Kolkata</footer>
+    </main>
+  </body>
+</html>

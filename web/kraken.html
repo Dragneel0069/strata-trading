@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>Kraken replay · Strata</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/kraken.css" />
+    <script type="module" src="/static/kraken.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="/"><img src="/static/mark.svg" alt="" />Strata</a>
+        <nav aria-label="Research">
+          <a id="navtest" href="/backtest"><i data-icon="chart-candlestick"></i>Backtester</a>
+          <a href="/quant"><i data-icon="flask-conical"></i>Quant Lab</a>
+          <a href="/kraken" class="active" aria-current="page"
+            ><i data-icon="activity"></i>Kraken replay</a
+          >
+          <a class="studyNav" href="/static/intraday/report.html"
+            ><i data-icon="history"></i>5-minute study</a
+          >
+        </nav>
+        <div class="tools">
+          <span class="pill"><b></b>Backtests only</span><span class="divider"></span>
+          <button
+            id="help"
+            class="bare iconbtn"
+            aria-label="About the Kraken replay"
+            title="About the Kraken replay"
+          >
+            <i data-icon="circle-help"></i>
+          </button>
+          <a
+            href="/source.zip"
+            download
+            class="bare iconbtn"
+            title="Download backtester"
+            aria-label="Download backtester"
+            ><i data-icon="download"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="heading">
+        <div>
+          <h1>Kraken replay</h1>
+          <p id="asof">Connecting to the session archive…</p>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="sync" disabled><i data-icon="refresh-cw"></i>Refresh data</button
+          ><button class="primary" id="edit" disabled>
+            <i data-icon="sliders-horizontal"></i>Set up backtest
+          </button>
+        </div>
+      </div>
+      <p id="notice" role="status" hidden></p>
+      <section id="loading" class="panel">Loading five-minute gold candles…</section>
+      <div id="study" hidden>
+        <div class="desk">
+          <section class="panel market">
+            <div class="head">
+              <div class="asset">
+                <span class="coin">Au</span>
+                <div>
+                  <h2>XAU/USD <span class="badge">Perpetual</span></h2>
+                  <p>Kraken · 5 min · Mark price</p>
+                </div>
+              </div>
+              <div class="actions picker">
+                <button class="secondary small" id="earlier" aria-label="Previous session">
+                  <i data-icon="chevron-left"></i>
+                </button>
+                <div class="select"><select id="date" aria-label="Session date"></select></div>
+                <button class="secondary small" id="later" aria-label="Next session">
+                  <i data-icon="chevron-right"></i>
+                </button>
+              </div>
+            </div>
+            <div id="ohlc"></div>
+            <div id="frame">
+              <svg
+                role="img"
+                aria-label="Five-minute gold mark candles with entry, exit and taker volume"
+                id="chart"
+              ></svg>
+              <div id="tooltip" hidden></div>
+            </div>
+            <div class="chartKey">
+              <span><i></i>Taker buys</span><span><i></i>Taker sells</span
+              ><span id="bandKey"><i></i>Prior 10-bar range</span><span>IST</span>
+            </div>
+            <div class="transport">
+              <div class="track">
+                <input
+                  type="range"
+                  id="seek"
+                  min="0"
+                  max="72"
+                  value="72"
+                  aria-label="Last revealed bar"
+                /><span id="progress"></span>
+              </div>
+              <div class="head">
+                <div class="actions">
+                  <button class="primary" id="play"></button>
+                  <button
+                    class="bare iconbtn"
+                    id="restart"
+                    title="Restart"
+                    aria-label="Restart at the opening bar"
+                  >
+                    <i data-icon="rotate-ccw"></i>
+                  </button>
+                  <button
+                    class="bare iconbtn"
+                    id="step"
+                    title="Step forward"
+                    aria-label="Advance one candle"
+                  >
+                    <i data-icon="step-forward"></i>
+                  </button>
+                  <div class="select">
+                    <select id="speed" aria-label="Replay speed">
+                      <option value="1100">½×</option>
+                      <option value="550" selected>1×</option>
+                      <option value="220">2.5×</option>
+                      <option value="110">5×</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="secondary small" id="jump">Signal</button
+                  ><button class="secondary small" id="entry">Entry</button
+                  ><button class="secondary small" id="endbar">Exit</button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <aside class="panel">
+            <div class="head">
+              <h2>Signal votes</h2>
+              <button id="rules" class="link">Edit rules</button>
+            </div>
+            <div class="padded">
+              <div class="head"><b id="ruleTitle"></b><small id="voteClock"></small></div>
+              <div id="votes"></div>
+              <div id="explain"></div>
+            </div>
+            <div class="head border">
+              <h2>Trade details</h2>
+              <small id="modelName"></small>
+            </div>
+            <div id="position" class="padded"></div>
+          </aside>
+        </div>
+        <div id="historyArea">
+          <section class="panel">
+            <div class="head">
+              <div>
+                <h2>Backtest results</h2>
+                <p id="scope"></p>
+              </div>
+              <div class="actions">
+                <button class="link" id="assumptions">Method</button
+                ><button class="secondary small" id="csv"><i data-icon="download"></i>Trade log</button>
+              </div>
+            </div>
+            <div id="metrics"></div>
+            <div class="footnotes" id="coverage"></div>
+            <div class="pan">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Session · IST</th>
+                    <th>Position</th>
+                    <th>Entry</th>
+                    <th>Exit</th>
+                    <th>Fees</th>
+                    <th>Funding cost</th>
+                    <th>Net P&amp;L</th>
+                    <th>Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <div class="head">
+              <small id="page"></small>
+              <div class="actions">
+                <button class="secondary small" id="previous">Previous</button
+                ><button class="secondary small" id="next">Next</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <a href="https://pro.kraken.com/app/trade/futures-xau-usd-perp" target="_blank" rel="noreferrer"
+          >Kraken Pro chart ↗</a
+        >
+        · <a href="/static/intraday/xauusd.html">Spot gold study</a> · <a href="/quant">Quant Lab</a>
+      </footer>
+    </main>
+    <dialog id="setup">
+      <div class="head">
+        <h2>Set up backtest</h2>
+        <button class="bare iconbtn" aria-label="Close setup" data-close><i data-icon="x"></i></button>
+      </div>
+      <form id="settings">
+        <div>
+          <label for="preset">Strategy</label>
+          <div class="select"><select id="preset"></select></div>
+        </div>
+        <div id="ruleOptions"></div>
+        <div class="actions">
+          <button class="link" type="button" id="add">＋ Add signal</button>
+          <div class="select"><select id="required" aria-label="Required votes"></select></div>
+        </div>
+        <div class="two">
+          <div><label for="from">From</label><input id="from" type="date" required /></div>
+          <div><label for="through">Through</label><input id="through" type="date" required /></div>
+        </div>
+        <label id="week"><input type="checkbox" id="weekends" /> Include weekends</label>
+        <div>
+          <label for="model">Execution reference</label>
+          <div class="select">
+            <select id="model">
+              <option value="mark">Mark price at bar open</option>
+              <option value="print">First trade in each 5 min window</option>
+            </select>
+          </div>
+          <p id="fillNote"></p>
+        </div>
+        <div class="three">
+          <div>
+            <label for="size">Size · oz</label
+            ><input type="number" id="size" min="0.001" max="2" step="0.001" required />
+          </div>
+          <div>
+            <label for="fee">Fee · bp</label
+            ><input id="fee" type="number" min="0" max="100" step="any" required />
+          </div>
+          <div>
+            <label for="slip">Slippage · bp</label
+            ><input id="slip" type="number" min="0" max="100" step="any" required />
+          </div>
+        </div>
+        <p>
+          Costs apply on each side. 1 bp = 0.01%. Positions close at 15:15 IST using the selected price
+          reference.
+        </p>
+        <div class="error" id="invalid" hidden role="alert"></div>
+        <button type="submit" class="primary wide" id="submit">Run backtest</button>
+      </form>
+    </dialog>
+    <dialog id="method">
+      <div class="head">
+        <h2>About this replay</h2>
+        <button class="bare iconbtn" data-close aria-label="Close method"><i data-icon="x"></i></button>
+      </div>
+      <div class="padded">
+        <h3>Kraken gold perpetual</h3>
+        <p>
+          PF_XAUUSD follows the Gold 24/7 Pyth Index. Its first full study session was 6 August 2026. This
+          contract can diverge from spot gold. Kraken reports mark candles even when no trade occurs.
+        </p>
+        <h3>Timing and signal votes</h3>
+        <p>
+          The clock shows bar starts in India Standard Time. Indicators reset at 09:15. After each
+          completed bar, a direction needs enough votes and must beat the other side. Use the first signal
+          only. Entry is in the next bar, no later than 15:10. Exit is scheduled for 15:15. The final
+          candle covers 15:15–15:20. Select Signal to inspect the deciding bar. The trade panel uses only
+          bars revealed so far.
+        </p>
+        <h3>Pricing and risk</h3>
+        <p>
+          Mark mode uses reference prices at the exact boundaries. These prices may be untradeable. Trade
+          mode uses the first print during the next five minutes at entry and exit. There is no retry for
+          missing prices. P&amp;L excludes incomplete trades, which can bias results. A missing exit would
+          leave real exposure. Neither model verifies available depth or guarantees a fill.
+        </p>
+        <p>
+          Fixed quantity, $10,000 starting balance and one position per session. No stop-loss, liquidation
+          model or take-profit. The default fee assumes 0.05% per side with an additional 0.01% adverse
+          price adjustment. Actual costs depend on fees, liquidity and size. Funding accrues in proportion
+          to time held using Kraken’s hourly rates. A negative funding cost is a credit. Drawdown uses
+          completed session balances.
+        </p>
+        <h3>Data and refresh</h3>
+        <p>
+          Volume is the quantity of executed contracts by taker direction. We compare the total with
+          Kraken’s five-minute trade volume. Sessions with missing funding, missing bars or discrepancies
+          are excluded. Refresh checks the latest completed sessions, up to seven days per update. No
+          account, live orders or broker keys are used.
+        </p>
+        <p>
+          <a class="link" href="https://docs.kraken.com/api-reference/candles/market-candles">Candles</a>
+          ·
+          <a
+            class="link"
+            href="https://docs.kraken.com/api-reference/market-history/get-public-execution-events"
+            >Executions</a
+          >
+          ·
+          <a
+            class="link"
+            href="https://docs.kraken.com/api-reference/historical-funding-rates/historical-funding-rates"
+            >Funding</a
+          >
+          · <a class="link" href="https://www.kraken.com/pro/fees">Fees</a>
+        </p>
+      </div>
+    </dialog>
+  </body>
+</html>

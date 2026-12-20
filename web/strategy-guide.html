@@ -1,0 +1,1652 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Strata · NIFTY strategy research</title>
+    <link rel="icon" href="mark.svg" />
+    <script defer src="strategy-guide.js"></script>
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(inter.woff2) format('woff2');
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f7f9;
+        color: #17283c;
+        font:
+          14px/1.58 Inter,
+          system-ui,
+          sans-serif;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid #e2e7ec;
+      }
+      nav,
+      main {
+        width: min(1100px, 94%);
+        margin: auto;
+      }
+      nav,
+      .brand,
+      .top,
+      .tools,
+      .tabs,
+      .refs {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      nav {
+        height: 68px;
+      }
+      .brand {
+        font-size: 22px;
+        letter-spacing: -1px;
+        font-weight: 730;
+        color: #132335;
+        gap: 7px;
+      }
+      nav img {
+        width: 31px;
+      }
+      nav span {
+        color: #667389;
+        padding-left: 16px;
+        border-left: 1px solid #dae1e9;
+      }
+      nav > a:last-child {
+        margin-left: auto;
+      }
+      a {
+        color: #006c56;
+        text-decoration: none;
+        font-weight: 590;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      main {
+        padding: 30px 0 50px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 3vw, 36px);
+        letter-spacing: -1.3px;
+        line-height: 1.25;
+        margin-bottom: 10px;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.5px;
+      }
+      p {
+        color: #43536b;
+      }
+      h3,
+      .kicker {
+        font-weight: 680;
+        font-size: 11px;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+        color: #007058;
+        margin-bottom: 6px;
+      }
+      .top {
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 45px;
+        margin-bottom: 26px;
+      }
+      .top > div {
+        max-width: 640px;
+      }
+      .top p {
+        font-size: 15px;
+      }
+      .note {
+        max-width: 370px;
+        border-left: 3px solid #01a67f;
+        padding: 2px 0 2px 18px;
+      }
+      .note p {
+        font-size: 13px;
+        margin: 3px 0 5px;
+      }
+      .note a {
+        font-size: 12px;
+      }
+      .tabs {
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 14px 0 18px;
+      }
+      .tools {
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .tools output {
+        margin-right: auto;
+        color: #44546e;
+        font-size: 13px;
+      }
+      input,
+      button,
+      select {
+        font: inherit;
+        font-size: 13px;
+        line-height: 1.4;
+        min-height: 38px;
+        border: 1px solid #d9e0e7;
+        border-radius: 8px;
+        background: white;
+        padding: 8px 12px;
+        color: #243650;
+      }
+      button,
+      select {
+        cursor: pointer;
+        font-weight: 590;
+      }
+      button:hover,
+      select:hover {
+        border-color: #009778;
+      }
+      button[aria-pressed='true'] {
+        background: #163549;
+        border-color: #163549;
+        color: white;
+      }
+      .tools button {
+        background: #00795f;
+        color: white;
+        border-color: #00795f;
+      }
+      .tools button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      input {
+        width: 260px;
+      }
+      .list,
+      .info {
+        border: 1px solid #dee4eb;
+        border-radius: 14px;
+        background: white;
+        overflow: hidden;
+        margin: 12px 0 28px;
+      }
+      .idea + details,
+      .info details + details {
+        border-top: 1px solid #e5eaf0;
+      }
+      summary {
+        cursor: pointer;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      .idea summary {
+        display: grid;
+        align-items: center;
+        grid-template-columns: 31px minmax(0, 1fr) 155px 145px 20px;
+        gap: 12px;
+        padding: 15px 21px;
+      }
+      .idea summary:hover,
+      .idea[open] summary {
+        background: #f1faf7;
+      }
+      .no {
+        font-variant-numeric: tabular-nums;
+        color: #798697;
+        font-size: 12px;
+      }
+      .title b {
+        font-size: 15px;
+        letter-spacing: -0.25px;
+        font-weight: 650;
+      }
+      .title small {
+        display: block;
+        font-size: 13px;
+        color: #56677d;
+      }
+      .group {
+        justify-self: start;
+        font-weight: 600;
+        background: #e8f5ff;
+        color: #235b91;
+        font-size: 12px;
+        padding: 3px 9px;
+        border-radius: 6px;
+      }
+      .g1 {
+        background: #f3edff;
+        color: #7140a6;
+      }
+      .g2 {
+        background: #e0f7ef;
+        color: #006952;
+      }
+      .g3 {
+        background: #fff2dc;
+        color: #835513;
+      }
+      .g4 {
+        background: #ffebee;
+        color: #993450;
+      }
+      .feed {
+        font-size: 13px;
+        color: #465670;
+      }
+      .plus {
+        color: #00775d;
+        font-size: 21px;
+        text-align: center;
+      }
+      .plus:after {
+        content: '+';
+      }
+      details[open] .plus:after {
+        content: '−';
+      }
+      .body {
+        padding: 20px 56px 24px 64px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 32px;
+        margin-bottom: 15px;
+      }
+      .refs {
+        flex-wrap: wrap;
+        font-size: 12px;
+        gap: 6px 18px;
+        margin-top: 12px;
+      }
+      .info summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 21px;
+        font-weight: 620;
+      }
+      .info .body {
+        padding: 0 44px 20px 21px;
+      }
+      .info p + p {
+        margin-top: 10px;
+      }
+      #empty {
+        padding: 28px;
+        text-align: center;
+      }
+      .fine {
+        font-size: 12px;
+        line-height: 1.6;
+        color: #59697d;
+      }
+      .skip {
+        display: inline-block;
+        font-size: 13px;
+        margin-top: 9px;
+      }
+      summary:focus-visible {
+        outline: 2px solid #00795f;
+        outline-offset: -3px;
+      }
+      @media (max-width: 900px) {
+        .top {
+          display: block;
+        }
+        .note {
+          margin-top: 18px;
+          max-width: none;
+        }
+        .idea summary {
+          grid-template-columns: 22px minmax(0, 1fr) 139px 115px 18px;
+          gap: 8px;
+          padding: 12px;
+        }
+        .body {
+          padding: 15px 20px;
+        }
+        .top > div {
+          max-width: none;
+        }
+        .tools output {
+          width: 100%;
+        }
+        .tools input {
+          flex: 1;
+        }
+      }
+      @media (max-width: 695px) {
+        nav span {
+          display: none;
+        }
+        main {
+          padding-top: 22px;
+        }
+        nav {
+          height: 57px;
+        }
+        .brand {
+          font-size: 20px;
+        }
+        nav a {
+          font-size: 13px;
+        }
+        .idea summary {
+          grid-template-columns: 22px auto 1fr 20px;
+          gap: 8px;
+        }
+        .no {
+          align-self: start;
+          padding-top: 3px;
+        }
+        .title {
+          grid-column: 2/4;
+        }
+        .title small {
+          font-size: 12px;
+          line-height: 1.5;
+          margin-top: 2px;
+        }
+        .group {
+          grid-column: 2;
+          font-size: 11px;
+        }
+        .feed {
+          font-size: 11px;
+        }
+        .plus {
+          grid-area: 1/4;
+        }
+        .pair {
+          display: block;
+        }
+        .pair > div + div {
+          margin-top: 15px;
+        }
+        .tools input {
+          width: 100%;
+          flex-basis: 100%;
+        }
+        .tools select {
+          flex: 1;
+        }
+        .tabs button {
+          font-size: 12px;
+          padding: 6px 9px;
+          min-height: 34px;
+        }
+        .tabs {
+          margin-bottom: 12px;
+        }
+        .info summary {
+          gap: 16px;
+          padding: 12px 16px;
+        }
+        .info .body {
+          padding: 0 16px 16px;
+        }
+        .body {
+          padding: 16px;
+        }
+      }
+      @media print {
+        nav,
+        .tabs,
+        .tools,
+        .plus,
+        .skip {
+          display: none;
+        }
+        body {
+          font-size: 11px;
+          background: white;
+        }
+        .idea,
+        .info details {
+          break-inside: avoid;
+        }
+        .list,
+        .info {
+          overflow: visible;
+        }
+        .body {
+          padding: 12px;
+        }
+        .idea summary {
+          padding: 8px;
+          grid-template-columns: 22px 1fr 100px 100px;
+        }
+        .top {
+          gap: 15px;
+        }
+        .refs {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="/"><img src="mark.svg" alt="" />Strata</a><span>Research library</span
+        ><a href="/backtest">Backtester →</a>
+      </nav>
+    </header>
+    <main>
+      <section class="top">
+        <div>
+          <div class="kicker">NIFTY 50 &nbsp; / &nbsp; Intraday options</div>
+          <h1>20 trading ideas to test</h1>
+          <p>
+            Use the index for direction and evaluate the actual call or put premium. Open an idea for its
+            entry test, exit, data needs and sources.
+          </p>
+          <a class="skip" href="#method">How to run a fair test ↓</a>
+        </div>
+        <aside class="note">
+          <h2>After a sweep, which way?</h2>
+          <p>
+            A working paper on four FX pairs found continuation in several setups where traders expected a
+            reversal. Ideas 01 and 02 test both directions on the same NIFTY levels.
+          </p>
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7430998"
+            >Mahadzva · G10 FX working paper →</a
+          >
+        </aside>
+      </section>
+      <section aria-label="Research ideas">
+        <div class="tabs" role="group" aria-label="Filter by approach">
+          <button class="filter" aria-pressed="true">All ideas</button
+          ><button class="filter" aria-pressed="false">Start here</button
+          ><button class="filter" aria-pressed="false">SMC</button
+          ><button class="filter" aria-pressed="false">Order flow</button
+          ><button class="filter" aria-pressed="false">Quant</button
+          ><button class="filter" aria-pressed="false">Volume &amp; auction</button
+          ><button class="filter" aria-pressed="false">Options filters</button>
+        </div>
+        <div class="tools">
+          <output id="count" aria-live="polite">20 ideas</output
+          ><input
+            id="query"
+            type="search"
+            aria-label="Search ideas"
+            placeholder="Search rules, e.g. VWAP or gap"
+          /><select id="feed" aria-label="Additional signal data">
+            <option value="">All data types</option>
+            <option>Index candles</option>
+            <option>Futures candles</option>
+            <option>Futures trades</option>
+            <option>Futures depth</option>
+            <option>Option quotes</option></select
+          ><button id="save">Export CSV ↓</button>
+        </div>
+        <div class="list">
+          <details class="idea" id="idea-1" data-group="SMC" data-feed="Index candles" data-first="1">
+            <summary>
+              <span class="no">01</span>
+              <div class="title">
+                <b>Liquidity sweep reversal</b
+                ><small>Does a failed break of yesterday’s range reverse?</small>
+              </div>
+              <span class="group g0">SMC</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    Mark the previous regular session’s low before the open. Wait for a wick below it and
+                    a close back above. Within the next three bars, require a close above the sweep
+                    candle’s high. For a put, reverse the rule at yesterday’s high.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Leave on a close below the sweep low or after six completed bars. Skip the reversal if
+                    a close below the sweep low comes first.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                The pattern describes a failed break. It cannot identify stop orders or institutional
+                intent. Compare with idea 02 on the same initial events.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://github.com/joshyattridge/smart-money-concepts"
+                  >SMC indicator definitions · GitHub →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7430998"
+                  >Mahadzva · G10 FX working paper →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details class="idea" id="idea-2" data-group="SMC" data-feed="Index candles" data-first="1">
+            <summary>
+              <span class="no">02</span>
+              <div class="title">
+                <b>Sweep continuation</b
+                ><small>Does a rejected break resume in its original direction?</small>
+              </div>
+              <span class="group g0">SMC</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    Use the same sweeps as idea 01. After a high sweep closes back below yesterday’s high,
+                    require a later close above the sweep high within three bars for a call. After a low
+                    sweep, require a close below the sweep low for a put.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Leave on a close back inside yesterday’s range or after six bars. Count only the first
+                    confirmed direction per sweep.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                An FX working paper challenges the usual reversal story. This is a separate adaptation to
+                the previous day’s levels on NIFTY. Compare trade counts as well as returns.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7430998"
+                  >Mahadzva · G10 FX working paper →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://github.com/joshyattridge/smart-money-concepts"
+                  >SMC indicator definitions · GitHub →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details class="idea" id="idea-3" data-group="SMC" data-feed="Index candles" data-first="0">
+            <summary>
+              <span class="no">03</span>
+              <div class="title">
+                <b>Break of structure and retest</b
+                ><small>Does a broken swing high hold on the first pullback?</small>
+              </div>
+              <span class="group g0">SMC</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    In a sequence of higher highs and higher lows, wait for a close above the latest
+                    confirmed swing high. In the next six bars, require a low touching that level and a
+                    close back above it. Mirror for a put in a downtrend.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Cancel on a close below the broken level before entry. After entry, exit on a close
+                    below the retest low or at the common time limit.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                A pivot with two bars on each side is known only two bars later. Freeze the level once
+                confirmed. A break against the old trend is often called a change of character, or CHoCH.
+                Test that separately.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.tradingview.com/script/CnB3fSph-Smart-Money-Concepts-SMC-LuxAlgo/"
+                  >LuxAlgo · market structure →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://github.com/joshyattridge/smart-money-concepts/blob/master/smartmoneyconcepts/smc.py"
+                  >SMC source code · confirmation timing →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details class="idea" id="idea-4" data-group="SMC" data-feed="Index candles" data-first="0">
+            <summary>
+              <span class="no">04</span>
+              <div class="title">
+                <b>Fair value gap retest</b><small>Can a three-candle gap support a continuation?</small>
+              </div>
+              <span class="group g0">SMC</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    Require the third candle’s low to exceed the first candle’s high with an up middle
+                    candle. Freeze those two prices as the gap. A later bar must touch the gap and close
+                    above its upper edge within six bars. Reverse for puts.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>Cancel or exit on a close through the far edge. Allow one attempt per gap.</p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                Use complete index OHLC, including the middle candle’s open. Keep all three candles in the
+                same session. The gap becomes observable only at candle three’s close.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.tradingview.com/script/jWY4Uiez-Fair-Value-Gap-LuxAlgo/"
+                  >LuxAlgo · gap boundaries →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://github.com/joshyattridge/smart-money-concepts/blob/master/smartmoneyconcepts/smc.py"
+                  >SMC source code · confirmation timing →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details class="idea" id="idea-5" data-group="SMC" data-feed="Index candles" data-first="0">
+            <summary>
+              <span class="no">05</span>
+              <div class="title">
+                <b>Order block retest</b
+                ><small>Does the final down candle before a break define support?</small>
+              </div>
+              <span class="group g0">SMC</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    After a close above a confirmed swing high, mark the range of the last down candle
+                    among the preceding five bars. Enter on the first later touch that closes above its
+                    high. Reverse around the last up candle for puts.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Discard after six bars or on a close below the block low. That low is also the
+                    close-based exit level.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                This is one explicit price-only definition. Different tools draw different blocks. Full
+                candle opens are required, and the block does not prove actual resting orders.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.tradingview.com/script/CnB3fSph-Smart-Money-Concepts-SMC-LuxAlgo/"
+                  >LuxAlgo · market structure →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://github.com/joshyattridge/smart-money-concepts"
+                  >SMC indicator definitions · GitHub →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-6"
+            data-group="Order flow"
+            data-feed="Futures trades"
+            data-first="0"
+          >
+            <summary>
+              <span class="no">06</span>
+              <div class="title">
+                <b>Cumulative volume delta divergence</b
+                ><small>Can aggressive selling fail to push the market lower?</small>
+              </div>
+              <span class="group g1">Order flow</span><span class="feed">Futures trades</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    After a NIFTY low sweep, compare front-month futures with their own previous confirmed
+                    low. Require a lower futures low and a higher cumulative delta at that low, then an
+                    index close above the sweep high. Reverse for puts.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Reset cumulative delta daily. Invalidate on a fresh low after confirmation. Ignore
+                    missing or stale trade records.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                Accumulate buyer-initiated minus seller-initiated volume. Use side-classified trades or
+                document a quote-based inference method. Bar direction alone cannot recover aggressor
+                side.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.sierrachart.com/index.php?page=doc/StudiesReference.php&amp;ID=292"
+                  >Sierra Chart · cumulative delta →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://doi.org/10.17010/ijf/2020/v14i4/151705"
+                  >Danak &amp; Patel · NIFTY price discovery →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-7"
+            data-group="Order flow"
+            data-feed="Futures depth"
+            data-first="0"
+          >
+            <summary>
+              <span class="no">07</span>
+              <div class="title">
+                <b>Order flow imbalance</b
+                ><small>Do changes at the best quotes confirm a breakout?</small>
+              </div>
+              <span class="group g1">Order flow</span><span class="feed">Futures depth</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    At an index breakout, sum signed changes to futures bid and ask prices and quantities
+                    over the preceding 30 seconds using the Cont event definition. Test positive imbalance
+                    for calls and negative for puts. Predefine a second test with signs reversed.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Use the underlying breakout exit. Compare each filter against the same unfiltered
+                    breakout, after latency and spread.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                This needs a sequenced quote feed. A study of US shares links imbalance to contemporaneous
+                price changes. A short NSE futures working paper found negative forward correlations at
+                some horizons. Neither establishes a NIFTY option edge.
+              </p>
+              <div class="refs">
+                <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1011.6402"
+                  >Cont, Kukanov &amp; Stoikov · order book events →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7542098"
+                  >NSE futures · short-sample working paper →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-8"
+            data-group="Order flow"
+            data-feed="Futures depth"
+            data-first="0"
+          >
+            <summary>
+              <span class="no">08</span>
+              <div class="title">
+                <b>Five-level depth imbalance</b
+                ><small>Do persistent bid queues improve entry timing?</small>
+              </div>
+              <span class="group g1">Order flow</span><span class="feed">Futures depth</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    On an index trigger, sum five futures bid sizes B and ask sizes A. Require (B − A) /
+                    (B + A) above 0.2 in three consecutive one-second samples for a call, or below −0.2
+                    for a put.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Skip incomplete or zero-size books. Retain the underlying exit and measure fill
+                    quality after a realistic delay.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                This static queue measure is different from event-based order flow. Orders can cancel.
+                Next-tick results on Nasdaq stocks need a separate test at the intended holding period.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://hftbacktest.readthedocs.io/en/latest/tutorials/Market%20Making%20with%20Alpha%20-%20Order%20Book%20Imbalance.html"
+                  >HftBacktest · depth and weighted prices →</a
+                ><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1512.03492"
+                  >Gould &amp; Bonart · next-tick prediction →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://kite.trade/docs/connect/v3/websocket/"
+                  >Kite · index and depth fields →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-9"
+            data-group="Order flow"
+            data-feed="Futures trades"
+            data-first="0"
+          >
+            <summary>
+              <span class="no">09</span>
+              <div class="title">
+                <b>Absorption at support</b><small>Does heavy selling meet a price that holds?</small>
+              </div>
+              <span class="group g1">Order flow</span><span class="feed">Futures trades</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    At an index support test, flag unusually large sell-initiated futures volume at one
+                    price within ten seconds, above the prior 20-session 95th percentile for that time
+                    window. Require no further futures low for ten seconds and an index reclaim. Mirror at
+                    resistance.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Cancel if the price breaks before confirmation. Leave on a close below the index test
+                    low.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                This requires trades by price and aggressor side. A large five-minute volume bar cannot
+                distinguish absorption from a fast move through the level.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://bookmap.com/knowledgebase/docs/KB-Indicators-Absorption"
+                  >Bookmap · absorption →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.sierrachart.com/index.php?page=doc/StudiesReference.php&amp;ID=292"
+                  >Sierra Chart · cumulative delta →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-10"
+            data-group="Order flow"
+            data-feed="Futures depth"
+            data-first="0"
+          >
+            <summary>
+              <span class="no">10</span>
+              <div class="title">
+                <b>Weighted midpoint confirmation</b
+                ><small>Does near-touch liquidity support the next move?</small>
+              </div>
+              <span class="group g1">Order flow</span><span class="feed">Futures depth</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    At a bullish index trigger, compute the futures weighted midpoint as (ask × bid size +
+                    bid × ask size) / total size. Require it to stay above the ordinary midpoint over the
+                    last three updates, with a one-tick spread. Mirror for puts.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Keep the original index exit. Compare the option fill cost and percentage of entries
+                    skipped.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                At one level, the direction of the weighted midpoint is mathematically tied to queue
+                imbalance. Test as an alternative to idea 08 and avoid counting both as independent votes.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://hftbacktest.readthedocs.io/en/latest/tutorials/Market%20Making%20with%20Alpha%20-%20Order%20Book%20Imbalance.html"
+                  >HftBacktest · depth and weighted prices →</a
+                ><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1512.03492"
+                  >Gould &amp; Bonart · next-tick prediction →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details class="idea" id="idea-11" data-group="Quant" data-feed="Index candles" data-first="1">
+            <summary>
+              <span class="no">11</span>
+              <div class="title">
+                <b>Time-of-day volatility bands</b
+                ><small>Is today’s index move unusually large for this time of day?</small>
+              </div>
+              <span class="group g2">Quant</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    For each five-minute slot, compute the 90th percentile of absolute moves from the
+                    session open to that slot across the previous 20 sessions. Buy a call on the first
+                    close past the upper band or a put past the lower band.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Exit when the close returns inside the current time slot’s band. Limit to one attempt
+                    per session.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                Use the actual index open and only completed prior days. The percentile is a proposed
+                NIFTY variant. SPY momentum research and historical NIFTY futures volatility patterns
+                motivate the test.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4824172"
+                  >Zarattini et al. · SPY working paper →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3272375"
+                  >Singh · NIFTY futures volatility →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details class="idea" id="idea-12" data-group="Quant" data-feed="Index candles" data-first="0">
+            <summary>
+              <span class="no">12</span>
+              <div class="title">
+                <b>Morning to afternoon momentum</b
+                ><small>Does the opening move carry into the final hour?</small>
+              </div>
+              <span class="group g2">Quant</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    Calculate the return from yesterday’s close through 09:45 IST. If positive, test a
+                    call at the first available quote after 14:45. If negative, test a put. Skip a flat
+                    reading.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Close by 15:15 IST. Compare with a control using the opposite direction and identical
+                    times.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                Gao et al. studied ETFs and the final half-hour. This earlier window preserves your
+                square-off time. Keep the previous close in the dataset and examine the effect of
+                overnight gaps separately.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://ideas.repec.org/a/eee/jfinec/v129y2018i2p394-414.html"
+                  >Gao et al. · intraday momentum →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3272375"
+                  >Singh · NIFTY futures volatility →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details class="idea" id="idea-13" data-group="Quant" data-feed="Index candles" data-first="0">
+            <summary>
+              <span class="no">13</span>
+              <div class="title">
+                <b>NR7 range expansion</b
+                ><small>Does yesterday’s unusually narrow range break today?</small>
+              </div>
+              <span class="group g2">Quant</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    Flag yesterday only if its high–low range was strictly smaller than each of the
+                    previous six daily ranges. Buy a call after today’s first five-minute close above that
+                    high, or a put below that low.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Exit on a close back inside the narrow day’s range. Take only the first break per
+                    qualifying session.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                Requires seven prior completed sessions. The daily setup differs from a standard opening
+                range breakout. Log overnight gaps separately.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/narrow-range-day-nr7"
+                  >StockCharts · NR7 →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details class="idea" id="idea-14" data-group="Quant" data-feed="Index candles" data-first="1">
+            <summary>
+              <span class="no">14</span>
+              <div class="title">
+                <b>Volatility squeeze release</b
+                ><small>Does volatility expansion carry in the direction of momentum?</small>
+              </div>
+              <span class="group g2">Quant</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    Use 20-bar Bollinger Bands at two standard deviations and a 20-bar EMA channel at 1.5
+                    times average true range. After the bands fit inside the channel for three bars,
+                    require expansion outside and positive five-bar momentum for a call. Reverse for a
+                    put.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Exit on a change of momentum sign or a renewed squeeze. Compare against momentum
+                    alone.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                This simplified adaptation replaces the original momentum histogram. A squeeze alone gives
+                no direction. Use high, low and close for average true range.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/ttm-squeeze"
+                  >StockCharts · TTM Squeeze →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details class="idea" id="idea-15" data-group="Quant" data-feed="Index candles" data-first="0">
+            <summary>
+              <span class="no">15</span>
+              <div class="title">
+                <b>ADX trend pullback</b
+                ><small>Does buying a pullback improve an existing trend rule?</small>
+              </div>
+              <span class="group g2">Quant</span><span class="feed">Index candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    With 14-period ADX above 25 and +DI above −DI, wait for a dip below a 10-bar EMA
+                    followed by a close back above it. Reverse both directional conditions for a put.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Exit on an opposite DI crossover or a break of the pullback extreme. Compare with a
+                    plain EMA rule.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                ADX measures trend strength. Use the directional indicators for the sign. Allow enough
+                history for Wilder smoothing and specify whether indicators reset daily.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/average-directional-index-adx"
+                  >StockCharts · Wilder’s ADX →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-16"
+            data-group="Volume &amp; auction"
+            data-feed="Futures candles"
+            data-first="1"
+          >
+            <summary>
+              <span class="no">16</span>
+              <div class="title">
+                <b>Futures VWAP reclaim</b><small>Can traded volume confirm an index recovery?</small>
+              </div>
+              <span class="group g3">Volume &amp; auction</span><span class="feed">Futures candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    Require an index close above the prior five completed bars’ highs. On that same bar
+                    require front-month futures to close back above their own session VWAP after a close
+                    below. Mirror both conditions for puts.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Exit if futures close back below VWAP or the index loses the breakout level. Keep
+                    timestamps aligned.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                Use cumulative futures typical price × volume divided by cumulative futures volume for a
+                bar approximation. Never compare spot directly to the raw futures VWAP. Futures can trade
+                at a premium or discount.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.tradingview.com/support/solutions/43000502018-volume-weighted-average-price-vwap/"
+                  >TradingView · VWAP calculation →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://doi.org/10.17010/ijf/2020/v14i4/151705"
+                  >Danak &amp; Patel · NIFTY price discovery →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-17"
+            data-group="Volume &amp; auction"
+            data-feed="Futures trades"
+            data-first="0"
+          >
+            <summary>
+              <span class="no">17</span>
+              <div class="title">
+                <b>Failed auction at the value area</b
+                ><small>Does a rejection outside yesterday’s traded range rotate inward?</small>
+              </div>
+              <span class="group g3">Volume &amp; auction</span><span class="feed">Futures trades</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    Build the previous futures session’s 70% volume area by price. After futures dip below
+                    its lower edge and return inside, require an index close above the prior bar high for
+                    a call. Reverse at the upper edge for puts.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Target the prior futures point of control, the highest-volume price. Cancel if already
+                    reached. Exit on a new close outside the tested edge.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                Freeze the prior session’s profile and bin size before the open. Use volume by price from
+                the same futures contract. Avoid a full-day profile calculated with later trades.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.tradingview.com/support/solutions/43000502040-volume-profile-indicators-basic-concepts/"
+                  >TradingView · volume profile →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-18"
+            data-group="Volume &amp; auction"
+            data-feed="Futures candles"
+            data-first="0"
+          >
+            <summary>
+              <span class="no">18</span>
+              <div class="title">
+                <b>Relative-volume opening breakout</b
+                ><small>Do unusual participation levels improve your existing opening breakout?</small>
+              </div>
+              <span class="group g3">Volume &amp; auction</span><span class="feed">Futures candles</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    Keep the first 15 minutes of NIFTY as your opening range. At the first later close
+                    outside it, require cumulative futures volume to exceed 1.5 times its median at the
+                    same clock time over 20 previous sessions. Follow the break direction.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Keep the existing opening midpoint exit. Compare against the original rule before
+                    changing any other setting.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                The source tests US stocks. This modification uses the futures contract as a volume proxy.
+                Separate roll and expiry sessions and omit partial or stale volume.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4729284"
+                  >Zarattini et al. · US stocks in play →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3272375"
+                  >Singh · NIFTY futures volatility →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-19"
+            data-group="Options filters"
+            data-feed="Option quotes"
+            data-first="0"
+          >
+            <summary>
+              <span class="no">19</span>
+              <div class="title">
+                <b>Premium spread filter</b><small>Can a liquidity check reduce execution costs?</small>
+              </div>
+              <span class="group g4">Options filters</span><span class="feed">Option quotes</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    At any call or put signal, calculate (ask − bid) / midpoint for that exact strike and
+                    expiry. For a first experiment, skip spreads above 0.5%, stale quotes, or offers too
+                    small for the selected lots.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Keep the base exit even if spreads widen. Recheck size at fill time, buy at a
+                    subsequent ask and sell at a subsequent bid, including slippage.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                The threshold is illustrative. Test different premium and expiry buckets. Candle closes
+                cannot establish the available spread or size.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.optionseducation.org/news/understanding-the-bid-and-ask-prices-for-options"
+                  >Options Industry Council · bid and ask →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://kite.trade/docs/connect/v3/websocket/"
+                  >Kite · index and depth fields →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details
+            class="idea"
+            id="idea-20"
+            data-group="Options filters"
+            data-feed="Option quotes"
+            data-first="0"
+          >
+            <summary>
+              <span class="no">20</span>
+              <div class="title">
+                <b>Implied volatility and time decay</b
+                ><small>Do expensive premiums erase a correct index signal?</small>
+              </div>
+              <span class="group g4">Options filters</span><span class="feed">Option quotes</span
+              ><span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="body">
+              <div class="pair">
+                <div>
+                  <h3>Entry test</h3>
+                  <p>
+                    On each entry, classify near-ATM implied volatility by percentile against prior
+                    observations for a similar time to expiry and clock time. Compare the unfiltered rule
+                    with one skipping the top quartile. Keep the index direction unchanged.
+                  </p>
+                </div>
+                <div>
+                  <h3>Exit or invalidation</h3>
+                  <p>
+                    Hold the same contract and use identical exits. Report actual option returns
+                    separately on expiry and non-expiry sessions.
+                  </p>
+                </div>
+              </div>
+              <h3>What to check</h3>
+              <p>
+                Use contemporaneous implied volatility or compute it from synchronized inputs. A NIFTY
+                working paper used model repricing and reported negative absolute Sharpe ratios in its
+                standard setups. Confirm any improvement on observed option quotes.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://zerodha.com/varsity/chapter/theta/"
+                  >Zerodha · time decay →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://zerodha.com/varsity/chapter/vega/"
+                  >Zerodha · implied volatility →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6625120"
+                  >Vaghela · NIFTY options working paper →</a
+                >
+              </div>
+            </div>
+          </details>
+          <div id="empty" hidden>No matches. <button id="reset">Clear filters</button></div>
+        </div>
+      </section>
+      <section id="method">
+        <h2>How to run a fair test</h2>
+        <div class="info">
+          <details open>
+            <summary>Rules shared by all 20 ideas<span class="plus"></span></summary>
+            <div class="body">
+              <p>
+                These are proposed experiments. The settings below and the specific adaptations above are
+                examples. The citations document the underlying concepts, data or research. They do not
+                validate the proposed rules. “Start here” selects five ideas for their data needs and ease
+                of comparison.
+              </p>
+              <p>
+                Use completed five-minute index candles in IST. Confirm swing pivots with two later bars.
+                For a put, reverse the call price conditions, including the exit. If both sides trigger on
+                the same observation, skip it. Buy one long call or put at a time. Lock the nearest
+                available at-the-money strike and a fixed, unexpired contract at the signal. Fill at the
+                next executable ask, exit at the next bid, and include charges and slippage. Flag
+                candle-only fills as approximations. For consistency with the current setup, plan a 15:15
+                IST exit and allow no overnight positions.
+              </p>
+              <p>
+                Unless an idea specifies a different limit, use a maximum hold of six five-minute bars.
+                Apply exits on completed observations, then use the next quote. Track missing fills and
+                stale quotes. For each of ideas 01 and 02, take the first valid sweep of a prior-session
+                level, wait up to three bars for the first close outside the sweep candle, then classify
+                the event as reversal or continuation. Record unconfirmed events too.
+              </p>
+              <p>
+                Keep a chronological research sample and a later untouched test period. Refit rolling
+                thresholds using past data only. Track return after costs, net rupees per trade, maximum
+                drawdown, trade count and results by expiry proximity. Compare with a simple breakout
+                under identical costs. Check a second run with higher costs. Record every variation tested
+                to reduce selection bias.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://github.com/joshyattridge/smart-money-concepts/blob/master/smartmoneyconcepts/smc.py"
+                  >SMC source code · confirmation timing →</a
+                ><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.21314/jcf.2016.322"
+                  >Bailey et al. · backtest overfitting →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details>
+            <summary>What Zerodha and NSE data can support<span class="plus"></span></summary>
+            <div class="body">
+              <p>
+                The data tags describe the extra inputs for a signal. Every NIFTY test also needs
+                historical call and put premiums for the selected expiry and strikes. Use full index OHLC
+                when a rule requires candle direction or the opening price. Prior-day levels and rolling
+                time-of-day baselines require additional sessions.
+              </p>
+              <p>
+                The spot index feed lacks executable depth and traded volume. Preserve the index trigger
+                and add the near-month NIFTY futures feed only as a confirmation. Time-align it without
+                using later updates. Compute futures price levels on that contract, avoid mixing rolls,
+                and separately test expiry days.
+              </p>
+              <p>
+                Kite full-mode tradable instruments offer five depth levels per side. A live snapshot does
+                not reconstruct the intervening trades, cancellations or book updates. Historical candles
+                cannot recover event order or trade direction. Kite continuous history covers daily
+                futures candles. Use an appropriate archived data source for intraday expired option
+                quotes, trades and book events.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://kite.trade/docs/connect/v3/historical/"
+                  >Kite · historical candles →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://kite.trade/docs/connect/v3/websocket/"
+                  >Kite · index and depth fields →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.nseindia.com/market-data/real-time-data-subscription"
+                  >NSE · levels of market data →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://doi.org/10.17010/ijf/2020/v14i4/151705"
+                  >Danak &amp; Patel · NIFTY price discovery →</a
+                >
+              </div>
+            </div>
+          </details>
+          <details>
+            <summary>
+              Applying the ideas to Vantage MT5, forex and crypto<span class="plus"></span>
+            </summary>
+            <div class="body">
+              <p>
+                Test price rules on your actual broker symbol. Define session boundaries and time zones
+                before running them. In forex, use a consistent session with daylight saving rules. For
+                24/7 crypto, choose one fixed clock such as UTC. Account for the broker’s spread and
+                contract terms.
+              </p>
+              <p>
+                MT5 separates tick count from traded volume. Spot FX is fragmented and broker depth covers
+                only the available venue. For crypto, an exchange feed such as Binance can supply
+                classified trades, but the series and execution prices can differ from Vantage. Keep any
+                cross-venue confirmation separate and check it against broker quotes.
+              </p>
+              <div class="refs">
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.mql5.com/en/docs/constants/structures/mqlrates"
+                  >MetaTrader 5 · tick and trade volume →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.bis.org/publ/qtrpdf/r_qt2212f.htm"
+                  >BIS · fragmented spot FX trading →</a
+                ><a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://github.com/binance/binance-public-data"
+                  >Binance · trades and taker volume →</a
+                >
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+      <p class="fine">
+Research notes · 18 December 2026 &nbsp; · &nbsp; See the five-minute study for tested rules and results.
+      </p>
+    </main>
+  </body>
+</html>
