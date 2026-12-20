@@ -165,7 +165,10 @@ function controls() {
 function fresh() {
   return { ...defaults, rules: [...defaults.rules], slip: 5 };
 }
-function setDraft(c, preset = 'custom') {
+let trainedThrough = null,
+  resultCutoff = null;
+function setDraft(c, preset = 'custom', cutoff = null) {
+  trainedThrough = cutoff;
   draft = { ...defaults, ...structuredClone(c) };
   $('coverageMode').value = draft.coverage;
   $('template').value = preset;
@@ -248,7 +251,7 @@ $('template').onchange = () => {
   $('template').value = name;
 };
 $('reset').onclick = () => setDraft(fresh(), 'revert');
-$('revert').onclick = () => setDraft(result.config);
+$('revert').onclick = () => setDraft(result.config, 'custom', resultCutoff);
 function setBusy(v) {
   $('builder').inert = v;
   for (const id of ['save', 'saved', 'execute', 'runAgain']) $(id).disabled = v;
@@ -279,6 +282,7 @@ async function run(scroll) {
   try {
     const data = await request(draft);
     result = data;
+    resultCutoff = trainedThrough;
     $('last').hidden = false;
     $('changed').hidden = true;
     choose(0);
@@ -325,7 +329,12 @@ $('save').onclick = () => {
   $('saveForm').onsubmit = (e) => {
     e.preventDefault();
     const name = $('nickname').value.trim();
-    if (persist([{ name, cfg: structuredClone(draft) }, ...saved.filter((o) => o.name !== name)]))
+    if (
+      persist([
+        { name, cfg: structuredClone(draft), trained_through: trainedThrough },
+        ...saved.filter((o) => o.name !== name),
+      ])
+    )
       $('modal').close();
   };
 };
@@ -342,7 +351,8 @@ function library() {
   );
   for (const btn of $('content').querySelectorAll('[data-load]'))
     btn.onclick = () => {
-      setDraft(saved[+btn.dataset.load].cfg);
+      const item = saved[+btn.dataset.load];
+      setDraft(item.cfg, 'custom', item.trained_through);
       $('modal').close();
     };
   for (const btn of $('content').querySelectorAll('[data-delete]'))
@@ -652,6 +662,15 @@ async function start() {
     k = q.get('rule'),
     m = q.get('market'),
     c = fresh();
+  if (q.has('winner')) {
+    const serialized = sessionStorage.getItem('strata.winner');
+    if (serialized) {
+      const w = JSON.parse(serialized);
+      setDraft(w.config || w, 'custom', w.trained_through);
+      await run(false);
+      return;
+    }
+  }
   if ([...$('market').options].some((o) => o.value === m)) {
     c.market = m;
     c.slip = m === 'NIFTY' ? 5 : 1;
@@ -802,3 +821,21 @@ $('paperPlan').onclick = () => {
     }
   };
 };
+
+for (const id of ['optimizerLink', 'portfolioLink']) {
+  $(id).onclick = (e) => {
+    if (!draft || !$('builder').reportValidity()) {
+      e.preventDefault();
+      return;
+    }
+    try {
+      sessionStorage.setItem(
+        'strata.researchDraft',
+        JSON.stringify({ config: draft, trained_through: trainedThrough }),
+      );
+    } catch {
+      e.preventDefault();
+      error('Enable browser storage to transfer your settings.');
+    }
+  };
+}

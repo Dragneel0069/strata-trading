@@ -73,6 +73,24 @@ Open [Quant Lab](http://127.0.0.1:3000/quant). It works offline after installati
 4. Set optional stop and target percentages and choose the price coverage. Set entry times, costs and the drawdown halt under **Timing, costs & risk**. A positive halt prevents further entries in that simulation after the session balance reaches the drawdown limit. This is a daily check. Losses can exceed the limit. Zero disables it. Fixed sizing can exhaust capital and produce drawdowns above 100%.
 5. Select **Run backtest**. The combination and each rule run independently under the same assumptions. Select a chart label or comparison row for that simulation’s statistics and signal log. Open a log row to inspect votes, direction, prices and costs. The comparison CSV includes all results. The log CSV includes the selected simulation and filter, across all pages. **Save setup** stores settings locally in this browser. Use **My strategies** to load a saved setup before rerunning it. Use new date ranges for out-of-sample checks.
 
+### Strategy optimizer
+
+Open **Quant Lab → Optimizer** to carry the current setup into a search, or open [Optimizer](http://127.0.0.1:3000/research) directly for the NIFTY EMA example. Choose a single signal, a saved setup or the current Lab vote. Enter distinct comma-separated values for one or two parameters. Each search compares 2–36 combinations. A zero disables the stop or target. The Lab controls entry times, expiry, coverage, slippage and any individual drawdown halt. Changing markets resets the slippage and clears the stop and target.
+
+1. Pick the training share and minimum training trades. The split uses archived sessions in chronological order before filtering any prices. All candidates share the same training dates. A missing required price for any candidate removes the day for all. No signal earns zero.
+2. Rank eligible candidates by highest net return, return minus maximum drawdown, or lowest drawdown. Ties favor higher net P&L, lower drawdown and finally the earlier grid entry. The winner starts the later test with fresh reference capital and a fresh halt. Only that winner runs on test dates.
+3. Inspect test coverage and download the excluded dates. Training gaps reference the candidate IDs in the training CSV. A test with sparse option prices can be severely biased. Repeated searches on the same test period weaken its value as independent evidence.
+4. **Inspect in Quant Lab** restores the winner on its test dates. **Add to portfolio** adds a strategy, equalizes the weights and selects the overlapping test period. Check the weights before interpreting the result. A transferred winner retains its training cutoff when saved through the Lab. Manually recreating a strategy cannot recover its history.
+
+### Portfolio backtesting
+
+Open [Portfolio](http://127.0.0.1:3000/research#portfolio) to run the three-strategy example. The Portfolio tab in Quant Lab uses the current setup as its first strategy. Choose 2–6 strategies with distinct names and positive weights totaling 100%. **Save mix** replaces the one portfolio stored in this browser. **Load saved** restores the inputs. Select **Run portfolio** to recalculate.
+
+- Dates apply to every strategy. Only dates present in every market with all required prices enter the calculation. Exports distinguish missing prices from dates outside the shared calendar. A quiet strategy contributes zero on a valid date.
+- Each strategy runs independently. Its daily contribution in index points is its after-cost P&L divided by its own starting capital, multiplied by the weight in percent. For example, ₹1,000 divided by ₹100,000 at 40% weight adds 0.4 points. The reference is $10,000 for gold and forex. The index starts at 100 and adds the contributions without compounding. This assumes scalable positions and ignores lot constraints, margin, cross-account currency conversion and broker netting.
+- An individual drawdown halt freezes that strategy. A portfolio halt freezes all positions after the triggering close, including when the index falls to zero or lower. Losses on the triggering day may exceed the limit. Correlations use daily contributions through that day, including zero-return days. A dash means too few days or no variation.
+- Inspect the equity and drawdown charts, per-strategy costs and return contributions. Download the full trade log, daily path, allocations, correlations and exclusions. The on-screen log shows the last 20 fills. Research runs do not place orders or modify the execution ledger.
+
 ### Check the results before exporting
 
 - Leave **Stop loss %** and **Target %** blank to use only the 15:15 IST open. Both percentages apply to the entry after slippage. NIFTY uses option premium. FX and gold use the long or short instrument price. A gap through a level uses the bar open. If both levels are touched within one candle and the open settles neither, the stop wins. The 15:15 candle contributes only its open. The exit time on a stop or target identifies its five-minute bar.
@@ -196,6 +214,7 @@ MT5 bar exports with separate DATE and TIME columns are supported. The other two
 - `core/nifty.py` and `core/nifty_data.py` handle NIFTY intraday execution, contract matching and paired premium data.
 - `core/engine.py` handles signal dispatch, accounting and risk checks.
 - `core/strategies.py` contains the breakout, momentum, regression, Bollinger, MACD and Supertrend calculations.
+- `core/research.py` runs chronological parameter searches and fixed-weight portfolios.
 - `core/feeds.py` validates imports and reads historical and broker data.
 - `app.py` serves the API and interfaces under `web`.
 

@@ -356,13 +356,16 @@ def simulate_path(key, days, hits, capital, cfg):
     )
 
 
-def evaluate(cfg):
-    if cfg.market == "XAUUSD":
+def session_series(market):
+    if market == "XAUUSD":
         from .walkforward import spot_gold_sessions
 
-        series = {day: (bars, "xau") for day, bars in spot_gold_sessions().items()}
-    else:
-        series = history()[cfg.market]
+        return {day: (bars, "xau") for day, bars in spot_gold_sessions().items()}
+    return history()[market]
+
+
+def evaluate(cfg):
+    series = session_series(cfg.market)
     days = sorted(d for d in series if cfg.start.isoformat() <= d <= cfg.end.isoformat())
     if not days:
         raise ValueError(

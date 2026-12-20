@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>Strategy research · Strata</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/quant.css" />
+    <link rel="stylesheet" href="/static/research.css" />
+    <script type="module" src="/static/research.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="/"><img src="/static/mark.svg" alt="" />Strata</a>
+        <nav aria-label="Research">
+          <a id="navtest" href="/backtest"><i data-icon="chart-candlestick"></i>Backtester</a>
+          <a href="/quant" class="active" aria-current="page"
+            ><i data-icon="flask-conical"></i>Quant Lab</a
+          >
+          <a href="/kraken"><i data-icon="activity"></i>Kraken replay</a>
+          <a class="studyNav" href="/static/intraday/report.html"
+            ><i data-icon="history"></i>5-minute study</a
+          >
+          <a href="/monitor"><i data-icon="monitor"></i>Monitor</a>
+        </nav>
+        <div class="tools">
+          <span class="pill"><b></b>Backtests only</span><span class="divider"></span>
+          <button
+            id="help"
+            class="bare iconbtn"
+            aria-label="How research works"
+            title="How research works"
+          >
+            <i data-icon="circle-help"></i>
+          </button>
+          <a
+            href="/source.zip"
+            download
+            class="bare iconbtn"
+            title="Download backtester"
+            aria-label="Download backtester"
+            ><i data-icon="download"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main class="shell research">
+      <div class="labModes" role="group" aria-label="Quant research">
+        <a href="/quant" id="labLink"><i data-icon="flask-conical"></i>Backtest</a>
+        <a href="/research" id="optimizerLink"><i data-icon="sliders-horizontal"></i>Optimizer</a>
+        <a href="/research#portfolio" id="portfolioLink"><i data-icon="layers"></i>Portfolio</a>
+      </div>
+
+      <div class="labtop">
+        <div>
+          <h1 id="heading">Strategy optimizer</h1>
+          <p id="subtitle">Compare settings on earlier sessions, then test the winner on later dates.</p>
+        </div>
+        <div class="actions">
+          <button id="resetResearch" class="secondary"><i data-icon="rotate-ccw"></i>Reset</button>
+          <button id="run" class="primary" form="researchForm" disabled>
+            <i data-icon="play"></i>Run search
+          </button>
+        </div>
+      </div>
+      <p id="warning" hidden role="alert"></p>
+      <form id="researchForm" inert>
+        <div id="range" class="panel">
+          <div><label for="start">From</label><input id="start" type="date" required /></div>
+          <div><label for="end">Through</label><input id="end" type="date" required /></div>
+          <div id="splitBox">
+            <label for="split">Training / test</label>
+            <div class="select">
+              <select id="split">
+                <option value="50">50% / 50%</option>
+                <option value="60">60% / 40%</option>
+                <option value="70" selected>70% / 30%</option>
+                <option value="80">80% / 20%</option>
+              </select>
+            </div>
+          </div>
+          <div hidden id="haltBox">
+            <label for="halt">Portfolio halt % · 0 off</label
+            ><input id="halt" value="0" min="0" max="100" step="any" type="number" required />
+          </div>
+          <div class="clock">
+            <i data-icon="clock-3"></i>
+            <div><b>5-minute sessions</b><span>09:15–15:15 IST</span></div>
+          </div>
+        </div>
+        <div class="workbench">
+          <div class="stack">
+            <section class="panel" id="searchForm">
+              <div class="bar">
+                <h2><i data-icon="settings-2"></i>Search settings</h2>
+              </div>
+              <div class="fields">
+                <div>
+                  <label for="setup">Strategy</label>
+                  <div class="select"><select id="setup"></select></div>
+                </div>
+                <div>
+                  <label for="market">Market</label>
+                  <div class="select"><select id="market"></select></div>
+                </div>
+                <p id="assumptions" class="noteBox"></p>
+                <div class="axis">
+                  <label for="axis1">First parameter</label>
+                  <div class="select"><select id="axis1"></select></div>
+                  <input
+                    id="values1"
+                    required
+                    aria-label="First parameter values"
+                    placeholder="e.g. 3, 5, 8"
+                  />
+                </div>
+                <div class="axis">
+                  <label for="axis2">Second parameter</label>
+                  <div class="select"><select id="axis2"></select></div>
+                  <input
+                    id="values2"
+                    aria-label="Second parameter values"
+                    placeholder="e.g. 13, 21, 34"
+                  />
+                </div>
+                <p id="gridSize" class="muted"></p>
+                <div>
+                  <label for="objective">Rank training results by</label>
+                  <div class="select">
+                    <select id="objective">
+                      <option value="profit">Highest return</option>
+                      <option value="adjusted">Return minus drawdown</option>
+                      <option value="drawdown">Lowest drawdown</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="minimum">Minimum training trades</label
+                  ><input id="minimum" type="number" required min="1" max="300" step="1" value="10" />
+                </div>
+              </div>
+            </section>
+            <section class="panel" id="mixForm" hidden>
+              <div class="bar">
+                <h2><i data-icon="layers"></i>Allocations</h2>
+                <span id="total"></span>
+              </div>
+              <div class="fields">
+                <div id="allocations"></div>
+                <div class="actions">
+                  <button type="button" class="secondary" id="addLeg">+ Add strategy</button>
+                  <button type="button" class="link" id="equalize">Equal weights</button>
+                </div>
+                <p class="noteBox" id="mixTerms"></p>
+                <div class="actions">
+                  <button type="button" id="saveMix" class="secondary">
+                    <i data-icon="file-down"></i>Save mix</button
+                  ><button type="button" id="loadMix" class="secondary">Load saved</button>
+                </div>
+                <p id="savedNote" class="muted" role="status"></p>
+              </div>
+            </section>
+            <button class="primary" id="runAgain"><i data-icon="play"></i>Run search</button>
+          </div>
+          <div id="output" class="stack">
+            <div class="panel" role="status" id="busy">Loading research settings…</div>
+            <p class="noteBox" id="dirty" hidden>Settings changed. Run again to update these results.</p>
+            <div id="results" class="stack" hidden>
+              <section class="panel">
+                <div class="bar">
+                  <h2 id="resultTitle"></h2>
+                  <div class="segment">
+                    <button type="button" class="active" id="growth">Equity</button>
+                    <button type="button" id="drawdown">Drawdown</button>
+                  </div>
+                </div>
+                <div id="metrics"></div>
+                <div id="plotBox">
+                  <svg id="equity" role="img"></svg>
+                  <div id="hover" hidden></div>
+                </div>
+                <div id="legend"></div>
+                <div id="coverage"></div>
+                <div class="bar" id="handoff">
+                  <span id="winner"></span>
+                  <div class="actions">
+                    <button type="button" class="secondary small" id="openLab">
+                      Inspect in Quant Lab
+                    </button>
+                    <button type="button" class="primary small" id="toMix">Add to portfolio</button>
+                  </div>
+                </div>
+              </section>
+              <section class="panel">
+                <div class="bar">
+                  <h2 id="tableTitle"></h2>
+                  <button class="link" type="button" id="exportTable">
+                    <i data-icon="download"></i>Export CSV
+                  </button>
+                </div>
+                <div class="scroll" id="table"></div>
+                <p id="tableNote" class="foot"></p>
+              </section>
+              <section id="matrix" class="panel" hidden>
+                <div class="bar">
+                  <h2>Strategy correlations</h2>
+                  <button type="button" class="link" id="exportMatrix">
+                    <i data-icon="download"></i>Matrix CSV
+                  </button>
+                </div>
+                <div id="correlations" class="scroll"></div>
+                <p class="foot">
+                  Pearson correlation of daily contributions on active dates. A dash means a series has
+                  no variation or too few observations.
+                </p>
+              </section>
+              <section class="panel">
+                <div class="bar">
+                  <h2 id="logTitle">Test trades</h2>
+                  <div class="actions">
+                    <button class="link" type="button" id="dailyCsv">
+                      <i data-icon="download"></i>Daily CSV
+                    </button>
+                    <button class="link" type="button" id="tradesCsv">
+                      <i data-icon="download"></i>Trades CSV
+                    </button>
+                  </div>
+                </div>
+                <div class="scroll" id="trades"></div>
+                <div class="bar" id="exclusionBar">
+                  <span id="gapCount"></span
+                  ><button type="button" class="link" id="gapsCsv">
+                    <i data-icon="download"></i>Excluded dates
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+    <dialog id="guide">
+      <div class="bar">
+        <h2>Research assumptions</h2>
+        <button id="closeGuide" class="iconbtn bare" aria-label="Close"><i data-icon="x"></i></button>
+      </div>
+      <div class="guideBody">
+        <h3>Strategy optimizer</h3>
+        <p>
+          Enter numbers separated by commas. Zero disables a stop or target. Up to 36 combinations use
+          the same entry window, expiry and costs. Set these in Quant Lab before opening the optimizer.
+        </p>
+        <p>
+          Sessions are split in time order before missing prices are removed. A training date without a
+          required price is excluded for all candidates. A valid day without a signal earns zero. The
+          winner is chosen before evaluating the later test period. Trying more searches after seeing
+          those results weakens this test.
+        </p>
+        <h3>Portfolio index</h3>
+        <p>
+          Each fixed weight is applied to a strategy’s daily P&amp;L divided by its original reference
+          capital. NIFTY uses ₹100,000 with one historical lot. Gold uses one ounce and forex uses
+          roughly $9,500 exposure, each with $10,000 capital. The index starts at 100 and does not
+          compound or translate currencies.
+        </p>
+        <p>
+          Only shared, priced sessions are used. Portfolio dates replace individual dates. A drawdown
+          halt stops subsequent entries at the close of the triggering session. Correlations include idle
+          days. Independent strategies may overlap. The index assumes scalable returns and does not model
+          margin, exchange rates between accounts or broker netting.
+        </p>
+        <p>All results use archived five-minute data. No broker orders are sent.</p>
+      </div>
+    </dialog>
+  </body>
+</html>

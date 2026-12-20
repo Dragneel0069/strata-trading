@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import kraken, nifty_data, quant
+from core import kraken, nifty_data, quant, research
 from core.engine import Settings, simulate
 from core.feeds import SYMBOLS, availability, history, read_csv
 from core.plans import PlanExport
@@ -116,6 +116,23 @@ def page():
 @app.get("/quant")
 def quant_page():
     return FileResponse(ROOT / "web" / "quant.html")
+
+
+@app.get("/research")
+def research_page():
+    return FileResponse(ROOT / "web" / "research.html")
+
+
+@app.post("/api/research/optimize")
+def optimize(request: research.Search, obj: Session = Depends(session)):
+    with obj.lock:
+        return research.optimize(request)
+
+
+@app.post("/api/research/portfolio")
+def portfolio(request: research.Portfolio, obj: Session = Depends(session)):
+    with obj.lock:
+        return research.portfolio(request)
 
 
 @app.get("/api/quant")

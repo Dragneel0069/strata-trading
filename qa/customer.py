@@ -102,7 +102,7 @@ def dl(sel, i=0):
     with path.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))
     assert len(rows) > 1 and all(len(r) == len(rows[0]) for r in rows[1:]), name
-    if name.startswith("drill-") and name.endswith(".csv"):
+    if name.startswith(("drill-", "research-")) and name.endswith(".csv"):
         item.save_as(out / Path(name).name)
     log("download", name, f"{len(rows) - 1} rows {len(rows[0])} columns")
     return rows
@@ -913,6 +913,231 @@ def navigation():
     assert "Strata/web/monitor.js" in dl("a[href='/source.zip']")
     click("a.link[href='/quant']")
     check("#stats", "234")
+
+
+def inspect_chart(name):
+    widths()
+    p.evaluate("window.scrollTo(0,0)")
+    snap(name, True)
+    click("#drawdown")
+    q("#equity").hover()
+    check("#hover", "%")
+    snap(name + "-risk")
+    click("#growth")
+    expect(q("#growth")).to_have_attribute("aria-pressed", "true")
+    p.set_viewport_size(dict(width=390, height=900))
+    q("#results").evaluate("e=>e.scrollIntoView()")
+    snap(name + "-mobile")
+    p.set_viewport_size(dict(width=1366, height=950))
+
+
+@test
+def optimizer():
+    goto("/research", "#table tbody tr")
+    check("#metrics", "22,100.51")
+    check("#winner", "Fast EMA 3 · Slow EMA 34")
+    check("#coverage", "47 sessions excluded")
+    check("#tableNote", "172 of 172")
+    check("#table")
+    check("#trades")
+    inspect_chart("optimizer")
+    click("#help")
+    check("#guide", "training")
+    click("#closeGuide")
+    training = dl("#exportTable")
+    assert len(training) == 10
+    assert float(training[1][training[0].index("net")]) == 106760.43
+    assert len(dl("#gapsCsv")) == 48
+    daily, trades = dl("#dailyCsv"), dl("#tradesCsv")
+    assert len(daily) == len(trades) == 28
+    assert round(sum(float(r[trades[0].index("pnl")]) for r in trades[1:]), 2) == 22100.51
+    assert float(daily[-1][daily[0].index("equity")]) == 122100.51
+    log("verified", "Optimizer trade sum and daily equity", "22100.51 / 122100.51")
+    assert "Strata/core/research.py" in dl("a[href='/source.zip']")
+    click("#openLab")
+    p.wait_for_url("**/quant?winner=1")
+    check("#stats", "22.10%")
+    assert q("#start").input_value() == "2026-09-01"
+    click("#ruleList summary")
+    assert q("#fast").input_value() == "3" and q("#slow").input_value() == "34"
+    snap("optimizer-inspect")
+    click("#save")
+    fill("#nickname", "Saved optimizer winner")
+    click("#saveForm button")
+    click("#reset")
+    click("#saved")
+    click("[data-load]")
+    click("#portfolioLink")
+    check("#allocations", "Trained through 2026-08-31")
+    check("#table", "Quant Lab")
+    fill("#start", "2026-08-01")
+    click("#saveMix")
+    check("#warning", "training period")
+    click("#run")
+    check("#warning", "training period")
+    click("#labLink")
+    check("#stats", "234")
+    click("#saved")
+    click("[data-load]")
+    select("#market", "XAUUSD")
+    click("#save")
+    fill("#nickname", "Gold study")
+    click("#saveForm button")
+    click("#optimizerLink")
+    q("#table tbody tr").first.wait_for(timeout=60000)
+    check("#resultTitle", "XAU/USD")
+    select("#setup", "lib1")
+    assert q("#setup option:checked").inner_text() == "Gold study"
+    select("#axis2", "fast")
+    click("#run")
+    check("#warning", "different parameters")
+    select("#axis2", "")
+    fill("#values1", "4,,6")
+    click("#run")
+    check("#warning", "numbers separated")
+    fill("#values1", "3,4,5")
+    select("#objective", "adjusted")
+    select("#split", "60")
+    search = run("#runAgain", "/api/research/optimize")
+    assert len(search["ranking"]) == 3
+    check("#tableNote", "minus drawdown")
+    check("#metrics")
+    select("#setup", "rsi")
+    select("#axis1", "stop_pct")
+    select("#axis2", "target_pct")
+    select("#objective", "drawdown")
+    fill("#minimum", "300")
+    click("#run")
+    check("#warning", "Too few comparable")
+    fill("#minimum", "5")
+    run("#run", "/api/research/optimize")
+    check("#tableNote", "lowest drawdown")
+    click("#resetResearch")
+    search = run("#run", "/api/research/optimize")
+    assert search["winner"]["slow"] == 34
+    expect(q("#dirty")).to_be_hidden()
+    check("#winner", "Fast EMA 3")
+    click("#toMix")
+    check("#heading", "Portfolio backtest")
+    check("#allocations", "Trained through 2026-08-31")
+    expect(q("#table tbody tr")).to_have_count(4, timeout=40000)
+    assert q("#start").input_value() == "2026-09-01"
+    check("#table", "Optimized")
+    snap("optimizer-portfolio", True)
+    fill("#start", "2026-08-01")
+    click("#run")
+    check("#warning", "training period")
+    click("#optimizerLink")
+    check("#winner", "Fast EMA 3")
+    click("#toMix")
+    check("#warning", "already in the portfolio")
+    click("#labLink")
+    check("#stats", "234")
+
+
+@test
+def portfolio():
+    goto("/research#portfolio", "#table tbody tr")
+    check("#metrics", "103.96")
+    check("#metrics", "35.83%")
+    check("#coverage", "235 of 244")
+    check("#table", "4.622")
+    check("#correlations", "-0.234")
+    check("#trades")
+    inspect_chart("portfolio")
+    assert len(dl("#exportMatrix")) == 4
+    allocations = dl("#exportTable")
+    assert len(allocations) == 4
+    ledger, daily = dl("#tradesCsv"), dl("#dailyCsv")
+    assert len(ledger) == 706 and len(daily) == 236
+    total = 0
+    for r in ledger[1:]:
+        trade = dict(zip(ledger[0], r))
+        weight = [40, 35, 25][int(trade["leg"]) - 1]
+        base = 100000 if trade["market"] == "NIFTY" else 10000
+        total += float(trade["pnl"]) * weight / base
+    assert round(total, 6) == 3.958046
+    assert round(float(daily[-1][daily[0].index("index")]) - 100, 6) == round(total, 6)
+    log("verified", "Portfolio return from all 705 trades", round(total, 6))
+    dl("#gapsCsv")
+    click("#loadMix")
+    check("#warning", "No portfolio saved")
+    fill('[data-weight="0"]', "20")
+    click("#saveMix")
+    check("#warning", "100%")
+    click("#run")
+    check("#warning", "100%")
+    click("#equalize")
+    check("#total", "100.00%")
+    for count in range(3, 6):
+        click("#addLeg")
+        assert q("[data-remove]").count() == count + 1
+    expect(q("#addLeg")).to_be_disabled()
+    for i in [5, 4, 3, 2, 1, 0]:
+        click(f'[data-remove="{i}"]')
+        if i == 2:
+            expect(q("[data-remove]").first).to_be_disabled()
+        if i <= 2:
+            click("#addLeg")
+    click("#resetResearch")
+    q('[data-model="1"]').select_option("macd")
+    log("select", "Strategy 2", "MACD")
+    q('[data-market="1"]').select_option("GBPUSD")
+    log("select", "Market 2", "GBP/USD")
+    click("#equalize")
+    fill("#halt", "1")
+    click("#saveMix")
+    check("#savedNote", "Mix saved")
+    p.reload()
+    q("#table tbody tr").first.wait_for()
+    click("#loadMix")
+    check("#savedNote", "loaded")
+    assert q('[data-market="1"]').input_value() == "GBPUSD"
+    result = run("#runAgain", "/api/research/portfolio")
+    assert result["halt"] and result["active_days"] < len(result["daily"])
+    check("#coverage", "Halt triggered")
+    check("#metrics")
+    snap("portfolio-halted", True)
+    click("#resetResearch")
+    run("#run", "/api/research/portfolio")
+    check("#metrics", "103.96")
+    click("#optimizerLink")
+    check("#resultTitle", "Out-of-sample")
+    click("#portfolioLink")
+    check("#metrics", "103.96")
+    click("#labLink")
+    check("#stats", "234")
+    click("#portfolioLink")
+    check("#allocations", "Quant Lab")
+    check("#table", "Quant Lab")
+    check("#metrics")
+
+
+@test
+def grids():
+    """Exercise every single-signal preset using the full gold archive."""
+    goto("/research", "#table tbody tr")
+    keys = q("#setup optgroup option").evaluate_all("items=>items.map(item=>item.value)")
+    assert len(keys) == 20
+    select("#market", "XAUUSD")
+    for key in keys:
+        select("#setup", key)
+        log("grid", key, [q("#values1").input_value(), q("#values2").input_value()])
+        result = run("#run", "/api/research/optimize")
+        assert result["winner"]["rules"] == [key]
+        assert result["winner"]["market"] == "XAUUSD"
+        assert result["training"]["end"] < result["winner"]["start"]
+        assert len(result["ranking"]) == 9
+        check("#winner")
+        check("#tableNote")
+        check("#metrics")
+        check("#coverage")
+        log(
+            "holdout",
+            key,
+            {k: result["test"][k] for k in ["net", "pct", "trades", "dd", "sessions", "calendar"]},
+        )
+    log("verified", "Optimizer presets", len(keys))
 
 
 if __name__ == "__main__":
