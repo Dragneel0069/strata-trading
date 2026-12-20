@@ -1,12 +1,14 @@
 """Local, read-only reporting. Never construct a TradeLedger or a broker adapter here."""
 
 import json
+import math
 import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
 from .ledger import IST, OPEN_SQL
+from .safety import INCIDENTS, STALE_SECONDS, assess, heartbeat_age, positive
 
 
 def dashboard(path, broker="zerodha", mode="dry_run", now=None):
@@ -31,16 +33,22 @@ def dashboard(path, broker="zerodha", mode="dry_run", now=None):
                 return [dict(r) for r in db.execute(sql, (broker, mode))]
 
             hb = json.loads(state(f"watch:{mode}:{broker}") or "{}")
-            age = (now - datetime.fromisoformat(hb["stamp"])).total_seconds() if hb else None
+            if not isinstance(hb, dict):
+                raise ValueError()
+            age = heartbeat_age(hb, now)
+            ok = hb.get("ok") is True and not hb.get("issues")
+            mark = hb.get("floating")
+            if type(mark) not in (int, float) or not math.isfinite(mark):
+                mark = None
             halted = bool(state("kill_switch") or state("kill_" + mode))
-            fresh = age is not None and 0 <= age <= 30
+            fresh = age is not None and 0 <= age <= STALE_SECONDS
             health = (
                 "Stopped"
                 if not hb
                 else "Stale"
                 if not fresh
                 else "Healthy"
-                if hb.get("ok")
+                if ok
                 else "Check monitor"
             )
             positions = rows("""SELECT symbol,side,quantity,entry_price,sl_price,tp_price,
@@ -57,7 +65,35 @@ def dashboard(path, broker="zerodha", mode="dry_run", now=None):
                 FROM positions WHERE broker=? AND mode=?
                 GROUP BY trade_date ORDER BY trade_date DESC""")
             today = next((d["net"] for d in days if d["trade_date"] == day), 0)
-            return dict(
+            count = db.execute(
+                "SELECT count(*) FROM orders WHERE broker=? AND mode=? AND trade_date=? AND status!='REJECTED'",
+                (broker, mode, day),
+            ).fetchone()[0]
+            history = [
+                dict(time=stamp, event=code, detail=INCIDENTS[code])
+                for stamp, code in db.execute(
+                    "SELECT created_at,message FROM events WHERE kind=? ORDER BY id DESC LIMIT 50",
+                    (f"watch:{mode}:{broker}",),
+                )
+                if code in INCIDENTS
+            ]
+            strategy = hb.get("strategy")
+            plan = None
+            if (
+                isinstance(strategy, dict)
+                and isinstance(strategy.get("market"), str)
+                and isinstance(strategy.get("rules"), list)
+                and strategy["rules"]
+                and all(isinstance(rule, str) for rule in strategy["rules"])
+                and type(strategy.get("required")) is int
+                and 1 <= strategy["required"] <= len(strategy["rules"])
+            ):
+                plan = {k: strategy[k] for k in ("rules", "required", "market")}
+
+            def limit(k):
+                return hb[k] if positive(hb.get(k)) else None
+
+            data = dict(
                 connected=True,
                 broker=broker,
                 mode=mode,
@@ -67,10 +103,15 @@ def dashboard(path, broker="zerodha", mode="dry_run", now=None):
                 age=None if age is None else round(age, 1),
                 heartbeat=hb.get("stamp"),
                 issue_count=hb.get("issues"),
-                max_loss=hb.get("max_loss"),
-                max_qty=hb.get("max_qty"),
-                floating=hb.get("floating") if fresh and hb.get("ok") else None,
-                plan=hb.get("strategy"),
+                max_loss=limit("max_loss"),
+                max_qty=limit("max_qty"),
+                max_orders=limit("max_orders"),
+                max_positions=limit("max_positions"),
+                order_count=count,
+                legacy=bool(mode == "live" and state("legacy_live")),
+                incidents=history,
+                floating=mark if fresh and ok else None,
+                plan=plan,
                 positions=positions,
                 pending=pending,
                 orders=orders,
@@ -78,6 +119,8 @@ def dashboard(path, broker="zerodha", mode="dry_run", now=None):
                 realized=today,
                 currency="INR" if broker == "zerodha" else "USD",
             )
+            data["safety"] = assess(data, now, age)
+            return data
     except (sqlite3.Error, OSError, TypeError, ValueError, KeyError, AttributeError):
         raise ValueError(
             "Ledger unavailable. Check the monitor path and database version."

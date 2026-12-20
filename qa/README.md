@@ -14,9 +14,19 @@ In a second terminal run the following command from the project root. Set `CHROM
 python qa/customer.py --root http://127.0.0.1:3784 --out browser-evidence
 ```
 
-The default run checks the disconnected app. Pass one or more group names to narrow it down. The available groups are `backtest imports public quant signals kraken study gold guide rankings monitor navigation` and the separate `ledger` and `heartbeat` scenarios below. The rankings group clicks every gold ranking row, including tied ranks. The signals group checks all 246 default Quant Lab log entries. These tests can take several minutes. The public feeds and Kraken refresh require network access. Network or data-provider errors count as failures. Only the packaged archive results use fixed historical expectations.
+The default run checks the disconnected app. Pass one or more group names to narrow it down. The available groups are `backtest pagination imports public quant signals kraken study gold guide rankings monitor recovery navigation` and the separate `ledger` and `heartbeat` scenarios below. The rankings group clicks every gold ranking row, including tied ranks. The signals group checks all 246 default Quant Lab log entries. These tests can take several minutes. The public feeds and Kraken refresh require network access. Network or data-provider errors count as failures. Only the packaged archive results use fixed historical expectations.
 
 The script uses new browser storage for each group. It clicks controls, opens dialogs, imports the example files, validates downloads and checks selected viewport widths. It saves a CSV of actions and outputs per group, screenshots, and any error state. Add `--record` to save WebM captures. Use a fresh output folder for each rerun to retain failures. Review the captures before sharing.
+
+## Audit button coverage
+
+After collecting the passing default, ledger and heartbeat runs, cross-check the static HTML controls against the recorded clicks. Supply all output directories to the command if you split the runs. Choose one passing CSV per group.
+
+```sh
+python qa/button_coverage.py browser-evidence --out browser-evidence/buttons.csv
+```
+
+The audit reports the source line, selector, observed label, click log and CSV record for each button on all seven pages. Generated controls are verified in the workflows themselves. For example, `pagination` generates enough trades to enable both arrows, and `recovery` selects each generated drill step.
 
 ## Read-only ledger scenario
 
@@ -46,3 +56,15 @@ python qa/customer.py --root http://127.0.0.1:3790 --out browser-evidence heartb
 ```
 
 Stop the two processes with Ctrl+C when done.
+
+
+## Recovery drill and risk alerts
+
+The `recovery` group clicks all six stage buttons, moves in both directions, restarts the walkthrough and checks the 128.8% loss reading. It verifies the recovery dialog, filters, desktop and phone layouts, and saves the four drill CSV downloads. The `ledger` and `heartbeat` groups cover a stale monitor and a running CLI with separate fixtures.
+
+```sh
+python qa/customer.py --root http://127.0.0.1:3784 --out browser-evidence --record recovery
+python -m unittest discover -s tests -v
+```
+
+For a manual outage check, run `python -m execution.cli --db data/heartbeat.sqlite3 alerts --broker zerodha --watch` in another terminal alongside the disposable continuous paper monitor above. Stop only that test monitor. Wait for a Stopped record, restart it against the same database and confirm the next Healthy record. No entry plan is loaded, so Review remains visible.
