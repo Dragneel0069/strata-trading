@@ -822,7 +822,7 @@ $('paperPlan').onclick = () => {
   };
 };
 
-for (const id of ['optimizerLink', 'portfolioLink']) {
+for (const id of ['optimizerLink', 'walkLink', 'portfolioLink']) {
   $(id).onclick = (e) => {
     if (!draft || !$('builder').reportValidity()) {
       e.preventDefault();

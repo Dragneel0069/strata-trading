@@ -1140,5 +1140,150 @@ def grids():
     log("verified", "Optimizer presets", len(keys))
 
 
+@test
+def walk():
+    goto("/research#walk", "#rankTable tbody tr")
+    check("#metrics", "20,902.44")
+    check("#metrics", "19.45%")
+    check("#coverage", "47 test sessions")
+    check("#table", "13,371.86")
+    check("#tableNote", "Training starts")
+    inspect_chart("walk")
+    click("#help")
+    check("#guide", "Rolling keeps")
+    click("#closeGuide")
+    for i in range(1, 5):
+        select("#foldSelect", str(i))
+        check("#foldDates")
+        check("#foldNote", "Fast EMA 3")
+        check("#rankTable")
+    windows = dl("#exportTable")
+    assert len(windows) == 5
+    assert len(dl("#exportRanks")) == 37
+    assert len(dl("#dailyCsv")) == 77
+    trades = dl("#tradesCsv")
+    gaps = dl("#gapsCsv")
+    assert sum(row[gaps[0].index("period")] == "test" for row in gaps[1:]) == 47
+    assert len(trades) == 77
+    fills = [dict(zip(trades[0], r)) for r in trades[1:]]
+    assert len({t["day"] for t in fills}) == 76
+    assert all(t["exit"] == "15:15" for t in fills)
+    for row in windows[1:]:
+        item = dict(zip(windows[0], row))
+        assert item["trained_through"] < item["test_start"]
+        w = [t for t in fills if t["window"] == item["window"]]
+        assert all(item["test_start"] <= t["day"] <= item["test_end"] for t in w)
+        net = round(sum(float(t["pnl"]) for t in w), 2)
+        assert net == float(item["net"])
+        log("verified", "Window " + item["window"], [len(w), net])
+    click("#riskOpen")
+    check("#riskMetrics", "23.60%")
+    check("#riskSource", "76 daily outcomes")
+    check("#rangeNote", "-25.42%")
+    snap("walk-simulations")
+    assert len(dl("#exportPaths")) == 1001
+    assert len(dl("#exportBands")) == 61
+    click("#riskDone")
+    select("#windowMode", "rolling")
+    expect(q("#riskOpen")).to_be_disabled()
+    fill("#foldCount", "8")
+    fill("#end", "2026-01-02")
+    click("#run")
+    check("#warning", "two sessions")
+    click("#resetResearch")
+    select("#market", "XAUUSD")
+    select("#windowMode", "rolling")
+    fill("#foldCount", "3")
+    select("#split", "60")
+    report = run("#runAgain", "/api/research/walk")
+    assert len(report["folds"]) == 3
+    assert len({r["train_calendar"] for r in report["folds"]}) == 1
+    check("#tableNote", "initial number")
+    check("#metrics")
+    check("#table")
+    snap("rolling-gold", True)
+    click("#optimizerLink")
+    check("#resultTitle", "Out-of-sample")
+    click("#walkLink")
+    check("#tableTitle", "rolling")
+    click("#portfolioLink")
+    check("#resultTitle", "Portfolio performance")
+    click("#walkLink")
+    check("#tableTitle", "rolling")
+    click("#labLink")
+    check("#stats", "234")
+    click("#walkLink")
+    check("#assumptions", "RSI")
+    check("#resultTitle", "Walk-forward")
+    check("#metrics")
+
+
+@test
+def risk():
+    goto("/research#portfolio", "#table tbody tr")
+    click("#riskOpen")
+    check("#riskSource", "235 daily outcomes")
+    check("#riskMetrics", "49.00%")
+    check("#riskMetrics", "17.50%")
+    check("#rangeNote", "23.79%")
+    snap("risk")
+    q("#fan").hover()
+    check("#fanTip", "Median")
+    snap("risk-hover")
+    for width in [1024, 850, 768, 390, 320]:
+        p.set_viewport_size(dict(width=width, height=895))
+        p.wait_for_timeout(140)
+        excess = q("#riskDialog").evaluate("e=>e.scrollWidth-e.clientWidth")
+        log("viewport", width, "dialog overflow " + str(excess))
+        assert excess == 0
+        if width == 390:
+            snap("risk-mobile")
+    p.set_viewport_size(dict(width=1366, height=950))
+    paths = dl("#exportPaths")
+    bands = dl("#exportBands")
+    assert len(paths) == 1001 and len(bands) == 61
+    rows = [dict(zip(paths[0], row)) for row in paths[1:]]
+    assert sum(float(r["net_pct"]) < 0 for r in rows) == 490
+    assert sum(bool(r["breach_day"]) for r in rows) == 175
+    log("verified", "Losses / drawdown breaches", "490 / 175 of 1,000")
+    fill("#block", "15")
+    fill("#horizon", "10")
+    click("#runRisk")
+    check("#riskStatus", "Block length")
+    fill("#paths", "500")
+    fill("#block", "1")
+    fill("#threshold", "5")
+    fill("#seed", "121")
+    first = run("#runRisk", "/api/research/simulate")
+    assert len(first["paths"]) == 500
+    assert len(first["bands"]) == 10
+    check("#riskMetrics")
+    check("#rangeNote")
+    repeat = run("#runRisk", "/api/research/simulate")
+    assert first == repeat
+    log("verified", "Repeat with seed 121", "All 500 paths identical")
+    fill("#seed", "122")
+    other = run("#runRisk", "/api/research/simulate")
+    assert other["paths"] != first["paths"]
+    log("verified", "Different seed", "Results changed")
+    run("#riskReset", "/api/research/simulate")
+    check("#riskMetrics", "49.00%")
+    click("#riskDone")
+    fill("#halt", "1")
+    result = run("#run", "/api/research/portfolio")
+    assert result["active_days"] < 10
+    click("#riskOpen")
+    check("#riskStatus", "At least 10")
+    snap("short-sample")
+    click("#riskDone")
+    click("#optimizerLink")
+    check("#metrics", "22,100.51")
+    click("#riskOpen")
+    check("#riskSource", "27 daily outcomes")
+    check("#riskMetrics", "3.20%")
+    check("#riskNote", "incomplete sample")
+    click("#riskDone")
+
+
 if __name__ == "__main__":
     main()

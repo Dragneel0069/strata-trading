@@ -716,3 +716,20 @@ dialog > .lineup {
     display: none;
   }
 }
+
+@media (max-width: 630px) {
+  .labModes .icon {
+    display: none;
+  }
+  .labModes a {
+    padding-inline: 5px;
+    flex: 1;
+    font-size: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .labModes a {
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+}

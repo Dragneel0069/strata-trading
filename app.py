@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import kraken, nifty_data, quant, research
+from core import kraken, nifty_data, quant, research, validation
 from core.engine import Settings, simulate
 from core.feeds import SYMBOLS, availability, history, read_csv
 from core.plans import PlanExport
@@ -127,6 +127,18 @@ def research_page():
 def optimize(request: research.Search, obj: Session = Depends(session)):
     with obj.lock:
         return research.optimize(request)
+
+
+@app.post("/api/research/walk")
+def walk(request: validation.Walk, obj: Session = Depends(session)):
+    with obj.lock:
+        return validation.walk(request)
+
+
+@app.post("/api/research/simulate")
+def simulate_risk(request: validation.Simulation, obj: Session = Depends(session)):
+    with obj.lock:
+        return validation.simulate(request)
 
 
 @app.post("/api/research/portfolio")

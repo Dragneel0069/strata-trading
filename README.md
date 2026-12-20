@@ -82,6 +82,22 @@ Open **Quant Lab → Optimizer** to carry the current setup into a search, or op
 3. Inspect test coverage and download the excluded dates. Training gaps reference the candidate IDs in the training CSV. A test with sparse option prices can be severely biased. Repeated searches on the same test period weaken its value as independent evidence.
 4. **Inspect in Quant Lab** restores the winner on its test dates. **Add to portfolio** adds a strategy, equalizes the weights and selects the overlapping test period. Check the weights before interpreting the result. A transferred winner retains its training cutoff when saved through the Lab. Manually recreating a strategy cannot recover its history.
 
+### Walk-forward optimization
+
+[Walk-forward](http://127.0.0.1:3000/research#walk) runs the Optimizer grid repeatedly. Open it from Quant Lab to bring your vote, settings and dates. Select the initial training share, two to eight later test windows and either **Expanding history** or **Rolling history**. The defaults reserve 50% of sessions for initial training and split the remainder into four tests.
+
+- Each selection uses only dates before the next test. Expanding starts at the first selected date every time. Rolling keeps the original count of training sessions. The boundary uses the unfiltered calendar. Candidates share the same priced training dates within a window. Earlier test dates may enter later training.
+- Only the selected settings trade the next window. Tests never overlap. The account starts once and keeps its balance, peak and any halt across windows. A date without a signal earns zero. Missing prices are excluded. An entirely unpriced window has no return. An insufficient training sample stops the run and identifies the window.
+- Select a window under **Training details** to see its scores. Export the selected configurations, all rankings, daily path, fills and exclusions. Exclusions can recur in different training windows. Compare the test coverage with the full calendar before relying on performance.
+
+### Monte Carlo risk analysis
+
+Select **Monte Carlo** above a completed Optimizer, Walk-forward or Portfolio chart. The simulation takes daily net changes as percentage points of initial capital from the displayed test or portfolio. It includes valid days without trades. It leaves out missing dates and days after a run-wide halt. At least ten observations and some variation from zero are required. Portfolio changes are sampled together to preserve the observed interaction between strategies.
+
+A path starts at 100. Each block starts at a uniformly sampled session, follows the next included sessions in order and wraps at the end. The next block is sampled independently with replacement. A block of one samples days independently. Omitted calendar gaps may separate adjacent included sessions. The default is 1,000 paths of 60 sessions in five-session blocks with seed 42. Change the seed for a different sample or keep all inputs unchanged to reproduce the same paths.
+
+Daily P&L uses fixed starting size. The drawdown threshold counts paths that reach the specified decline from their own peak. A threshold breach does not halt a simulation. A path reaching zero or below retains that loss and freezes. The fan shows pointwise percentiles of the index. The 95th percentile of maximum drawdown is computed from the worst drawdown of each whole path. **Paths CSV** gives final outcomes and breach dates by path number. **Percentiles CSV** gives the band at each simulated session. These are conditional simulations. Sparse or biased prices, unseen market events, overfitting and changes to liquidity can all limit their usefulness.
+
 ### Portfolio backtesting
 
 Open [Portfolio](http://127.0.0.1:3000/research#portfolio) to run the three-strategy example. The Portfolio tab in Quant Lab uses the current setup as its first strategy. Choose 2–6 strategies with distinct names and positive weights totaling 100%. **Save mix** replaces the one portfolio stored in this browser. **Load saved** restores the inputs. Select **Run portfolio** to recalculate.
@@ -214,6 +230,7 @@ MT5 bar exports with separate DATE and TIME columns are supported. The other two
 - `core/nifty.py` and `core/nifty_data.py` handle NIFTY intraday execution, contract matching and paired premium data.
 - `core/engine.py` handles signal dispatch, accounting and risk checks.
 - `core/strategies.py` contains the breakout, momentum, regression, Bollinger, MACD and Supertrend calculations.
+- `core/validation.py` implements repeated walk-forward selection and daily block resampling.
 - `core/research.py` runs chronological parameter searches and fixed-weight portfolios.
 - `core/feeds.py` validates imports and reads historical and broker data.
 - `app.py` serves the API and interfaces under `web`.
