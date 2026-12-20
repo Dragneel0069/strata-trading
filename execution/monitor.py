@@ -16,6 +16,8 @@ class Monitor:
         self.db = engine.ledger
         self.paper_quotes = paper_quotes
         self.plan = plan
+        if plan and engine.live and plan.plan.paper_only:
+            raise ValueError("Quant Lab exports can run only in paper mode.")
         if engine.live and paper_quotes is not None:
             raise ValueError("Paper quotes are forbidden in live mode.")
 
@@ -82,8 +84,12 @@ class Monitor:
                 if engine.live and self.broker == "vantage_mt5":
                     pnl += engine.adapters[self.broker].floating_profit(p, price)
                 else:
+                    conversion = (
+                        price if self.broker == "vantage_mt5" and p.symbol.startswith("USD") else 1
+                    )
                     pnl += (
                         (price - p.entry_price)
+                        / conversion
                         * p.quantity
                         * p.contract_size
                         * (1 if p.side == "BUY" else -1)
@@ -103,8 +109,10 @@ class Monitor:
         for row in pending:
             if not engine.live:
                 continue
+            expiry = json.loads(row["request_json"]).get("valid_until")
             if not row["exit_id"] and (
-                halt
+                (expiry and now >= datetime.fromisoformat(expiry))
+                or halt
                 or row["trade_date"] < day
                 or hm >= "15:15"
                 or row["symbol"] in due
@@ -128,7 +136,13 @@ class Monitor:
             except Exception as exc:
                 issues[p.symbol] = f"Exit unresolved ({type(exc).__name__})"
         if self.plan and not (halt or issues or positions or pending):
-            result = self.plan.step(engine, now)
+            try:
+                result = self.plan.step(engine, now)
+            except ValueError as exc:
+                issues["strategy"] = str(exc)
+                result = None
+            if self.plan.decision:
+                report["signal"] = self.plan.decision
             if result:
                 report["orders"].append(["signal", "entry", result.status])
                 if not result.accepted:

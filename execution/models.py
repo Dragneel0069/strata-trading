@@ -38,6 +38,7 @@ class OrderRequest:
     contract_size: float = 1.0
     valid_until: str | None = None
     created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    max_spread_pct: float | None = None
 
 
 @dataclass(frozen=True)

@@ -21,6 +21,20 @@ MAX_KITE_SLICES = 10
 NIFTY_FREEZE_QTY = 1800
 
 
+def entry_spread(bid, ask, maximum=None):
+    if not (isfinite(bid) and isfinite(ask) and 0 < bid <= ask):
+        raise ValueError("Missing or crossed order book.")
+    spread = 200 * (ask - bid) / (ask + bid)
+    if maximum is not None and (not isfinite(maximum) or maximum <= 0 or spread > maximum):
+        raise ValueError("Spread exceeds configured limit.")
+    return spread
+
+
+def check_deadline(req):
+    if req.valid_until and datetime.now(IST) >= datetime.fromisoformat(req.valid_until):
+        raise ValueError("Signal expired before dispatch.")
+
+
 class BrokerAdapter(ABC):
     name: str
 
@@ -60,6 +74,9 @@ class DryRunAdapter(BrokerAdapter):
         else:
             mult = 1.0 + (self.slip_bps / 10000.0) * (1 if is_buy else -1)
             px = round(ref * mult, 5)
+        # Assume immediate execution at the stated limit. Never model a worse fill.
+        if req.order_type == "LIMIT" and req.price is not None:
+            px = min(px, req.price) if is_buy else max(px, req.price)
         oid = f"DRY-{self.name.upper()}-{uuid4().hex[:10]}"
         return OrderResult(
             accepted=True,
@@ -189,13 +206,26 @@ class ZerodhaKiteAdapter(BrokerAdapter):
         ):
             raise ValueError("Limit is off tick.")
 
-    def quote(self, symbol):
+    def book(self, symbol):
         key = "NFO:" + symbol
         result = self._read("/quote?" + urllib.parse.urlencode({"i": key}))[key]
-        stamp = datetime.fromisoformat(result["timestamp"]).replace(tzinfo=IST)
+        stamp = datetime.fromisoformat(result["timestamp"])
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=IST)
         if not -2 <= (datetime.now(IST) - stamp).total_seconds() <= 30:
             raise RuntimeError("Stale Kite quote")
-        return float(result["last_price"])
+        depth = result["depth"]
+        if not depth["buy"] or not depth["sell"]:
+            raise ValueError("No two-sided market.")
+        buy, sell = depth["buy"][0], depth["sell"][0]
+        bid, ask = float(buy["price"]), float(sell["price"])
+        if not (0 < bid <= ask and isfinite(ask) and buy["quantity"] > 0 and sell["quantity"] > 0):
+            raise ValueError("No valid two-sided market.")
+        return bid, ask
+
+    def quote(self, symbol):
+        # NIFTY exposure is long premium. Monitor the executable side.
+        return self.book(symbol)[0]
 
     def order_status(self, req, oid):
         rows = self._read("/orders")
@@ -265,6 +295,15 @@ class ZerodhaKiteAdapter(BrokerAdapter):
         except ValueError as exc:
             return OrderResult(False, "REJECTED", message=str(exc))
 
+        # The account checks may have taken several seconds. A failed read
+        # here cannot be an uncertain order because dispatch has not started.
+        try:
+            if req.max_spread_pct is not None:
+                entry_spread(*self.book(req.symbol), req.max_spread_pct)
+            check_deadline(req)
+        except Exception as exc:
+            message = str(exc) if isinstance(exc, ValueError) else "Unable to confirm spread."
+            return OrderResult(False, "REJECTED", message=message)
         order_ids = []
         last_raw = {}
         try:
@@ -444,6 +483,10 @@ class VantageMT5Adapter(BrokerAdapter):
             raise RuntimeError("Missing, invalid or stale MT5 quote")
         return tick
 
+    def book(self, symbol):
+        tick = self._tick(symbol)
+        return float(tick.bid), float(tick.ask)
+
     def quote(self, symbol, side="BUY"):
         tick = self._tick(symbol)
         return float(tick.bid if side == "BUY" else tick.ask)
@@ -458,6 +501,7 @@ class VantageMT5Adapter(BrokerAdapter):
             if not term or not term.connected or not term.trade_allowed:
                 raise ValueError("MT5 trading unavailable.")
             tick = self._tick(req.symbol)
+            entry_spread(tick.bid, tick.ask, req.max_spread_pct)
             info = mt.symbol_info(req.symbol)
             if not info or info.trade_contract_size <= 0:
                 raise ValueError("No contract specification.")
@@ -520,6 +564,7 @@ class VantageMT5Adapter(BrokerAdapter):
                     ):
                         raise ValueError("Invalid protective price.")
                     payload[key] = value
+            check_deadline(req)
         except (ValueError, RuntimeError) as exc:
             return OrderResult(False, "REJECTED", message=str(exc))
 

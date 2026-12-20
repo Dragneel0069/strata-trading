@@ -7,9 +7,10 @@ import os
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from core.quant import ENTRY_TIMES, history, premiums
+from core.quant import history, premiums
 from core.walkforward import (
-    option_bars_index,
+    audit_nifty,
+    option_path,
     resolve_sl_tp_directional,
     resolve_sl_tp_long,
     spot_gold_sessions,
@@ -85,7 +86,6 @@ def cmd_demo_run(args) -> int:
         nifty_engine = ExecutionEngine(ledger, limits=nifty_limits, mode=ExecutionMode.DRY_RUN)
         nifty_series = history()["NIFTY"]
         prem = premiums()
-        ob = option_bars_index()
 
         target_nifty = None
         for d in sorted(nifty_series, reverse=True):
@@ -102,15 +102,13 @@ def cmd_demo_run(args) -> int:
                 q = prem.get((d, entry_hm, side, False))
                 if not q or not q["in_open"]:
                     continue
-                contract = ob.get((d, q["expiry"], int(q["strike"]), side), {})
-                if all(
-                    hm in contract for hm in (*ENTRY_TIMES, "15:15") if hm >= entry_hm
-                ) and contract[entry_hm][0] == float(q["in_open"]):
-                    target_nifty = (d, entry_hm, side, q)
+                seq, problem = option_path(d, entry_hm, side, q)
+                if not problem:
+                    target_nifty = (d, side, q, seq)
                     break
 
         if target_nifty:
-            d, entry_hm, side, q = target_nifty
+            d, side, q, seq = target_nifty
             symbol = build_kite_option_symbol(q["expiry"], int(q["strike"]), side)
             raw_entry = float(q["in_open"])
             qty = float(q["lot"])
@@ -121,8 +119,8 @@ def cmd_demo_run(args) -> int:
                 quantity=qty,
                 strategy_id="nifty_sweep_fvg_bos_2of3",
                 idempotency_key=f"demo:nifty:{d}:{symbol}",
-                order_type="LIMIT",
-                price=raw_entry,
+                order_type="MARKET",
+                market_protection_pct=1.0,
                 reference_price=raw_entry,
                 sl_pct=30.0,
                 tp_pct=None,
@@ -131,8 +129,6 @@ def cmd_demo_run(args) -> int:
             res = nifty_engine.submit_entry(req, trade_date=d)
             print(f"[NIFTY {d}] ENTRY -> accepted={res.accepted} {res.message}")
             if res.accepted:
-                contract = ob[(d, q["expiry"], int(q["strike"]), side)]
-                seq = [(hm, *contract[hm]) for hm in sorted(contract) if entry_hm <= hm <= "15:15"]
                 exit_hm, raw_exit, reason = resolve_sl_tp_long(
                     seq, res.fill_price, sl_pct=30.0, tp_pct=None
                 )
@@ -211,6 +207,22 @@ def cmd_fetch_mt5(args) -> int:
     return 0
 
 
+def cmd_audit_nifty(args):
+    print(json.dumps(audit_nifty(args.by_month), indent=2))
+    return 0
+
+
+def cmd_validate_plan(args):
+    """Validate without contacting a terminal, opening an account or creating a ledger."""
+    from .strategy import Plan, Strategy
+
+    plan = Plan.model_validate_json(Path(args.plan).read_text(encoding="utf-8"))
+    broker = "zerodha" if plan.market == "NIFTY" else "vantage_mt5"
+    Strategy(plan, broker)
+    print(json.dumps(dict(broker=broker, plan=plan.model_dump(mode="json")), indent=2))
+    return 0
+
+
 def cmd_monitor(args):
     from .monitor import Monitor
     from .strategy import Plan, Strategy
@@ -234,6 +246,9 @@ def cmd_monitor(args):
         if args.plan
         else None
     )
+
+    if plan and args.live and plan.plan.paper_only:
+        raise SystemExit("Paper-only plan. No live orders are permitted.")
 
     def paper(symbol):
         return float(json.loads(Path(args.paper_quotes).read_text())[symbol])
@@ -400,6 +415,10 @@ def build_parser() -> argparse.ArgumentParser:
     pfetch.add_argument("--count", type=int, default=5000)
     pfetch.add_argument("--out", required=True)
 
+    audit = sub.add_parser("audit-nifty", help="Check nearest-expiry five-minute archive coverage")
+    audit.add_argument("--by-month", action="store_true")
+    check = sub.add_parser("validate-plan", help="Check a plan locally without broker access")
+    check.add_argument("--plan", required=True)
     watch = sub.add_parser(
         "monitor", help="Reconcile, manage exits and optionally follow a strategy plan"
     )
@@ -419,7 +438,7 @@ def build_parser() -> argparse.ArgumentParser:
     pord.add_argument("--symbol", required=True)
     pord.add_argument("--side", required=True, choices=["BUY", "SELL"])
     pord.add_argument("--qty", type=float, required=True)
-    pord.add_argument("--contract-size", type=float, help="Paper account units per lot")
+    pord.add_argument("--contract-size", type=float, help="Paper underlying units per lot")
     pord.add_argument("--strategy", required=True)
     pord.add_argument("--idempotency-key", required=True)
     pord.add_argument("--order-type", default="LIMIT", choices=["LIMIT", "MARKET"])
@@ -449,6 +468,8 @@ def main(argv=None) -> int:
         "fetch-mt5": cmd_fetch_mt5,
         "order": cmd_place_order,
         "monitor": cmd_monitor,
+        "validate-plan": cmd_validate_plan,
+        "audit-nifty": cmd_audit_nifty,
         "kite-login": cmd_kite_login,
         "kite-check": cmd_kite_check,
         "kite-resolve": cmd_kite_resolve,

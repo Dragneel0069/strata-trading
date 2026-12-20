@@ -21,6 +21,7 @@ from pydantic import BaseModel
 from core import kraken, nifty_data, quant
 from core.engine import Settings, simulate
 from core.feeds import SYMBOLS, availability, history, read_csv
+from core.plans import PlanExport
 from core.strategies import PRICE_STRATEGIES, PriceStrategy
 
 ROOT = Path(__file__).resolve().parent
@@ -119,6 +120,11 @@ def quant_options():
 def quant_run(config: quant.LabConfig, obj: Session = Depends(session)):
     with obj.lock:
         return quant.evaluate(config)
+
+
+@app.post("/api/quant/paper-plan")
+def export_plan(request: PlanExport, obj: Session = Depends(session)):
+    return request.paper_plan().model_dump(mode="json", exclude_none=True)
 
 
 @app.get("/kraken")

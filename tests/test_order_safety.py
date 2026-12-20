@@ -111,6 +111,26 @@ class BrokerSafety(unittest.TestCase):
             state=3,
         )
 
+    def test_dispatch_rechecks_spread_after_preflight(self):
+        req = replace(self.req, max_spread_pct=0.01)
+        self.assertEqual(self.ad.place_order(req).status, "REJECTED")
+        self.assertFalse(self.mt.sent)
+        kite_req = OrderRequest(
+            "zerodha", "NIFTY26D2225600CE", "BUY", 65, "s", "key", price=100, max_spread_pct=1
+        )
+        with patch("execution.brokers._default_kite_http") as http:
+            kite = ZerodhaKiteAdapter("demo", "demo")
+            with patch.object(kite, "book", return_value=(98, 100)):
+                self.assertEqual(kite.place_order(kite_req).status, "REJECTED")
+            with patch.object(kite, "book", side_effect=TimeoutError):
+                self.assertEqual(kite.place_order(kite_req).status, "REJECTED")
+            http.assert_not_called()
+
+    def test_deadline_is_checked_again_before_dispatch(self):
+        req = replace(self.req, valid_until="2001-01-01T09:20:00+05:30")
+        self.assertEqual(self.ad.place_order(req).status, "REJECTED")
+        self.assertFalse(self.mt.sent)
+
     def test_resting_limit_not_market(self):
         result = self.ad.place_order(self.req)
         self.assertEqual((result.status, result.filled_qty), ("SUBMITTED", 0))

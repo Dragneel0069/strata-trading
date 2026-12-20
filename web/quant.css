@@ -606,3 +606,70 @@ dialog > .lineup {
     font-size: 11px;
   }
 }
+
+.riskControls {
+  border-top: var(--border);
+  padding-top: 12px;
+}
+.riskControls .double {
+  margin: 0 0 12px;
+}
+#riskHint {
+  margin-top: 7px;
+}
+.validation .lineup:first-child,
+.validation .checks {
+  border-bottom: var(--border);
+}
+.validation .checks {
+  border-top: var(--border);
+  border-bottom: 0;
+  flex-wrap: wrap;
+}
+.verifyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px var(--pad) 4px;
+}
+.verifyGrid > div {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.verifyGrid strong,
+.verifyGrid b {
+  font-size: 20px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#validationNote {
+  padding: 10px var(--pad) 16px;
+}
+#foldPanel th,
+#foldPanel td {
+  white-space: nowrap;
+}
+#planForm {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+}
+#planForm .double {
+  margin: 0 0 8px;
+}
+#planError:empty {
+  display: none;
+}
+@media (max-width: 590px) {
+  .verifyGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .verifyGrid > div:last-child {
+    grid-column: 1/-1;
+  }
+  .validation .checks .secondary {
+    width: 100%;
+  }
+}

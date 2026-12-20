@@ -4,7 +4,7 @@ import csv
 import gzip
 from datetime import date, datetime, timedelta
 from functools import lru_cache
-from math import floor
+from math import floor, isfinite
 from pathlib import Path
 from typing import Literal
 
@@ -18,7 +18,16 @@ from .strategies import PRICE_STRATEGIES, PriceStrategy, QuantParameters
 ROOT = Path(__file__).resolve().parent.parent
 START, END = date(2025, 12, 19), date(2026, 12, 18)
 Market = Literal[
-    "NIFTY", "EURUSD", "GBPUSD", "AUDUSD", "NZDUSD", "USDJPY", "USDCHF", "USDCAD", "USDINR"
+    "NIFTY",
+    "XAUUSD",
+    "EURUSD",
+    "GBPUSD",
+    "AUDUSD",
+    "NZDUSD",
+    "USDJPY",
+    "USDCHF",
+    "USDCAD",
+    "USDINR",
 ]
 Pattern = Literal["nr7", "squeeze", "adx", "sweep", "follow", "bos", "fvg", "block"]
 ENTRY_TIMES = tuple(f"{i // 60:02d}:{i % 60:02d}" for i in range(560, 915, 5))
@@ -37,6 +46,9 @@ class LabConfig(QuantParameters):
     last_entry: str = "15:10"
     expiry: Literal["nearest", "mixed"] = "nearest"
     slip: float | None = Field(None, ge=0, le=100)
+    stop_pct: float | None = Field(None, gt=0, lt=100)
+    target_pct: float | None = Field(None, gt=0, lt=100)
+    coverage: Literal["available", "common"] = "available"
     halt: float = Field(0, ge=0, le=100)
     fast: int = Field(5, ge=2, le=499)
     slow: int = Field(13, ge=3, le=500)
@@ -135,6 +147,21 @@ def premiums():
             key = (r["day"], r["hm"], r["side"], r["fallback"] == "True")
             if key in prices:
                 raise ValueError("Duplicate contract in the options archive.")
+            if (
+                r["hm"] not in ENTRY_TIMES
+                or r["side"] not in ("CE", "PE")
+                or r["fallback"] not in ("True", "False")
+                or date.fromisoformat(r["expiry"]) < date.fromisoformat(r["day"])
+                or int(r["lot"]) <= 0
+                or int(r["strike"]) <= 0
+                or not r["token"].strip()
+                or any(
+                    not (isfinite(float(r[f])) and float(r[f]) > 0)
+                    for f in ("in_open", "out_open")
+                    if r[f]
+                )
+            ):
+                raise ValueError(f"Invalid option premium or contract at {key}")
             prices[key] = r
     return prices
 
@@ -229,6 +256,22 @@ def price(day, hit, bars, source, cfg):
             row.update(entry_print=q["in_print"], exit_print=q["out_print"])
         a, b, qty = float(q["in_open"]), float(q["out_open"]), int(q["lot"])
         entry = fill_price(a, True, slip, 0.05)
+        if cfg.stop_pct or cfg.target_pct or cfg.coverage == "common":
+            from .walkforward import option_path, resolve_sl_tp_long
+
+            seq, problem = option_path(day, ts, side, q)
+            if problem:
+                return dict(row, status=problem)
+            ref = fill_price(b, False, slip, 0.05)
+            baseline_fees = round(
+                option_cost(qty * entry, True, day) + option_cost(qty * ref, False, day), 2
+            )
+            row["baseline_pnl"] = round((ref - entry) * qty - baseline_fees, 2)
+            row["exit"], b, row["reason"] = resolve_sl_tp_long(
+                seq, entry, cfg.stop_pct, cfg.target_pct
+            )
+            if row["reason"] != "time":
+                row.pop("exit_print", None)
         exit_price = fill_price(b, False, slip, 0.05)
         fees = round(
             option_cost(qty * entry, True, day) + option_cost(qty * exit_price, False, day), 2
@@ -239,12 +282,24 @@ def price(day, hit, bars, source, cfg):
         row["side"] = "Long" if sign > 0 else "Short"
         a, b = bars[i + 1].open, bars[-1].open
         usd_base = cfg.market.startswith("USD")
-        qty = 9500 if usd_base else floor(9500 / a)
+        qty = 1 if cfg.market == "XAUUSD" else 9500 if usd_base else floor(9500 / a)
         entry = a * (1 + sign * slip / 10000)
+        if cfg.stop_pct or cfg.target_pct:
+            from .walkforward import resolve_sl_tp_directional
+
+            row["baseline_pnl"] = round(
+                sign * (b * (1 - sign * slip / 10000) - entry) * qty / (b if usd_base else 1), 2
+            )
+            seq = [(x.t[11:16], x.open, x.high, x.low) for x in bars[i + 1 :]]
+            row["exit"], b, row["reason"] = resolve_sl_tp_directional(
+                seq, sign, entry, (cfg.stop_pct or 0) * 100, (cfg.target_pct or 0) * 100
+            )
         exit_price = b * (1 - sign * slip / 10000)
         fees = 0
         pnl = round(sign * (exit_price - entry) * qty / (b if usd_base else 1), 2)
         gross = round(sign * (b - a) * qty / (b if usd_base else 1), 2)
+    row.setdefault("baseline_pnl", pnl)
+    row.setdefault("reason", "time")
     return dict(
         row,
         raw_entry=a,
@@ -278,7 +333,14 @@ def simulate_path(key, days, hits, capital, cfg):
         curve.append(equity)
     pnl = [r["pnl"] for r in ledger if r["status"] == "filled"]
     count = len(pnl)
+    baseline = round(
+        sum(r.get("baseline_pnl", r.get("pnl", 0)) for r in ledger if r["status"] == "filled"), 2
+    )
     return dict(
+        matched_net=baseline,
+        risk_delta=round(sum(pnl) - baseline, 2),
+        stopped=sum(r.get("reason") == "sl" for r in ledger if r["status"] == "filled"),
+        targets=sum(r.get("reason") == "tp" for r in ledger if r["status"] == "filled"),
         key=key,
         net=round(equity - capital, 2),
         pct=round(100 * (equity / capital - 1), 3),
@@ -295,7 +357,12 @@ def simulate_path(key, days, hits, capital, cfg):
 
 
 def evaluate(cfg):
-    series = history()[cfg.market]
+    if cfg.market == "XAUUSD":
+        from .walkforward import spot_gold_sessions
+
+        series = {day: (bars, "xau") for day, bars in spot_gold_sessions().items()}
+    else:
+        series = history()[cfg.market]
     days = sorted(d for d in series if cfg.start.isoformat() <= d <= cfg.end.isoformat())
     if not days:
         raise ValueError(
@@ -310,9 +377,63 @@ def evaluate(cfg):
             k: price(d, hit, bars, source, cfg) for k, hit in decisions(bars, cfg, settings).items()
         }
     capital = 100000 if cfg.market == "NIFTY" else 10000
+    missing = {
+        d: {k: r["status"] for k, r in rows.items() if r["status"] != "filled"}
+        for d, rows in hits.items()
+    }
+    missing = {d: reasons for d, reasons in missing.items() if reasons}
+    validation = forward_report(cfg, keys, days, hits, missing, capital)
+    if cfg.coverage == "common":
+        for d in missing:
+            for k, r in hits[d].items():
+                if r["status"] == "filled":
+                    hits[d][k] = {
+                        **{
+                            f: r[f]
+                            for f in (
+                                "day",
+                                "side",
+                                "source",
+                                "signal_bar",
+                                "signal_close",
+                                "entry",
+                                "votes",
+                                "fallback",
+                            )
+                        },
+                        "exit": "15:15",
+                        "status": "excluded by common dates",
+                    }
     return dict(
+        excluded=missing,
+        validation=validation,
         config=cfg.model_dump(mode="json"),
         capital=capital,
         days=days,
         results=[simulate_path(k, days, hits, capital, cfg) for k in keys],
     )
+
+
+def forward_report(cfg, keys, days, hits, missing, capital):
+    from .walkforward import chronological_folds, score_windows
+
+    if cfg.halt:
+        return {
+            "unavailable": "Turn off the drawdown halt for independent training and test windows."
+        }
+    if len(days) < 4:
+        return {"unavailable": "Select at least four sessions for walk-forward testing."}
+    scores = [
+        {
+            d: rows[k]["pnl"]
+            for d, rows in hits.items()
+            if k in rows and rows[k]["status"] == "filled"
+        }
+        for k in keys
+    ]
+    try:
+        return score_windows(
+            cfg.market, keys, chronological_folds(days, 4), scores, missing, capital
+        )
+    except ValueError:
+        return {"unavailable": "A window has no comparable dates. Widen the date range."}

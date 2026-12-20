@@ -53,6 +53,9 @@ class Broker:
     def get_positions(self):
         return self.remote
 
+    def book(self, symbol):
+        return self.value - 0.05, self.value
+
     def quote(self, symbol):
         return self.value
 
@@ -293,3 +296,19 @@ class Recovery(unittest.TestCase):
                 (self.b.sent[0].symbol, self.b.sent[0].side, self.b.sent[0].quantity),
                 (SYMBOL, "BUY", 65),
             )
+
+    def test_signal_expiry_cancels_unfilled_order_and_waits_for_confirmation(self):
+        req = replace(self.req, valid_until=self.clock.replace(minute=1).isoformat())
+        self.assertTrue(self.e.submit_entry(req).accepted)
+        monitor = Monitor(self.e, "zerodha")
+        monitor.cycle()
+        self.assertFalse(self.b.cancelled)
+        self.clock = self.clock.replace(minute=1)
+        monitor.cycle()
+        monitor.cycle()
+        self.assertEqual(self.b.cancelled, ["1"])
+        self.assertEqual(len(self.e.ledger.pending("zerodha", ExecutionMode.LIVE)), 1)
+        self.b.states[self.b.sent[-1].tag] = OrderResult(True, "CANCELLED", "1")
+        monitor.cycle()
+        self.assertFalse(self.e.ledger.pending("zerodha", ExecutionMode.LIVE))
+        self.assertFalse(self.positions())
