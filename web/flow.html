@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>Strata · Order flow</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/flow.css" />
+    <script type="module" src="/static/flow.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="/"><img src="/static/mark.svg" alt="" />Strata</a>
+        <nav aria-label="Research">
+          <a id="navtest" href="/backtest"><i data-icon="chart-candlestick"></i>Backtester</a>
+          <a href="/quant"><i data-icon="flask-conical"></i>Quant Lab</a>
+          <a href="/kraken"><i data-icon="activity"></i>Kraken replay</a>
+          <a class="studyNav" href="/static/intraday/report.html"
+            ><i data-icon="history"></i>5-minute study</a
+          >
+          <a class="active" href="/structure"><i data-icon="activity"></i>F&amp;O desk</a>
+          <a href="/monitor"><i data-icon="monitor"></i>Monitor</a>
+        </nav>
+        <div class="tools">
+          <span class="pill"><b></b>Read only</span>
+          <a
+            href="/source.zip"
+            download
+            class="bare iconbtn"
+            aria-label="Download app"
+            title="Download app"
+            ><i data-icon="download"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main class="shell flow">
+      <div class="spread">
+        <div>
+          <h1>Order flow</h1>
+          <p>Trades, quoted liquidity and volume at price · IST</p>
+        </div>
+        <div class="tools14">
+          <button id="openFile" class="secondary">Import JSON</button>
+          <input id="file" hidden type="file" accept=".json" />
+          <button id="saveTape" class="secondary">Save replay</button>
+          <button id="csvTape" class="secondary">Export CSV</button>
+        </div>
+      </div>
+      <section class="card14">
+        <div class="capture">
+          <label>Market feed<select id="venue"></select></label>
+          <label>Instrument<select id="symbol"></select></label>
+          <label id="suffixBox" hidden
+            >MT5 suffix<input id="suffix" maxlength="10" placeholder=".pro"
+          /></label>
+          <button class="primary" id="start">Start recording</button>
+          <button class="secondary" id="stop" disabled>Stop</button>
+          <label class="library"
+            >Replay source<select id="library">
+              <option value="demo">Generated demo</option>
+            </select></label
+          >
+          <button id="refresh" class="secondary">Refresh</button>
+        </div>
+        <p id="status" role="status"></p>
+        <p id="error" role="alert" hidden></p>
+      </section>
+      <div class="spread">
+        <div>
+          <h2 id="title"></h2>
+          <p id="quality"></p>
+        </div>
+        <div class="tools14">
+          <button id="chain" class="secondary" hidden>F&amp;O replay JSON</button>
+          <button id="greeks" class="secondary" hidden>Greeks CSV</button>
+          <button id="older" class="secondary" disabled>Older</button>
+          <button id="newer" class="secondary" disabled>Newer</button>
+        </div>
+      </div>
+      <div id="view">
+        <section id="overview" aria-label="Window statistics"></section>
+        <section class="card14">
+          <div class="spread">
+            <div class="tools14" id="modes">
+              <button id="footprint" aria-pressed="true">Footprint</button>
+              <button id="heatmap" aria-pressed="false">Liquidity</button>
+              <button id="delta" aria-pressed="false">Cumulative delta</button>
+            </div>
+            <div class="tools14">
+              <label
+                >Bucket<select id="bucket">
+                  <option value="10">10 sec</option>
+                  <option value="60" selected>1 min</option>
+                  <option value="300">5 min</option>
+                </select></label
+              >
+              <label
+                >Price step<select id="step">
+                  <option value="auto">Auto</option>
+                  <option>0.0001</option>
+                  <option>0.1</option>
+                  <option>1</option>
+                  <option>5</option>
+                  <option>10</option>
+                  <option>50</option>
+                </select></label
+              >
+              <label
+                >Large print<select id="factor">
+                  <option value="2">2×</option>
+                  <option value="3" selected>3×</option>
+                  <option value="5">5×</option>
+                </select></label
+              >
+            </div>
+          </div>
+          <p id="legend"></p>
+          <div id="matrix"></div>
+          <div id="player">
+            <button id="back" class="secondary" aria-label="Previous event">‹</button>
+            <button id="play" class="secondary">Play</button>
+            <button id="forward" class="secondary" aria-label="Next event">›</button>
+            <input id="cursor" type="range" aria-label="Last visible event" min="1" value="1" />
+            <strong id="clock"></strong>
+            <button id="latest" class="link">Latest</button>
+          </div>
+        </section>
+        <div class="columns">
+          <section class="card14">
+            <h2>Volume profile</h2>
+            <p id="profileNote"></p>
+            <div id="profile"></div>
+          </section>
+          <section class="card14">
+            <h2>Depth ladder</h2>
+            <p id="bookNote"></p>
+            <div id="ladder"></div>
+          </section>
+          <section class="card14">
+            <h2>Flow alerts</h2>
+            <p>Large trades, stalled pressure and sweeps</p>
+            <div id="alerts"></div>
+          </section>
+        </div>
+        <section class="card14">
+          <div class="spread">
+            <h2>Event tape</h2>
+            <select id="filter" aria-label="Event type">
+              <option value="all">All events</option>
+              <option value="trade">Trades</option>
+              <option value="book">Books</option>
+              <option value="quote">Quotes</option>
+            </select>
+          </div>
+          <div id="log"></div>
+        </section>
+      </div>
+      <details class="card14">
+        <summary>Feeds, replay and calculation guide</summary>
+        <p>
+          Start recording saves one feed at a time in SQLite on the local server, even if this tab
+          closes. Stop it here or shut down the server. Use Refresh to list saved recordings. Each window
+          contains up to 2,500 events. Moving the replay slider pauses automatic following. Latest
+          returns to the newest window. CSV and replay exports cover only visible events through the
+          cursor. F&amp;O and Greeks exports cover the full recording through its last completed candle.
+        </p>
+        <p>
+          Kraken spot starts with recent trades and polls for new trades and depth every six seconds.
+          Depth is timestamped on receipt. Kite records the nearest NIFTY futures full quotes and
+          collects the nearest option chain separately. Import the chain export in
+          <a class="link" href="/structure">F&amp;O desk</a> for the matching index candles, OI and model
+          Greeks. The Greeks CSV uses the candle close, the last chain observed in the preceding minute,
+          6% continuous interest and zero dividends. Missing estimates stay blank. Vantage requires MT5
+          on Windows with the selected symbol visible. Some feeds provide quotes only.
+        </p>
+        <p>
+          Footprint cells show seller and buyer initiated volume for each price bucket. Delta adds buys
+          and subtracts sells. Unclassified executions only affect total volume. Liquidity uses the last
+          displayed sizes per time bucket, never summed across updates. Empty cells mean no observation.
+          POC is the highest-volume price bucket. The value area expands around it to include at least
+          70% of traded volume.
+        </p>
+        <p>
+          Large trades compare with the previous 20 prints. Stalled pressure is a possible absorption
+          signal when at least five classified trades give 70% net imbalance without price progress.
+          Sweeps require a move beyond three prior contiguous buckets and a close back inside the
+          breached boundary. The last bucket stays provisional. Gaps flag over 60 seconds between
+          observations, including quiet periods. All measurements reset at the window start.
+        </p>
+      </details>
+    </main>
+  </body>
+</html>

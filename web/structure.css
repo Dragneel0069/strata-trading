@@ -99,3 +99,4 @@
 #news article {padding:10px 5px; font-size:12px; overflow-wrap:anywhere; border-bottom:var(--border)}
 #news article p {font-size:13px; color:var(--ink); margin:4px 0}
 #news small {color:var(--muted)}
+.desk .buttons a.secondary {display:inline-flex;align-items:center}

@@ -1,8 +1,15 @@
 """Point-in-time 5-minute signals evaluated after each completed bar. +1 bullish, -1 bearish."""
 
+from functools import lru_cache
 from statistics import mean, pstdev
 
 from .strategies import signed
+
+
+@lru_cache(maxsize=20000)
+def squeeze_band(prices):
+    """Reuse identical closed-bar windows across optimizer candidates."""
+    return mean(prices), 2 * pstdev(prices)
 
 
 def smooth(old, n, v):
@@ -52,8 +59,8 @@ def pattern_votes(bars, cfg):
                 if up < down and p.close >= prev10 and b.close < ema10:
                     v["adx"] = -1
         if slow_atr:
-            prices = [a.close for a in bars[i - 19 : i + 1]]
-            inside = abs(mean(prices) - ema20) + 2 * pstdev(prices) < 1.5 * slow_atr
+            center, width = squeeze_band(tuple(a.close for a in bars[i - 19 : i + 1]))
+            inside = abs(center - ema20) + width < 1.5 * slow_atr
             if not inside and squeezes >= cfg.squeeze_bars:
                 v["squeeze"] = signed(b.close - bars[i - 5].close)
             squeezes = squeezes + 1 if inside else 0

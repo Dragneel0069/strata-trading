@@ -14,7 +14,7 @@ In a second terminal run the following command from the project root. Set `CHROM
 python qa/customer.py --root http://127.0.0.1:3784 --out browser-evidence
 ```
 
-The default run checks the disconnected app. Pass one or more group names to narrow it down. The available groups are `backtest pagination imports public quant signals structure optimizer portfolio walk risk grids kraken study gold guide rankings monitor recovery navigation` and the separate `ledger` and `heartbeat` scenarios below. The rankings group clicks every gold ranking row, including tied ranks. The signals group checks all 246 default Quant Lab log entries. These tests can take several minutes. The public feeds and Kraken refresh require network access. Network or data-provider errors count as failures. Only the packaged archive results use fixed historical expectations.
+The default run checks the disconnected app. Pass one or more group names to narrow it down. The available groups are `backtest pagination imports public quant signals structure flow live_tape optimizer portfolio walk risk grids kraken study gold guide rankings monitor recovery navigation` and the separate `ledger` and `heartbeat` scenarios below. The rankings group clicks every gold ranking row, including tied ranks. The signals group checks all 246 default Quant Lab log entries. These tests can take several minutes. The public feeds and Kraken refresh require network access. Network or data-provider errors count as failures. Only the packaged archive results use fixed historical expectations.
 
 Run `node --experimental-default-type=module qa/structure.mjs` with Node 22 to check the desk calculations, including every prefix of the generated session. Run `python qa/customer.py --out browser-evidence --record structure` against the disconnected local server for the desk control checks. The watch test intercepts the Kite response inside Chromium using a labeled fixture. It does not contact a broker.
 
@@ -26,6 +26,16 @@ python qa/customer.py --root http://127.0.0.1:3784 --out validation-evidence --r
 
 The script uses new browser storage for each group. It clicks controls, opens dialogs, imports the example files, validates downloads and checks selected viewport widths. It saves a CSV of actions and outputs per group, screenshots, and any error state. Add `--record` to save WebM captures. Use a fresh output folder for each rerun to retain failures. Review the captures before sharing.
 
+## Order flow checks
+
+Run `node --experimental-default-type=module qa/tape.mjs` on Node 22 or `node qa/tape.mjs` on Node 24. Run `python qa/customer.py --record flow live_tape` on the disposable app above to test imports, playback, responsive layouts, offline brokers and public Kraken capture across a page reload. The second test requires at least two public depth responses. Stop the disposable server if interrupted.
+
+For the additional `tape_fixture` group, run `python -m qa.flow_fixture` in another terminal and use the following command. This separate server seeds a temporary database with 2,600 synthetic depth events and three synthetic option snapshots. It exercises pagination, Greeks export and importing the recording into the F&O desk. Stop it with Ctrl+C.
+
+```sh
+python qa/customer.py --root http://127.0.0.1:3844 --out browser-evidence --record tape_fixture
+```
+
 ## Audit button coverage
 
 After collecting the passing default, ledger and heartbeat runs, cross-check the static HTML controls against the recorded clicks. Supply all output directories to the command if you split the runs. Choose one passing CSV per group.
@@ -34,7 +44,7 @@ After collecting the passing default, ledger and heartbeat runs, cross-check the
 python qa/button_coverage.py browser-evidence --out browser-evidence/buttons.csv
 ```
 
-The audit reports the source line, selector, observed label, click log and CSV record for each button on all eight pages. Generated controls are verified in the workflows themselves. For example, `pagination` generates enough trades to enable both arrows, and `recovery` selects each generated drill step.
+The audit reports the source line, selector, observed label, click log and CSV record for each button on all ten pages. Generated controls are verified in the workflows themselves. For example, `pagination` generates enough trades to enable both arrows, and `recovery` selects each generated drill step.
 
 ## Read-only ledger scenario
 
