@@ -9,7 +9,7 @@ GROUPS = {
     "index.html": ("backtest", "imports", "public", "pagination"),
     "kraken.html": ("kraken",),
     "monitor.html": ("monitor", "recovery", "ledger", "heartbeat"),
-    "research.html": ("optimizer", "portfolio"),
+    "research.html": ("optimizer", "portfolio", "walk", "risk"),
     "quant.html": ("quant", "signals"),
     "intraday/report.html": ("study",),
     "intraday/xauusd.html": ("gold", "rankings"),

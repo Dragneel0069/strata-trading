@@ -1,3 +1,4 @@
+import { riskDialog } from './risk.js';
 import { catalog, summary } from './catalog.js';
 import { quantInputs } from './rules.js';
 import { drawChart } from './quant-chart.js';
@@ -97,6 +98,9 @@ let defaults,
   baseCutoff,
   legs = [],
   mix = false,
+  walking = false,
+  ranksCsv,
+  splits = { true: 50, false: 70 },
   active = null,
   chartData,
   mode = 'equity',
@@ -132,6 +136,7 @@ function warn(msg = '') {
 function changed() {
   warn();
   $('dirty').hidden = !active;
+  $('riskOpen').disabled = !!active;
   $('toMix').disabled = $('openLab').disabled = !!active;
   $('savedNote').textContent = '';
 }
@@ -393,11 +398,11 @@ function csv(name, rows) {
     .join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\uFEFF', text], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'research-' + (mix ? 'portfolio' : 'optimizer') + '-' + name + '.csv';
+  a.download = 'research-' + (mix ? 'portfolio' : walking ? 'walk' : 'optimizer') + '-' + name + '.csv';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
-$('exportTable').onclick = () => csv(mix ? 'allocations' : 'training', rowsCsv);
+$('exportTable').onclick = () => csv(mix ? 'allocations' : walking ? 'windows' : 'training', rowsCsv);
 $('exportMatrix').onclick = () => csv('correlations', matrixCsv);
 $('tradesCsv').onclick = () => csv('trades', tradesCsv);
 $('dailyCsv').onclick = () => csv('daily', dailyCsv);
@@ -421,7 +426,7 @@ function plot() {
   if (!chartData) return;
   drawChart($('equity'), $('hover'), chartData, 0, mode, {
     day,
-    cash: (v, d) => (mix ? num(v, d) : money(v, active.winner.market, d)),
+    cash: (v, d) => (mix ? num(v, d) : money(v, active.request.config.market, d)),
     label: esc,
     color: (i) => colors[i],
   });
@@ -529,6 +534,14 @@ function showSearch(r) {
     days: t.days,
     results: [{ key: marketName(m) + ' · test', curve: t.curve }],
   };
+  testRows(r, m);
+  gapsCsv = [
+    ...Object.entries(train.excluded).map(([day, reasons]) => ({ day, period: 'training', reasons })),
+    ...Object.entries(t.excluded).map(([day, reasons]) => ({ day, period: 'test', reasons })),
+  ].sort((a, b) => a.day.localeCompare(b.day));
+}
+function testRows(r, m) {
+  const t = r.test;
   tradesCsv = t.ledger.map((row) => ({ market: m, ...row }));
   let peak = r.capital;
   dailyCsv = t.days.map((day, i) => {
@@ -542,11 +555,140 @@ function showSearch(r) {
       drawdown_pct: +(100 * (1 - equity / peak)).toFixed(6),
     };
   });
-  gapsCsv = [
-    ...Object.entries(train.excluded).map(([day, reasons]) => ({ day, period: 'training', reasons })),
-    ...Object.entries(t.excluded).map(([day, reasons]) => ({ day, period: 'test', reasons })),
-  ].sort((a, b) => a.day.localeCompare(b.day));
 }
+function showWalk(r) {
+  const t = r.test,
+    m = r.request.config.market;
+  const first = r.folds[0],
+    last = r.folds.at(-1);
+  $('resultTitle').textContent = 'Walk-forward · ' + marketName(m);
+  $('metrics').innerHTML =
+    metric('Net return', pct(t.pct), money(t.net, m) + ' after costs', t.pct) +
+    metric('Max drawdown', pct(t.dd), 'Continuous balance') +
+    metric('Test trades', t.trades, t.trades ? pct(t.win) + ' winners' : 'No fills') +
+    metric('Test sessions', t.sessions + ' / ' + t.calendar, 'Included / total');
+  const gaps = t.calendar - t.sessions;
+  coverage(
+    day(first.start) +
+      ' – ' +
+      day(last.end) +
+      '. ' +
+      (gaps
+        ? gaps + ' test sessions excluded for missing prices. Incomplete coverage can bias this result.'
+        : 'All test sessions included.'),
+    gaps,
+    t.halt,
+    t.trades,
+  );
+  $('tableTitle').textContent = 'Test windows · ' + r.request.window;
+  $('tableNote').textContent =
+    'The selected settings are locked before each test starts. ' +
+    (r.request.window === 'rolling'
+      ? 'Training keeps the initial number of sessions.'
+      : 'Training starts at the same date each time.') +
+    ' A single account carries gains, losses and any halt across tests.';
+  table(
+    'table',
+    ['Window', 'Test dates', 'Winner', 'Sessions', 'Trades', 'Net P&L'],
+    r.folds.map((f) => [
+      f.window,
+      day(f.start, false) + ' – ' + day(f.end, false),
+      esc(params(f.ranking[0])),
+      f.sessions + ' / ' + f.calendar,
+      f.trades,
+      f.halted ? 'Halted' : f.net == null ? 'Unpriced' : signed(f.net, money(f.net, m)),
+    ]),
+  );
+  rowsCsv = r.folds.map((f) => ({
+    window: f.window,
+    training_start: f.train_start,
+    trained_through: f.train_end,
+    training_sessions: f.ranking[0].sessions,
+    training_calendar: f.train_calendar,
+    selected_id: f.ranking[0].id,
+    ...f.ranking[0].params,
+    test_start: f.start,
+    test_end: f.end,
+    test_sessions: f.sessions,
+    test_calendar: f.calendar,
+    trades: f.trades,
+    net: f.net,
+    halted: f.halted,
+    config: f.winner,
+  }));
+  ranksCsv = r.folds.flatMap((f) =>
+    f.ranking.map(({ params, ...row }, i) => ({
+      window: f.window,
+      rank: row.eligible ? i + 1 : '',
+      ...params,
+      ...row,
+      objective: r.request.objective,
+    })),
+  );
+  $('foldSelect').innerHTML = r.folds.map((f) => opt(f.window, 'Window ' + f.window)).join('');
+  showRanks();
+  chartData = {
+    capital: r.capital,
+    days: t.days,
+    results: [{ key: marketName(m) + ' · ' + r.folds.length + ' tests', curve: t.curve }],
+  };
+  testRows(r, m);
+  const windowOf = (d) => r.folds.find((f) => d >= f.start && d <= f.end).window;
+  dailyCsv = dailyCsv.map((d) => ({ window: windowOf(d.day), ...d }));
+  gapsCsv = [
+    ...r.folds.flatMap((f) =>
+      Object.entries(f.train_excluded).map(([day, reasons]) => ({
+        window: f.window,
+        day,
+        period: 'training',
+        reasons,
+      })),
+    ),
+    ...Object.entries(t.excluded).map(([day, reasons]) => ({
+      window: windowOf(day),
+      day,
+      period: 'test',
+      reasons,
+    })),
+  ];
+}
+function showRanks() {
+  const f = active.folds[+$('foldSelect').value - 1];
+  $('foldDates').textContent =
+    day(f.train_start) +
+    ' – ' +
+    day(f.train_end) +
+    ' · ' +
+    f.ranking[0].sessions +
+    ' / ' +
+    f.train_calendar +
+    ' sessions';
+  $('foldNote').textContent =
+    'Applied ' +
+    params(f.ranking[0]) +
+    ' from ' +
+    day(f.start) +
+    ' to ' +
+    day(f.end) +
+    '. The minimum was ' +
+    active.request.min_trades +
+    ' training trades.';
+  table(
+    'rankTable',
+    ['Rank', 'Training settings', 'Return', 'Max DD', 'Trades', 'Score'],
+    f.ranking.map((s, i) => [
+      s.eligible ? i + 1 : 'Below min',
+      esc(params(s)),
+      signed(s.pct, pct(s.pct)),
+      pct(s.dd),
+      s.trades,
+      num(s.score, 3),
+    ]),
+  );
+}
+$('foldSelect').onchange = showRanks;
+$('exportRanks').onclick = () => csv('rankings', ranksCsv);
+
 function showPortfolio(r) {
   const n = r.daily.length,
     missing = r.shared - n;
@@ -634,13 +776,18 @@ function display(data) {
   active = data;
   $('dirty').hidden = true;
   $('toMix').disabled = $('openLab').disabled = false;
-  $('handoff').hidden = mix;
+  $('handoff').hidden = mix || walking;
+  $('riskOpen').disabled = false;
+  $('rankPanel').hidden = !walking;
   $('matrix').hidden = !mix;
-  $('table').classList.toggle('ranked', !mix);
+  $('table').classList.toggle('ranked', !mix && !walking);
   if (mix) showPortfolio(data);
+  else if (walking) showWalk(data);
   else showSearch(data);
   $('legend').innerHTML = chartData.results.map((r, i) => '<span>' + tag(i, r.key) + '</span>').join('');
-  $('gapCount').textContent = gapsCsv.length + ' dates excluded across this run';
+  $('gapCount').textContent =
+    gapsCsv.length +
+    (walking ? ' exclusions across training and test windows' : ' dates excluded across this run');
   $('gapsCsv').disabled = !gapsCsv.length;
   $('tradesCsv').disabled = !tradesCsv.length;
   $('logTitle').textContent =
@@ -677,21 +824,29 @@ function busy(value) {
   $('busy').hidden = !value;
   $('busy').textContent = mix
     ? 'Aligning sessions and pricing positions…'
-    : 'Comparing training settings, then testing one winner…';
+    : walking
+      ? 'Refitting settings before each test window…'
+      : 'Comparing training settings, then testing one winner…';
   for (const id of ['run', 'runAgain'])
-    $(id).innerHTML = icon('play') + (value ? 'Running…' : mix ? 'Run portfolio' : 'Run search');
+    $(id).innerHTML =
+      icon('play') +
+      (value ? 'Running…' : mix ? 'Run portfolio' : walking ? 'Run walk-forward' : 'Run search');
 }
 async function run(scroll = false) {
   const id = ++requestId;
   warn();
   try {
     const body = mix ? mixInput() : searchInput();
+    if (walking) Object.assign(body, { window: $('windowMode').value, folds: +$('foldCount').value });
     busy(true);
-    const response = await fetch('/api/research/' + (mix ? 'portfolio' : 'optimize'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Workspace': sid },
-      body: JSON.stringify(body),
-    });
+    const response = await fetch(
+      '/api/research/' + (mix ? 'portfolio' : walking ? 'walk' : 'optimize'),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Workspace': sid },
+        body: JSON.stringify(body),
+      },
+    );
     const result = await response.json();
     if (id !== requestId) return;
     if (!response.ok) throw Error(result.error || 'Backtest failed. Check the settings.');
@@ -707,7 +862,21 @@ $('researchForm').onsubmit = (e) => {
   e.preventDefault();
   run(true);
 };
-$('researchForm').oninput = changed;
+$('researchForm').oninput = (e) => {
+  if (!e.target.closest('#results')) changed();
+};
+const openRisk = riskDialog({ sid, csv, metric, num, pct });
+$('riskOpen').onclick = () => {
+  const t = mix ? active : active.test;
+  const series = chartData.results[0].curve,
+    cap = chartData.capital;
+  const limit = t.halt ? chartData.days.indexOf(t.halt) + 1 : series.length;
+  const changes = series
+    .slice(0, limit)
+    .map((v, i) => +((100 * (v - (i ? series[i - 1] : cap))) / cap).toFixed(8));
+  const excluded = (mix ? active.shared : t.calendar) - series.length;
+  openRisk({ changes, excluded, name: $('resultTitle').textContent, halt: t.halt });
+};
 $('resetResearch').onclick = () => {
   setRange(defaults.start, defaults.end);
   if (mix) {
@@ -715,7 +884,11 @@ $('resetResearch').onclick = () => {
     $('halt').value = 0;
     renderLegs();
   } else {
-    $('split').value = 70;
+    $('split').value = walking ? 50 : 70;
+    if (walking) {
+      $('windowMode').value = 'expanding';
+      $('foldCount').value = 4;
+    }
     $('minimum').value = 10;
     $('objective').value = 'profit';
     $('market').value = 'NIFTY';
@@ -763,15 +936,26 @@ $('help').onclick = () => $('guide').showModal();
 $('closeGuide').onclick = () => $('guide').close();
 function switchMode(first = false) {
   if (!first) ranges[mix] = [$('start').value, $('end').value];
+  if (!first && !mix) splits[walking] = $('split').value;
   mix = location.hash === '#portfolio';
+  walking = location.hash === '#walk';
+  $('splitLabel').textContent = walking ? 'Initial training / tests' : 'Training / test';
+  $('split').value = splits[walking];
+  $('walkFields').hidden = !walking;
   active = chartData = null;
   $('results').hidden = true;
   $('dirty').hidden = true;
   $('savedNote').textContent = '';
-  $('heading').textContent = mix ? 'Portfolio backtest' : 'Strategy optimizer';
+  $('heading').textContent = mix
+    ? 'Portfolio backtest'
+    : walking
+      ? 'Walk-forward optimization'
+      : 'Strategy optimizer';
   $('subtitle').textContent = mix
     ? 'Combine strategies on shared dates and measure their contribution to risk and return.'
-    : 'Compare settings on earlier sessions, then test the winner on later dates.';
+    : walking
+      ? 'Refit on earlier sessions and track each winner on the next unseen dates.'
+      : 'Compare settings on earlier sessions, then test the winner on later dates.';
   document.title = $('heading').textContent + ' · Strata';
   for (const [id, hide] of [
     ['searchForm', mix],
@@ -782,8 +966,9 @@ function switchMode(first = false) {
     $(id).hidden = hide;
     for (const el of $(id).querySelectorAll('select,input')) el.disabled = hide || el.hidden;
   }
-  $(mix ? 'optimizerLink' : 'portfolioLink').removeAttribute('aria-current');
-  $(mix ? 'portfolioLink' : 'optimizerLink').setAttribute('aria-current', 'page');
+  for (const el of $('walkFields').querySelectorAll('select,input')) el.disabled = !walking;
+  for (const id of ['optimizerLink', 'walkLink', 'portfolioLink']) $(id).removeAttribute('aria-current');
+  $(mix ? 'portfolioLink' : walking ? 'walkLink' : 'optimizerLink').setAttribute('aria-current', 'page');
   if (mix) renderLegs();
   setRange(...(pendingMix || ranges[mix] || [defaults.start, defaults.end]));
   pendingMix = null;
@@ -821,7 +1006,7 @@ async function init() {
   }
   $('optimizerLink').onclick = (e) => {
     e.preventDefault();
-    if (mix) location.hash = 'optimizer';
+    if (mix || walking) location.hash = 'optimizer';
   };
   window.onhashchange = () => switchMode();
   switchMode(true);

@@ -51,6 +51,7 @@
       <div class="labModes" role="group" aria-label="Quant research">
         <a href="/quant" id="labLink"><i data-icon="flask-conical"></i>Backtest</a>
         <a href="/research" id="optimizerLink"><i data-icon="sliders-horizontal"></i>Optimizer</a>
+        <a href="/research#walk" id="walkLink"><i data-icon="history"></i>Walk-forward</a>
         <a href="/research#portfolio" id="portfolioLink"><i data-icon="layers"></i>Portfolio</a>
       </div>
 
@@ -72,7 +73,7 @@
           <div><label for="start">From</label><input id="start" type="date" required /></div>
           <div><label for="end">Through</label><input id="end" type="date" required /></div>
           <div id="splitBox">
-            <label for="split">Training / test</label>
+            <label id="splitLabel" for="split">Training / test</label>
             <div class="select">
               <select id="split">
                 <option value="50">50% / 50%</option>
@@ -98,6 +99,21 @@
                 <h2><i data-icon="settings-2"></i>Search settings</h2>
               </div>
               <div class="fields">
+                <div id="walkFields" hidden>
+                  <div>
+                    <label for="windowMode">Training window</label>
+                    <div class="select">
+                      <select id="windowMode">
+                        <option value="expanding">Expanding history</option>
+                        <option value="rolling">Rolling history</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="foldCount">Test windows</label
+                    ><input id="foldCount" type="number" required min="2" max="8" step="1" value="4" />
+                  </div>
+                </div>
                 <div>
                   <label for="setup">Strategy</label>
                   <div class="select"><select id="setup"></select></div>
@@ -172,9 +188,14 @@
               <section class="panel">
                 <div class="bar">
                   <h2 id="resultTitle"></h2>
-                  <div class="segment">
-                    <button type="button" class="active" id="growth">Equity</button>
-                    <button type="button" id="drawdown">Drawdown</button>
+                  <div class="actions">
+                    <button type="button" class="secondary small" id="riskOpen">
+                      <i data-icon="chart-spline"></i>Monte Carlo
+                    </button>
+                    <div class="segment">
+                      <button type="button" class="active" id="growth">Equity</button>
+                      <button type="button" id="drawdown">Drawdown</button>
+                    </div>
                   </div>
                 </div>
                 <div id="metrics"></div>
@@ -203,6 +224,22 @@
                 </div>
                 <div class="scroll" id="table"></div>
                 <p id="tableNote" class="foot"></p>
+              </section>
+              <section class="panel" id="rankPanel" hidden>
+                <div class="bar">
+                  <h2>Training details</h2>
+                  <button class="link" type="button" id="exportRanks">
+                    <i data-icon="download"></i>All rankings CSV
+                  </button>
+                </div>
+                <div class="bar">
+                  <div class="select">
+                    <select id="foldSelect" aria-label="View training window"></select>
+                  </div>
+                  <span id="foldDates"></span>
+                </div>
+                <div class="scroll" id="rankTable"></div>
+                <p class="foot" id="foldNote"></p>
               </section>
               <section id="matrix" class="panel" hidden>
                 <div class="bar">
@@ -259,6 +296,20 @@
           winner is chosen before evaluating the later test period. Trying more searches after seeing
           those results weakens this test.
         </p>
+        <h3>Walk-forward test</h3>
+        <p>
+          Choose the initial training share and two to eight later test windows. Expanding uses all
+          earlier sessions. Rolling keeps the initial training length. Each window selects one winner
+          using only earlier data. Later trades share a single balance and drawdown halt. Missing prices
+          are excluded. A dash means the entire test window lacks prices.
+        </p>
+        <h3>Monte Carlo</h3>
+        <p>
+          Resample daily changes from the last result in consecutive blocks. This preserves short runs of
+          gains and losses. Portfolio strategies move together. Paths start at 100 and use fixed sizes.
+          The threshold measures drawdown frequency. Reaching zero stops a simulated path. Simulations
+          depend on the sample and cannot correct gaps or overfitting.
+        </p>
         <h3>Portfolio index</h3>
         <p>
           Each fixed weight is applied to a strategy’s daily P&amp;L divided by its original reference
@@ -273,6 +324,67 @@
           margin, exchange rates between accounts or broker netting.
         </p>
         <p>All results use archived five-minute data. No broker orders are sent.</p>
+      </div>
+    </dialog>
+    <dialog id="riskDialog" aria-labelledby="riskTitle">
+      <div class="bar">
+        <h2 id="riskTitle"><i data-icon="chart-spline"></i>Monte Carlo risk</h2>
+        <button class="bare iconbtn" type="button" aria-label="Close risk analysis" id="riskDone">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div class="riskBody">
+        <p id="riskSource"></p>
+        <form id="riskForm">
+          <div>
+            <label for="paths">Simulations</label
+            ><input type="number" id="paths" min="100" max="5000" value="1000" required />
+          </div>
+          <div>
+            <label for="horizon">Sessions</label
+            ><input type="number" id="horizon" min="5" max="252" value="60" required />
+          </div>
+          <div>
+            <label for="block">Block length</label
+            ><input type="number" id="block" min="1" max="20" value="5" required />
+          </div>
+          <div>
+            <label for="threshold">Drawdown %</label
+            ><input type="number" id="threshold" step="any" min="0.01" max="100" value="20" required />
+          </div>
+          <div>
+            <label for="seed">Random seed</label
+            ><input type="number" id="seed" min="0" max="2147483647" value="42" required />
+          </div>
+          <div class="actions">
+            <button class="secondary" type="button" id="riskReset">Reset</button
+            ><button id="runRisk" class="primary"><i data-icon="play"></i>Simulate</button>
+          </div>
+        </form>
+        <p id="riskStatus" class="noteBox" role="status" hidden></p>
+        <div id="simulation" hidden>
+          <div id="riskMetrics"></div>
+          <div class="bar">
+            <h3>Simulated index</h3>
+            <div class="riskKey"><span>5th–95th percentile</span><b>Median</b></div>
+          </div>
+          <div id="fanBox">
+            <svg id="fan" role="img" aria-label="Simulated index percentiles starting from 100"></svg>
+            <div id="fanTip" hidden></div>
+          </div>
+          <div class="bar">
+            <span id="rangeNote"></span>
+            <div class="actions">
+              <button class="link" id="exportPaths" type="button">
+                <i data-icon="download"></i>Paths CSV
+              </button>
+              <button class="link" id="exportBands" type="button">
+                <i data-icon="download"></i>Percentiles CSV
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="noteBox" id="riskNote"></p>
       </div>
     </dialog>
   </body>

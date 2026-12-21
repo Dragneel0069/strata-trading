@@ -138,15 +138,8 @@ def details(stats, days):
     )
 
 
-def optimize(request):
-    cfg = request.config
-    days = sorted(dates_for(cfg.market, cfg.start, cfg.end))
-    cut = len(days) * request.train_pct // 100
-    train, test = days[:cut], days[cut:]
-    if min(len(train), len(test)) < 2:
-        raise ValueError("Widen the range to include at least two training and two test sessions.")
-    candidates = list(request.candidates())
-    train_rows = [observe(c, train) for _, c in candidates]
+def rank_training(request, candidates, train, train_rows):
+    """Rank only the supplied historical window. Never score future rows."""
     excluded = {}
     for i, rows in enumerate(train_rows, 1):
         for day, reason in missing(rows).items():
@@ -156,7 +149,6 @@ def optimize(request):
         raise ValueError(
             "Too few comparable training sessions. Lower the minimum trades or widen the dates."
         )
-    base = capital(cfg.market)
     ranking = []
     for i, ((params, c), rows) in enumerate(zip(candidates, train_rows), 1):
         stats = path(c, comparable, rows)
@@ -177,6 +169,21 @@ def optimize(request):
         raise ValueError(
             "No combination reached the minimum number of trades on the shared training dates."
         )
+    return ranking, excluded
+
+
+def optimize(request):
+    cfg = request.config
+    days = sorted(dates_for(cfg.market, cfg.start, cfg.end))
+    cut = len(days) * request.train_pct // 100
+    train, test = days[:cut], days[cut:]
+    if min(len(train), len(test)) < 2:
+        raise ValueError("Widen the range to include at least two training and two test sessions.")
+    candidates = list(request.candidates())
+    train_rows = [observe(c, train) for _, c in candidates]
+    ranking, excluded = rank_training(request, candidates, train, train_rows)
+    best = ranking[0]
+    base = capital(cfg.market)
     # No holdout session is evaluated until the training winner is locked.
     _, winner = candidates[best["id"] - 1]
     scored = observe(winner, test)
