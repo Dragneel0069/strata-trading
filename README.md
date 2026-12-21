@@ -30,6 +30,25 @@ Open [Backtester](http://127.0.0.1:3000/backtest). The **5-minute study** tab op
 
 Keep the local server bound to 127.0.0.1. This is a single-user application without an account login. Keep credentials on your own machine and out of chat, source files, logs and downloads. Press Ctrl+C to stop the server.
 
+## NIFTY F&O desk
+
+Open [F&O desk](http://127.0.0.1:3000/structure) or `/signals`. The browser has no order actions on this screen. Its model is independent of the automation CLI and the Quant Lab portfolio. Reference quotes are observations. They are not simulated fills or an estimate of realized profit.
+
+- **Generated demo** uses a deterministic synthetic session to demonstrate every panel. Select an event time to replay up to that close. **Latest** returns to the final candle. Save replay exports the visible prefix as JSON. Signals CSV exports entries and exits through that time.
+- **NIFTY archive** replays real five-minute index candles in the packaged study. The archive does not contain matching historical option chains, futures tape or implied volatility snapshots. Absent fields display a dash. The nearest 50-point strike is indicative.
+- **Zerodha Kite** uses the existing local Kite credentials and market data entitlement. Select Refresh, then Watch with sound to poll every 20 seconds. It reads recent quotes on up to 21 paired strikes from the nearest listed expiry, India VIX and the nearest futures contract. Quotes older than 45 seconds are excluded. No credential is entered in this page. Never upload a session containing credentials.
+- **Import replay** expects one JSON object with day (YYYY-MM-DD), expiry, lot and frames. Export the demo as a working example. A session starts with the bar closing at 09:20 IST, advances every five minutes without gaps and ends no later than 15:15. A partial prefix is valid. Session data stays in browser memory until reloaded or saved.
+
+Each frame requires `time` (HH:MM close IST), `open`, `high`, `low` and `close`. Optional fields include numeric `vix`, `future` with price, oi and optional bidSize/askSize, and `prints` with price, size and side (buy, sell or unknown). A `chain` array contains strike, call and put objects. Each leg needs oi in **underlying units** and may include bid, ask, price, volume and annualized iv as a decimal. Convert lots to units before import. Use the same expiry throughout. Only include information available by each bar close.
+
+Optional replay context can be attached to a frame. Use `sectors: [{"name":"IT","change":1.2}]` for percentage moves from the previous close. Use `flows: {"asOf":"2026-12-17","fii":-100,"dii":75}` for prior-day net cash flows in ₹ crore. Use `news: [{"kind":"calendar","title":"Example release at 11:00","source":"Example calendar"}]` for event announcements or set kind to `news` for headlines. Attach each item only on the first close when it was known. Institutional data and news are replay inputs. The live Kite adapter requests eight sector indices and displays only those with a fresh quote and a previous close.
+
+Live quotes can move between closes. Each poll records a snapshot for the upcoming close only in the minute before that close. Snapshots are never backfilled. The newest live panel can differ from the closed-bar replay. The first alert requires a new event younger than one minute. Browser suspension can delay or suppress alerts. A stale or missing feed cannot guarantee an exit.
+
+Signals use completed five-minute bars regardless of chart interval. EMA votes on the 5/13 spread. Structure requires a break of a pivot confirmed three candles later. The combined rule also requires a matching trend and consecutive futures observations with rising OI. Bullish entries buy a call and bearish entries buy a put. An opposite vote or 15:15 exit sells the same simulated contract. A new entry can occur from the next candle. Risk controls for real orders remain in the separate automation process.
+
+PCR, strike walls, max pain, changes in OI and signed gamma refer only to the visible chain window. Read the on-screen calculation guide for the gamma convention, IV solver, uncertainty, chart markers, futures volume profile and data limitations. The rule-based session notes explain displayed values. No external AI service receives market data.
+
 ## First run
 
 1. In **Backtester**, choose a market, instrument, source and time period. The initial example uses NIFTY 50 signals to buy calls and puts. It starts with ₹100,000 and a 5/13 EMA rule. These are editable examples.
