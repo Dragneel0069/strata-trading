@@ -104,7 +104,7 @@ def dl(sel, i=0):
     assert len(rows) > 1 and all(len(r) == len(rows[0]) for r in rows[1:]), name
     if name.startswith("signals-") and name.endswith(".csv"):
         item.save_as(out / (rows[1][1] + "-" + str(len(rows) - 1) + "-" + Path(name).name))
-    if name.startswith(("drill-", "research-")) and name.endswith(".csv"):
+    if name.startswith(("drill-", "research-", "strata-tape.", "nifty-greeks-")) and name.endswith(".csv"):
         item.save_as(out / Path(name).name)
     log("download", name, f"{len(rows) - 1} rows {len(rows[0])} columns")
     return rows
@@ -228,7 +228,7 @@ def main():
             executable_path=os.getenv("CHROMIUM")
             or ("/usr/bin/chromium" if Path("/usr/bin/chromium").exists() else None)
         )
-        for group in args.groups or [name for name in suite if name not in {"ledger", "heartbeat"}]:
+        for group in args.groups or [name for name in suite if name not in {"ledger", "heartbeat", "tape_fixture"}]:
             with (out / (group + ".csv")).open("w", newline="", encoding="utf-8") as stream:
                 writer = csv.writer(stream)
                 writer.writerow(["Action", "Control", "Observed output"])
@@ -1412,6 +1412,147 @@ def structure():
     click("#plot svg")
     assert int(q("#seek").input_value()) < 71
     click("#end")
+
+
+@test
+def flow():
+    goto("/backtest", "a[href='/flow']")
+    click("a[href='/flow']")
+    check("#overview", "17,030")
+    check("#status", "computer")
+    check("#quality", "450 of 450")
+    snap("flow-demo", True)
+    widths()
+    p.set_viewport_size(dict(width=390, height=900))
+    snap("flow-mobile")
+    p.set_viewport_size(dict(width=1366, height=950))
+    click("#heatmap")
+    check("#legend", "Bid / Ask")
+    select("#bucket", "10")
+    select("#step", "10")
+    snap("flow-liquidity")
+    click("#delta")
+    select("#bucket", "300")
+    check("#legend", "Cumulative")
+    expect(q("#matrix svg")).to_be_visible()
+    snap("flow-delta")
+    click("#footprint")
+    check("#legend", "Sell / Buy")
+    for factor in ["5", "2", "3"]:
+        select("#factor", factor)
+        check("#overview")
+    for kind in ["book", "quote", "trade", "all"]:
+        select("#filter", kind)
+        check("#log", "No matching" if kind == "quote" else kind if kind != "all" else "Time IST")
+    click("#back")
+    check("#quality", "449 of 450")
+    click("#forward")
+    click("#play")
+    check("#play", "Pause")
+    p.wait_for_timeout(900)
+    click("#play")
+    check("#play", "Play")
+    assert 1 < int(q("#cursor").input_value()) < 450
+    q("#cursor").press("Home")
+    check("#quality", "1 of 450")
+    click("#latest")
+    check("#quality", "450 of 450")
+    click("details summary")
+    check("details", "absorption")
+    rows = dl("#csvTape")
+    assert len(rows) == 451 and rows[1][1] == "demo"
+    with p.expect_download() as d:
+        click("#saveTape")
+    raw = d.value.path().read_bytes()
+    assert len(json.loads(raw)["events"]) == 450
+    log("download", d.value.suggested_filename, "450 events")
+    for content in [b"{}", raw]:
+        with p.expect_file_chooser() as fc:
+            click("#openFile")
+        fc.value.set_files(dict(name="ticks.json", mimeType="application/json", buffer=content))
+        if content == raw:
+            check("#title", "Imported replay")
+            check("#overview", "17,030")
+        else:
+            check("#error", "Choose a Strata")
+    click("#refresh")
+    select("#venue", "kite")
+    click("#start")
+    check("#error", "Zerodha is offline")
+    select("#venue", "mt5")
+    select("#symbol", "EURUSD")
+    fill("#suffix", ".pro")
+    click("#start")
+    check("#error", "Vantage is offline")
+    snap("flow-offline")
+
+
+@test
+def live_tape():
+    goto("/flow", "#matrix table")
+    select("#venue", "kraken")
+    select("#symbol", "BTC/USD")
+    click("#start")
+    expect(q("#status")).to_contain_text("Receiving", timeout=45000)
+    check("#status", "Receiving")
+    check("#title", "Kraken spot")
+    check("#quality", "of")
+    check("#overview", "Point of control")
+    expect(q("#bookNote")).to_contain_text(re.compile(r"· [2-9]\d* books"),timeout=45000)
+    check("#bookNote", "Spread")
+    check("#quality")
+    check("#overview")
+    snap("kraken-tape", True)
+    key = q("#library").input_value()
+    p.reload()
+    check("#status", "Recording")
+    assert q("#library").input_value() == key
+    click("#stop")
+    check("#status", "Stopped")
+    p.reload()
+    check("#status", "Stopped")
+    select("#library", key)
+    check("#title", "Kraken spot")
+    check("#quality", "replay")
+    check("#overview", "Point of control")
+    snap("kraken-stopped")
+
+
+@test
+def tape_fixture():
+    goto("/flow", "#matrix table")
+    check("#status", "Synthetic replay fixture")
+    select("#library", "1")
+    check("#quality", "2501–2600 of 2600")
+    check("#title", "FIXTURE")
+    click("#older")
+    check("#quality", "1–2500 of 2600")
+    expect(q("#older")).to_be_disabled()
+    click("#newer")
+    check("#quality", "2501–2600 of 2600")
+    click("#delta")
+    check("#matrix", "Classified trades are required")
+    click("#heatmap")
+    check("#legend", "Bid / Ask")
+    check("#overview")
+    snap("fixture-depth")
+    rows = dl("#greeks")
+    assert len(rows) == 5 and rows[1][7] == "1000" and rows[3][7] == "1001"
+    assert float(rows[1][9]) > 0 > float(rows[2][9])
+    log("verified", "Fixture call Greeks", rows[1])
+    with p.expect_download() as d:
+        click("#chain")
+    raw = d.value.path().read_bytes()
+    bars = json.loads(raw)["frames"]
+    assert len(bars) == 3 and "chain" not in bars[0] and bars[2]["chain"][0]["call"]["oi"] == 1001
+    log("download", d.value.suggested_filename, "3 bars, 2 matched pre-close snapshots")
+    click("nav a[href='/structure']")
+    select("#source", "file")
+    q("#file").set_input_files(dict(name="session.json", mimeType="application/json", buffer=raw))
+    check("#note", "Imported replay")
+    check("#clock", "09:30")
+    check("#desk", "25,650")
+    snap("fixture-import", True)
 
 
 if __name__ == "__main__":

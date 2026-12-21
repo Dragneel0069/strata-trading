@@ -21,7 +21,9 @@ from pydantic import BaseModel
 from core import kraken, nifty_data, quant, research, structure, validation
 from core.engine import Settings, simulate
 from core.feeds import SYMBOLS, availability, history, read_csv
+from core.market_data import MARKETS
 from core.plans import PlanExport
+from core.recorder import Recorder, Start
 from core.strategies import PRICE_STRATEGIES, PriceStrategy
 from execution.dashboard import dashboard
 from execution.replay import Advance, PaperReplay, Rehearsal
@@ -68,10 +70,12 @@ async def lifespan(_):
 
     threading.Thread(target=warm, daemon=True).start()
     yield
+    recorder.stop.set()
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.state.monitor_path = None
+recorder = Recorder(ROOT / "data" / "market-recordings.sqlite3")
 app.mount("/static", StaticFiles(directory=ROOT / "web"), name="static")
 
 
@@ -116,6 +120,46 @@ def page():
 @app.get("/quant")
 def quant_page():
     return FileResponse(ROOT / "web" / "quant.html")
+
+
+@app.get("/flow")
+def tape_page():
+    return FileResponse(ROOT / "web" / "flow.html")
+
+
+def local_tape(request: Request, x_workspace: str = Header(pattern=r"^[a-f0-9]{32}$")):
+    if request.client.host not in ("127.0.0.1", "::1") or request.url.hostname not in (
+        "127.0.0.1",
+        "localhost",
+        "::1",
+    ):
+        raise ValueError("Recordings require a local Strata server. Use replay here.")
+
+
+@app.get("/api/flow")
+def flow_sources():
+    return MARKETS
+
+
+@app.get("/api/flow/read", dependencies=[Depends(local_tape)])
+def read_tape(key: int | None = None, offset: int | None = None):
+    return recorder.read(key, offset)
+
+
+@app.post("/api/flow/start", dependencies=[Depends(local_tape)])
+def start_tape(config: Start):
+    return {"key": recorder.begin(config)}
+
+
+@app.post("/api/flow/stop/{key}", dependencies=[Depends(local_tape)])
+def stop_tape(key: int):
+    recorder.halt(key)
+    return {"stopping": key}
+
+
+@app.get("/api/flow/chain/{key}", dependencies=[Depends(local_tape)])
+def chain_replay(key: int):
+    return recorder.replay(key)
 
 
 @app.get("/structure")

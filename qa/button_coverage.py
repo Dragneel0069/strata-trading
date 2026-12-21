@@ -10,6 +10,7 @@ GROUPS = {
     "kraken.html": ("kraken",),
     "monitor.html": ("monitor", "recovery", "ledger", "heartbeat"),
     "research.html": ("optimizer", "portfolio", "walk", "risk"),
+    "flow.html": ("flow", "tape_fixture"),
     "structure.html": ("structure",),
     "quant.html": ("quant", "signals"),
     "intraday/report.html": ("study",),

@@ -30,6 +30,31 @@ Open [Backtester](http://127.0.0.1:3000/backtest). The **5-minute study** tab op
 
 Keep the local server bound to 127.0.0.1. This is a single-user application without an account login. Keep credentials on your own machine and out of chat, source files, logs and downloads. Press Ctrl+C to stop the server.
 
+## Market recording and order flow
+
+Open **Order flow** from Backtester or the F&O desk, or visit [the local recorder](http://127.0.0.1:3000/flow). It opens a labeled synthetic demo unless recording is active. Choose a feed and press **Start recording**. Closing a tab keeps recording on the local server. Press **Stop** before shutting down to end capture cleanly. Recording is read-only and independent of the execution CLI.
+
+| Feed | Captured data | Setup and limitations |
+| --- | --- | --- |
+| Kraken spot | Recent classified trades, then incremental trades with ID deduplication and ten levels per side | Public BTC/USD, ETH/USD and SOL/USD. Polls about every six seconds. Depth times reflect receipt. This is sampled depth. Queue position and all intermediate book changes are unavailable. |
+| Zerodha Kite | Front NIFTY futures full-mode WebSocket packets, five levels per side, last price, volume and OI. Separately samples the nearest option expiry and up to 21 strikes about every 20 seconds. | Use the existing local Kite credentials and market data access. Contracts resolve from the daily NFO dump. Start weekdays 09:15–15:15 IST. Recording ends around 15:20. Chain sampling requires a published five-minute candle from 09:20. Futures quotes have no aggressor direction. |
+| Vantage MT5 | Bid and ask ticks. Last trades require the last-price flag and positive real volume. Direction requires an explicit buy or sell flag. | Enable MT5 on Windows, sign in to Vantage, show the symbol in Market Watch and enter the broker suffix if needed. Many CFDs supply quotes only. |
+
+One local server process supports one active recording. The latest 200 recordings appear in the selector. Data stays in `data/market-recordings.sqlite3` on the server and is excluded from the app ZIP. Monitor disk usage. There is no automatic deletion. The app reconnects after feed errors while running. A restarted server requires a new recording. Gaps longer than 60 seconds can also mean a quiet market. A reconnect cannot restore missed quote updates.
+
+### Phase 13 · Captures and option history
+
+Choose a saved recording, then **Older** or **Newer** for consecutive windows of up to 2,500 events. Save replay preserves full event data through the current slider position in JSON. CSV exports a flat summary with UTC timestamps and best prices. Playback advances one event per step. Use **Latest** to resume following the feed.
+
+**F&O replay JSON** and **Greeks CSV** cover the whole captured session through its latest available completed candle. Import the JSON into the F&O desk. Each candle uses only the last matching chain observed in the minute before the close. Missing snapshots remain missing. If capture ends before the next completed candle arrives, its chain will be absent. Greeks are Black–Scholes estimates using the index close, option midpoint, 6% continuous rate and zero dividends. IV is a fraction, theta is per calendar day and vega is per volatility point. Unsolvable IVs leave the corresponding Greeks blank.
+
+### Phase 14 · Reading the tape
+
+Switch among the trade footprint, liquidity heatmap and cumulative volume delta. The heatmap keeps the latest visible size in each time bucket. The profile and 70% value area use executed volume, including unknown sides. Delta excludes unknown direction. Quote-only feeds display unavailable metrics as dashes. The matrix shows the last 24 occupied buckets and up to 60 price levels. All statistics reset at each window boundary.
+
+Large prints compare size with the prior 20 trades. A stalled-pressure alert requires at least five classified trades, a net imbalance of at least 70% and no price progress in that direction. Sweeps require a break and close back through the prior three consecutive buckets' high or low. Only closed buckets qualify. These are descriptive heuristics. They cannot identify a trader or confirm institutional intent.
+
+
 ## NIFTY F&O desk
 
 Open [F&O desk](http://127.0.0.1:3000/structure) or `/signals`. The browser has no order actions on this screen. Its model is independent of the automation CLI and the Quant Lab portfolio. Reference quotes are observations. They are not simulated fills or an estimate of realized profit.
