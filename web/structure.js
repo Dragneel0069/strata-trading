@@ -69,6 +69,16 @@ export function validate(session) {
     if (b.prints != null && (!Array.isArray(b.prints) || b.prints.length>5000 ||
         !b.prints.every(p=>pos(p.price)&&natural(p.size)&&p.size>0&&['buy','sell','unknown'].includes(p.side))))
       fail('Invalid futures prints at '+at);
+    if (b.sectors != null && (!Array.isArray(b.sectors) || b.sectors.length>50 ||
+        !b.sectors.every(r=>typeof r.name==='string' && r.name.length<=48 && finite(r.change))))
+      fail('Invalid sector returns at '+at);
+    if (b.flows && (!validDate(b.flows.asOf) || b.flows.asOf>=day ||
+        !finite(b.flows.fii) || !finite(b.flows.dii)))
+      fail('Use institutional net flows published before this session.');
+    if (b.news != null && (!Array.isArray(b.news)||b.news.length>40||
+        !b.news.every(n=>typeof n.title==='string'&&n.title.length<=240&&
+          typeof n.source==='string'&&n.source.length<=80 && ['news','calendar'].includes(n.kind))))
+      fail('Invalid session news or event at '+at);
     if (b.chain == null) continue;
     if (!expiry || !natural(lot) || !lot || !Array.isArray(b.chain) || !b.chain.length || b.chain.length>250)
       fail('A chain needs one expiry, lot size and 1–250 strikes.');
@@ -303,6 +313,12 @@ export function sample() {
       side:(i+j)%5< (close>open?4:1)?'buy':'sell'}));
     frames.push({time,open,high:Math.max(open,close)+2+i%5,low:Math.min(open,close)-3-i%4,close,
       future:{price,oi:2650000+650*i+Math.round(4500*Math.cos(i/3)),bidSize:910+i,askSize:845},
+      sectors:['Bank','IT','Pharma','Auto','Metal','FMCG','Realty','Energy'].map((name,n)=>({
+        name,change:1.2*Math.sin(i/9+n)
+      })),
+      flows:{asOf:'2026-12-17',fii:-843.25,dii:1062.66},
+      news:i===4?[{kind:'calendar',title:'Example event · 11:00 economic release',source:'Demo calendar'}]:
+        i===20?[{kind:'news',title:'Example release · manufacturing survey published',source:'Demo wire'}]:[],
       vix:14.3+Math.cos(i/7),chain,prints});
   }
   return {day,expiry,lot:65,frames,synthetic:true};

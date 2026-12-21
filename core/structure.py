@@ -10,6 +10,10 @@ from . import feeds, nifty_data, quant
 IST = feeds.IST
 INDEX = "NSE:NIFTY 50"
 VIX = "NSE:INDIA VIX"
+SECTORS = {
+    "NSE:NIFTY " + name: name.title()
+    for name in ("BANK", "IT", "PHARMA", "AUTO", "METAL", "FMCG", "REALTY", "ENERGY")
+}
 
 
 def frame(bar, end):
@@ -72,6 +76,14 @@ def snapshot(quotes, pairs, future, now):
         )
     if fresh(quotes.get(VIX, {}), now):
         result["vix"] = quotes[VIX]["last_price"]
+    sectors = []
+    for key, name in SECTORS.items():
+        q = quotes.get(key, {})
+        previous = q.get("ohlc", {}).get("close")
+        if fresh(q, now) and previous and q.get("last_price"):
+            sectors.append(dict(name=name, change=100 * (q["last_price"] / previous - 1)))
+    if sectors:
+        result["sectors"] = sectors
     return result
 
 
@@ -107,7 +119,7 @@ def kite():
             (p for p in contracts if p["expiry"] == expiry),
             key=lambda p: abs(p["strike"] - bars[-1]["close"]),
         )[:21]
-        names = [INDEX, VIX] + (["NFO:" + future] if future else [])
+        names = [INDEX, VIX, *SECTORS] + (["NFO:" + future] if future else [])
         names += ["NFO:" + p[k] for p in pairs for k in ("ce", "pe")]
         quotes = feeds.kite_get("quote?" + urlencode({"i": names}, doseq=True))
         checked = datetime.now(IST)

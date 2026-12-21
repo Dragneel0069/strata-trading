@@ -54,3 +54,5 @@ check(rejects(x=>x.frames[0].chain.push(x.frames[0].chain[0])),'Reject duplicate
 check(rejects(x=>x.frames[0].chain[0].call.oi=-2),'Reject negative OI');
 check(rejects(x=>x.frames[0].chain[0].put.bid=1e6),'Reject crossed book');
 check(rejects(x=>x.expiry='2025-01-01'),'Reject expired chain');
+check(rejects(x=>x.frames[1].flows.asOf=x.day),'Reject same-day institutional totals');
+check(rejects(x=>x.frames[0].news=[{kind:'unknown'}]),'Reject malformed event');

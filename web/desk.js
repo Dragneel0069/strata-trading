@@ -48,6 +48,15 @@ function plot(frames,orders,chain) {
     const value=lo+i*range/4, at=y(value);
     svg+=`<path d="M57 ${at}H${w-5}" stroke="#e6ebef"/><text x="50" y="${at+4}" text-anchor="end">${whole(value)}</text>`;
   }
+  if (marks && chain) {
+    const peak=Math.max(1,...chain.rows.map(r=>r.call.oi+r.put.oi));
+    for(const r of chain.rows) {
+      if (r.strike<lo || r.strike>hi) continue;
+      const cw=(w-72)*.22*r.call.oi/peak, pw=(w-72)*.22*r.put.oi/peak;
+      svg+=`<rect x="${w-cw-4}" y="${y(r.strike)-4}" width="${cw}" height="4" fill="#d94657" opacity=".4"/>
+        <rect x="${w-pw-4}" y="${y(r.strike)}" width="${pw}" height="4" fill="#008568" opacity=".4"/>`;
+    }
+  }
   for(const v of levels)
     svg+=`<path d="M56 ${y(v)}H${w}" stroke="#9055bd" stroke-dasharray="5 4"/>`;
   for (const [name,col] of [['fast','#3568b9'],['slow','#c78931']]) {
@@ -134,12 +143,33 @@ function pressure(f,b) {
     empty('No classified futures trades. Import prints to calculate volume delta, large trades and point of control. Snapshots alone cannot show these.');
 }
 
+const escapeText = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function context(frames) {
+  const sectors=frames.at(-1).sectors;
+  $('sectors').innerHTML=sectors?.length?
+    '<div class="heat">'+[...sectors].sort((a,b)=>b.change-a.change).map(r=>
+      '<div class="'+tone(r.change)+'">'+escapeText(r.name)+' <b>'+fmt(r.change)+'%</b></div>').join('')+
+      '</div><p>Change from previous close · available indices</p>':
+    empty('No sector observations. Use Kite or include sector changes in a replay.');
+  const flows=frames.findLast(b=>b.flows)?.flows;
+  $('flows').innerHTML=flows?stats([['As of',flows.asOf],['FII net · ₹ Cr',fmt(flows.fii)],
+    ['DII net · ₹ Cr',fmt(flows.dii)],['Combined · ₹ Cr',fmt(flows.fii+flows.dii)]])+
+    '<p>Prior-session cash activity from the replay. It cannot identify the owner of a futures trade.</p>':
+    empty('No institutional data uploaded. Add prior-session FII and DII cash flows to a replay.');
+  const items=frames.flatMap(b=>(b.news||[]).map(n=>({ ...n, time:b.time }))).reverse();
+  $('news').innerHTML=items.length?'<div class="scroll">'+items.map(n=>
+    '<article><b>'+n.time+' · '+(n.kind==='news'?'News':'Calendar')+'</b><p>'+escapeText(n.title)+
+    '</p><small>'+escapeText(n.source)+'</small></article>').join('')+'</div>':
+    empty('No news or calendar events in this replay through the selected close.');
+}
+
 function render() {
   if(!data) return;
   const prefix=data.frames.slice(0,cursor+1), bar=prefix.at(-1);
   const frames=prefix.slice(), quotetime=hot()?live.observed.slice(11,19):null;
   if (quotetime) {
-    frames[cursor]={...bar,...live,close:live.spot};
+    // A missing live component must not inherit an older snapshot.
+    frames[cursor]={time:bar.time,...live,close:live.spot};
   }
   const last=frames.at(-1), rule=$('rule').value;
   const c=chainStats({...data,frames},cursor,+$('period').value,+$('rate').value/100);
@@ -159,7 +189,7 @@ function render() {
   $('at').textContent=bar.time+' IST · 5 min';
   const s=structure(prefix),cur=s.at(-1);
   const p=signal.position, held=p?instrument(p):'No position';
-  const info=stale?'Refresh for a recent completed candle.':signal.reason;
+  const info=stale?'Refresh for a recent completed candle':signal.reason;
   const pair=bar.chain?.find(r=>r.strike===p?.strike);
   const ref=pair&&data.expiry?data.expiry:'Unverified · indicative';
   $('decision').innerHTML='<h3 class="'+(display==='BUY'?'up':display==='SELL'?'down':'')+'">'+display+'</h3>'+
@@ -172,6 +202,7 @@ function render() {
   plot(prefix,signals,c);
   options(c,last);
   pressure(f,last);
+  context(frames);
   const events=signals.flatMap((a,i)=>a.event?[row([
     '<button class="link" data-i="'+i+'">'+a.time+'</button>','<b class="'+(a.action==='BUY'?'up':'down')+'">'+a.action+'</b>',
     instrument(a.position),fmt(a.close),fmt(a.quote),a.reason])]:[]).reverse();
@@ -341,7 +372,7 @@ async function scan(auto=false){
   }
 }
 $('source').onchange=()=>{
-  stop();data=null;live=null;$('desk').hidden=true;
+  stop();data=null;live=null;snapshots.clear();$('desk').hidden=true;
   $('fileBox').hidden=source()!=='file';
   $('dateBox').hidden=source()!=='archive';
   if(source()==='file'||isKite()) {

@@ -14,6 +14,7 @@ class TestStructure(unittest.TestCase):
         self.quotes = {
             desk.INDEX: dict(base, last_price=25660),
             desk.VIX: dict(base, last_price=13.5),
+            "NSE:NIFTY BANK": dict(base, last_price=101, ohlc={"close": 100}),
             "NFO:CE": dict(base, depth={"buy": [{"price": 100}], "sell": [{"price": 101}]}),
             "NFO:PE": dict(base),
             "NFO:FUT": dict(base, last_price=25670),
@@ -56,6 +57,8 @@ class TestStructure(unittest.TestCase):
         self.assertIsNone(s["chain"][0]["put"]["bid"])
         self.assertEqual(s["future"]["price"], 25670)
         self.assertEqual(s["vix"], 13.5)
+        self.assertEqual(s["sectors"][0]["name"], "Bank")
+        self.assertAlmostEqual(s["sectors"][0]["change"], 1)
 
     def test_missing_or_stale(self):
         self.quotes["NFO:FUT"]["timestamp"] = (self.now - timedelta(minutes=1)).isoformat()

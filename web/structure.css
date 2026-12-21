@@ -91,3 +91,11 @@
  .desk .settings label:has(#rule),#fileBox {grid-column:1/-1}
  .desk .settings select {font-size:12px; padding:0 4px}
 }
+
+.heat {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:14px 0}
+.heat div {display:flex; justify-content:space-between; flex-wrap:wrap; padding:8px; font-size:12px; overflow-wrap:anywhere; background:#f5f7fa; border-radius:6px}
+.heat .up {background:#e5f7f1}
+.heat .down {background:#fff0f3}
+#news article {padding:10px 5px; font-size:12px; overflow-wrap:anywhere; border-bottom:var(--border)}
+#news article p {font-size:13px; color:var(--ink); margin:4px 0}
+#news small {color:var(--muted)}

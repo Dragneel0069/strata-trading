@@ -75,7 +75,7 @@
                 </select>
               </div>
             </div>
-            <div class="legend"><span>EMA 5</span><span>EMA 13</span><span>▲ Buy</span><span>▼ Sell</span><span>OI levels</span></div>
+            <div class="legend"><span>EMA 5</span><span>EMA 13</span><span>▲ Buy</span><span>▼ Sell</span><span>OI levels</span><span>CE / PE profile</span></div>
             <div id="plot" tabindex="0" aria-label="Candles. Use the replay controls to inspect each bar."></div>
             <div id="readout"></div>
             <div class="replay">
@@ -102,6 +102,11 @@
           <section class="box"><h2>Futures pressure</h2><div id="pressure"></div></section>
           <section class="box"><h2>Trade clusters</h2><div id="tape"></div></section>
         </div>
+        <div class="panels">
+          <section class="box"><h2>Sector moves</h2><div id="sectors"></div></section>
+          <section class="box"><h2>Institutional flows</h2><div id="flows"></div></section>
+          <section class="box"><h2>News &amp; calendar</h2><div id="news"></div></section>
+        </div>
         <section class="box">
           <div class="deskRow"><h2>Session notes</h2>
             <select id="topic" aria-label="Explain metric"><option value="signal">Why this signal?</option>
@@ -123,6 +128,9 @@
         <h3>Signals and structure</h3>
         <p>The signal timeframe stays at five minutes. EMA uses the sign of the 5 versus 13 EMA difference after warm-up. Breaks require a close through a confirmed swing. A swing requires three bars on each side and appears only upon confirmation. BOS indicates a break of structure and CHoCH a reversal of structure. A sweep is a wick past a level with a close back inside. FVG marks a three-bar price gap.</p>
         <p>The combined rule requires matching EMA and structure direction, a matching change in futures price and rising futures OI. An opposite vote closes the existing long call or put before any re-entry. The desk exits at 15:15. It models signals and reference quotes, without execution, P&amp;L or stops.</p>
+        <h3>Market context</h3>
+        <p>Horizontal bars along the right edge show call OI in red and put OI in green. Dashed lines mark the largest concentrations on each side. At larger chart intervals the last candle can precede the separate five-minute signal and chain snapshot.</p>
+        <p>Sector moves use available quotes relative to the previous close. Prior FII and DII net flows, news and calendar events are optional replay inputs. Place each announcement on its first known candle. These panels never vote on a trade.</p>
         <h3>Scope and model risk</h3>
         <p>Walls are the largest call OI at or above spot and put OI at or below spot. PCR divides puts by calls. Max pain minimizes total intrinsic payout across loaded strikes. These are window estimates. Changes use strikes common to both timestamps. OI alone does not reveal buyer intent.</p>
         <p>European Black–Scholes with zero dividends, calendar time to 15:30 IST on expiry and the selected continuous annual rate. Uses supplied IV or solves from the bid/ask midpoint or supplied price. Expected move is spot × ATM IV × √years. Skew is nearest OTM put IV minus nearest OTM call IV. Greeks are per unit. Vega is per volatility point.</p>
