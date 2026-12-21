@@ -1290,7 +1290,7 @@ def structure():
     goto("/structure", "#history button")
     check("#stamp", "Generated demo")
     check("#decision", "15:15")
-    check("#metrics", "PCR")
+    check("#summaryStats", "PCR")
     check("#gamma", "Modeled GEX")
     check("#pressure", "Depth imbalance")
     assert q("#chain tbody tr").count() == 17

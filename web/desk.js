@@ -21,7 +21,7 @@ const source=()=>$('source').value;
 const isKite=()=>source()==='kite';
 const blank='No option chain at this time. Use the generated demo, a recorded session or Zerodha Kite.';
 let data=null, cursor=0, timer=null, watch=null, audio=null, loading=false;
-let live=null, signalAge=0, observedAt=0, snapshots=new Map(), clickedTime='', lastAlert='';
+let live=null, signalAge=0, observedAt=0, snapshots=new Map(), lastAlert='';
 const current=()=>data && cursor===data.frames.length-1;
 const age=()=>signalAge+(performance.now()-observedAt)/1000;
 const expired=()=>isKite()&&current()&&age()>=300;
@@ -101,7 +101,7 @@ function options(c, frame) {
     ],r===c.atm?'atm':'')));
   const atm=$('chain').querySelector('.atm'), sc=$('chain').querySelector('.scroll');
   if (atm && sc) {
-    sc.scrollTop=atm.offsetTop-sc.offsetTop-sc.clientHeight/2;
+    sc.scrollTop=atm.offsetTop-sc.clientHeight/2;
     sc.scrollLeft=Math.max(0,(sc.scrollWidth-sc.clientWidth)/2);
   }
   $('movers').innerHTML='<p><b>Largest OI changes</b> · '+(c.movers.slice(0,4).map(m=>
@@ -153,7 +153,7 @@ function render() {
   $('stamp').textContent=state+' · '+data.day+' · '+bar.time+' IST';
   $('sync').textContent=(watch?'Watching every 20s · '+(audio?.state==='running'?'Sound on':'Sound unavailable')+' · ':'')+
     (quotetime?'Chain as of '+quotetime+' IST':liveMode?'Snapshot expired · refresh':'Only data through this candle');
-  $('metrics').innerHTML=[['NIFTY 50',fmt(last.close)],['India VIX',fmt(last.vix)],['PCR',fmt(c?.pcr)],
+  $('summaryStats').innerHTML=[['NIFTY 50',fmt(last.close)],['India VIX',fmt(last.vix)],['PCR',fmt(c?.pcr)],
     ['Put wall',whole(c?.putWall)],['Call wall',whole(c?.callWall)],['Max pain',whole(c?.pain)]]
     .map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
   $('at').textContent=bar.time+' IST · 5 min';

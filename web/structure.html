@@ -31,7 +31,7 @@
       </div>
     </header>
     <main class="shell desk">
-      <div class="line head">
+      <div class="deskRow head">
         <div><h1>NIFTY F&amp;O desk</h1><p>Five-minute signals · All times IST · No orders placed</p></div>
         <div class="buttons">
           <button id="save" class="secondary">Save replay</button>
@@ -62,11 +62,11 @@
       </section>
       <p id="note" role="status" aria-live="polite">Loading…</p>
       <div id="desk" hidden>
-        <div class="line context"><span id="stamp"></span><span id="sync"></span></div>
-        <section id="metrics" class="stats" aria-label="Session metrics"></section>
+        <div class="deskRow context"><span id="stamp"></span><span id="sync"></span></div>
+        <section id="summaryStats" class="stats" aria-label="Session metrics"></section>
         <div class="two">
           <section class="box market">
-            <div class="line"><h2>Price &amp; structure</h2>
+            <div class="deskRow"><h2>Price &amp; structure</h2>
               <div class="buttons">
                 <label class="toggle"><input id="overlay" type="checkbox" checked> Structure</label>
                 <select id="tf" aria-label="Chart timeframe">
@@ -87,13 +87,13 @@
             </div>
           </section>
           <section class="box decision">
-            <div class="line"><h2>Signal</h2><span id="at"></span></div>
+            <div class="deskRow"><h2>Signal</h2><span id="at"></span></div>
             <div id="decision"></div>
-            <p class="small">Reference prices only. Check the exact contract and spread. The simulated position resets each session.</p>
+            <p class="deskCaption">Reference prices only. Check the exact contract and spread. The simulated position resets each session.</p>
           </section>
         </div>
         <section class="box" id="options">
-          <div class="line"><h2>Option chain</h2><span id="scope"></span></div>
+          <div class="deskRow"><h2>Option chain</h2><span id="scope"></span></div>
           <div id="chain"></div>
           <div id="movers"></div>
         </section>
@@ -103,7 +103,7 @@
           <section class="box"><h2>Trade clusters</h2><div id="tape"></div></section>
         </div>
         <section class="box">
-          <div class="line"><h2>Session notes</h2>
+          <div class="deskRow"><h2>Session notes</h2>
             <select id="topic" aria-label="Explain metric"><option value="signal">Why this signal?</option>
               <option value="levels">Where is OI building?</option><option value="gamma">What does gamma imply?</option>
               <option value="flow">Do futures agree?</option></select>

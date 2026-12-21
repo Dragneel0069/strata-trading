@@ -20,7 +20,7 @@ jobs:
           node-version: '22'
       - run: node --experimental-default-type=module qa/structure.mjs
       - run: python -m pip install -r requirements.txt playwright
-      - run: python -m unittest discover -s tests -p test_structure.py -v
+      - run: python -m unittest discover -s tests -v
       - run: python -m playwright install chromium
       - name: Test customer controls in Chromium
         run: |

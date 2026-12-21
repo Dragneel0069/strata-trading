@@ -1,10 +1,10 @@
-.desk {padding:26px 0 55px; display:grid; gap:16px}
+.desk {padding:26px 0 55px; display:grid; grid-template-columns:minmax(0,1fr); gap:16px}
 .desk, .desk * {min-width:0}
-.desk p,.small,.context,#scope,#at {font-size:12px; color:#5c6879}
+.desk p,.deskCaption,.context,#scope,#at {font-size:12px; color:#5c6879}
 .desk h1 {margin-bottom:5px}
-.desk .line,.buttons,.legend,.replay {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
-.desk .line {justify-content:space-between}
-#desk {display:grid; gap:16px}
+.desk .deskRow,.buttons,.legend,.replay {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
+.desk .deskRow {justify-content:space-between}
+#desk {display:grid; grid-template-columns:minmax(0,1fr); gap:16px}
 .box,.stats {background:white; border:var(--border); border-radius:14px; box-shadow:0 2px 4px #1e324003}
 .box {padding:19px 20px}
 .desk .settings {display:flex; flex-wrap:wrap; gap:14px; align-items:end}
@@ -24,7 +24,7 @@
 .stats {display:grid; grid-template-columns:repeat(6,1fr); overflow:hidden}
 .stats div {padding:14px 17px; border-right:1px solid #ecf0f4}
 .stats span, .stats strong {display:block}
-.stats span,.line>span,.legend,.small,#readout {font-size:12px; color:#606f81}
+.stats span,.deskRow>span,.legend,.deskCaption,#readout {font-size:12px; color:#606f81}
 .stats strong {margin-top:3px; font-size:20px; letter-spacing:-.035em}
 .two,.panels {display:grid; gap:16px; grid-template-columns:minmax(0,2.1fr) minmax(295px,1fr)}
 .panels {grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -43,7 +43,7 @@
 .replay .secondary {padding:0 10px; height:31px}
 .desk .link {color:#00765e; font-weight:600; font-size:13px}
 .decision {display:flex; flex-direction:column}
-.decision .small {margin-top:auto}
+.decision .deskCaption {margin-top:auto}
 #decision h3 {font-size:30px; letter-spacing:-.04em; margin:14px 0 0}
 #decision strong {font-size:17px}
 #decision p {padding:4px 0 12px}
@@ -51,7 +51,7 @@
 .desk dl div {display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-top:1px solid #edf0f4}
 .desk dt {color:#5e6b7e}
 .desk dd {font-weight:580; margin:0; text-align:right; overflow-wrap:anywhere}
-.desk .scroll {overflow:auto; max-height:355px; margin:12px -4px 0}
+.desk .scroll {position:relative;overflow:auto; max-height:355px; margin:12px -4px 0}
 .desk table {width:100%; border-collapse:separate; border-spacing:0; font-size:12px; white-space:nowrap}
 .desk table :is(td,th) {padding:9px; border-bottom:1px solid #eef1f4; text-align:right; height:auto; color:inherit; font-size:12px}
 .desk table :is(td,th):first-child {text-align:left}
