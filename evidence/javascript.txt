@@ -1,0 +1,35 @@
+PASS 450 replay prefixes, buyer 40625 seller 23595 unknown 4875 delta 17030 POC 25630 large 5 closed alerts 13
+PASS quotes, depth replacement, missing size, gap, print threshold, ordering and duplicate checks
+PASS European call benchmark
+PASS Separate call and put walls
+PASS PCR, matched chain and max pain
+PASS Signed GEX and flip search
+PASS IV inversion using midpoint
+PASS Unknown IV disables aggregate exposure
+PASS No invented prior snapshot
+PASS Only completed aggregates
+PASS Pivot not visible before confirmation
+PASS Swing published three candles later
+PASS ema · 10 signal events
+PASS ema · closes the original long option
+PASS ema · all 72 prefixes match
+PASS ema · flat at 15:15
+PASS break · 6 signal events
+PASS break · closes the original long option
+PASS break · all 72 prefixes match
+PASS break · flat at 15:15
+PASS flow · 4 signal events
+PASS flow · closes the original long option
+PASS flow · all 72 prefixes match
+PASS flow · flat at 15:15
+PASS EMA entry and clock exit
+PASS No derivatives invented from OHLC
+PASS POC, classified delta and unknown trades
+PASS Missing tape is unavailable
+PASS Reject a missing candle
+PASS Reject duplicate strikes
+PASS Reject negative OI
+PASS Reject crossed book
+PASS Reject expired chain
+PASS Reject same-day institutional totals
+PASS Reject malformed event

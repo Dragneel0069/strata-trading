@@ -1,0 +1,23 @@
+Action,Control,Observed output
+open,/flow,Strata · Order flow
+select,#venue,kraken
+select,#symbol,BTC/USD
+click,#start,Start recording
+result,#status,Recording #2 · Receiving · Recording continues after closing the tab.
+result,#title,Kraken spot · BTC/USD · #2
+result,#quality,2026-12-21 13:05:19 – 2026-12-21 13:12:09 IST · events 1–501 of 501 · 0 gaps >60s · 0 retries · last event 7s ago · last trade 8s ago
+result,#overview,"Buyer volume 1.17953762 Seller volume 5.65841398 Volume delta -4.47887636 Depth imbalance -18.4% Point of control 46,025 Large prints 51"
+result,#bookNote,13:12:17 · Spread 0.1 · 2 books
+result,#quality,2026-12-21 13:05:19 – 2026-12-21 13:12:17 IST · events 1–506 of 506 · 0 gaps >60s · 0 retries · last event 2s ago · last trade 8s ago
+result,#overview,"Buyer volume 1.18196087 Seller volume 5.7281144 Volume delta -4.54615353 Depth imbalance -15.6% Point of control 46,025 Large prints 52"
+capture,kraken-tape.jpg,
+result,#status,Recording #2 · Receiving · Recording continues after closing the tab.
+click,#stop,Stop
+result,#status,Stopped · Recordings are stored on this computer.
+result,#status,Stopped · Recordings are stored on this computer.
+select,#library,2
+result,#title,Kraken spot · BTC/USD · #2
+result,#quality,2026-12-21 13:05:19 – 2026-12-21 13:12:17 IST · events 1–506 of 506 · 0 gaps >60s · 0 retries · replay
+result,#overview,"Buyer volume 1.18196087 Seller volume 5.7281144 Volume delta -4.54615353 Depth imbalance -15.6% Point of control 46,025 Large prints 52"
+capture,kraken-stopped.jpg,
+PASS,live_tape,

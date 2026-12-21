@@ -1,0 +1,110 @@
+Action,Control,Observed output
+open,/structure,Strata · NIFTY F&O desk
+result,#stamp,Generated demo · simulated data · 2026-12-18 · 15:15 IST
+result,#decision,"SELL NIFTY 25,700 CE 15:15 session exit Index close 25,802.00 EMA 5 / 13 25,799.67 / 25,767.32 Structure Bullish Option expiry 2026-12-22 Entry ask / exit bid 224.36 Model after close Flat Exit by 15:15 IST"
+result,#summaryStats,"NIFTY 50 25,802.00 India VIX 13.55 PCR 1.05 Put wall 25,600 Call wall 25,850 Max pain 25,700"
+result,#gamma,"Modeled GEX · ₹ Cr 191.41 Cr Regime Positive Nearest flip 25,687.39 Largest |GEX| strike 25,600 ATM IV 15.2% OTM skew · put − call 1.2% Move to expiry ±411.10 pts ATM Δ · CE / PE 0.522 / -0.479 Γ · CE / PE 0.00101 / 0.00093 Θ / day · CE / PE -21.80 / -19.17 Vega · CE / PE 10.77 / 10.77 Modeled using the loaded strikes. Dealer positions are unknown."
+result,#pressure,"Futures 25,813.00 Basis vs spot 11.00 Since 09:20 IST Long buildup Price change 159.00 Open interest 26,96,620 OI change +42,120 Spot vs futures Confirming Depth imbalance 7.4% Distance to POC 98.00 Changes use the first observed futures quote in this session."
+result,#sectors,Bank 1.20% Realty 1.16% Energy 0.88% IT 0.61% FMCG 0.38% Pharma -0.54% Metal -0.75% Auto -1.19% Change from previous close · available indices
+result,#flows,"As of 2026-12-17 FII net · ₹ Cr -843.25 DII net · ₹ Cr 1,062.66 Combined · ₹ Cr 219.41 Prior-session cash activity from the replay. It cannot identify the owner of a futures trade."
+result,#news,11:00 · News Example release · manufacturing survey published Demo wire 09:40 · Calendar Example event · 11:00 economic release Demo calendar
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+capture,structure-demo.jpg,
+capture,structure-mobile.jpg,
+click,#prev,Previous candle
+result,#clock,15:10
+click,#next,Next candle
+result,#clock,15:15
+click,#play,Play
+click,#play,Pause
+click,#end,Latest
+click,#overlay,overlay
+click,#overlay,overlay
+select,#tf,15
+result,#readout,"12:15 IST · O 25,707.00 H 25,715.00 L 25,703.00 C 25,713.00 · Low / FVG ↑"
+select,#tf,30
+result,#readout,"12:15 IST · O 25,664.00 H 25,715.00 L 25,659.00 C 25,713.00 · FVG ↑"
+select,#tf,60
+result,#readout,"12:15 IST · O 25,622.00 H 25,715.00 L 25,599.00 C 25,713.00"
+select,#tf,5
+result,#readout,"12:05 IST · O 25,707.00 H 25,713.00 L 25,703.00 C 25,708.00"
+select,#period,10
+result,#scope,2026-12-22 expiry · 17 strikes · 17 matched over 10m
+select,#period,15
+result,#scope,2026-12-22 expiry · 17 strikes · 17 matched over 15m
+select,#period,30
+result,#scope,2026-12-22 expiry · 17 strikes · 17 matched over 30m
+select,#period,60
+result,#scope,2026-12-22 expiry · 17 strikes · 17 matched over 60m
+select,#period,5
+result,#scope,2026-12-22 expiry · 17 strikes · 17 matched over 5m
+select,#topic,levels
+result,#explain,"Over 5 minutes, matched call OI changed by -53,430 units and put OI by +28,795. Position growth alone cannot distinguish buying from writing."
+select,#topic,gamma
+result,#explain,Positive exposure may dampen moves. The sign assumes long calls and short puts. Actual dealer positions are unknown.
+select,#topic,flow
+result,#explain,Since 09:20 the futures price moved 159.00 points. Spot and futures moved in the same direction. Long buildup.
+select,#topic,signal
+result,#explain,15:15 session exit. Close the same long option. SELL never opens a short option. Signals use completed five-minute candles. The chart interval and OI display do not change the rule.
+select,#rule,flow
+verified,flow,4
+select,#rule,break
+verified,break,6
+select,#rule,ema
+verified,ema,10
+click,#events button,14:55
+click,#end,Latest
+click,#history button,10:20
+result,#clock,10:20
+result,#decision,"BUY NIFTY 25,700 CE EMA 5 / 13 Index close 25,717.00 EMA 5 / 13 25,711.66 / 25,693.77 Structure Bullish Option expiry 2026-12-22 Entry ask / exit bid 179.34 Model after close NIFTY 25,700 CE Exit by 15:15 IST"
+click,#csv,Signals CSV
+download,signals-2026-12-18.csv,1 rows 11 columns
+click,#end,Latest
+click,#csv,Signals CSV
+download,signals-2026-12-18.csv,10 rows 11 columns
+click,#save,Save replay
+select,#source,file
+result,#note,"Generated example · prices, trades and signals are simulated."
+result,#note,Invalid session date or expired series.
+select,#source,archive
+result,#stamp,Archive · index only · 2026-12-18 · 15:15 IST
+result,#chain,"No option chain at this time. Use the generated demo, a recorded session or Zerodha Kite."
+result,#decision,"SELL NIFTY 25,750 CE 15:15 session exit Index close 25,798.35 EMA 5 / 13 25,787.86 / 25,778.30 Structure Bullish Option expiry Unverified · indicative Entry ask / exit bid — Model after close Flat Exit by 15:15 IST"
+click,#csv,Signals CSV
+download,signals-2026-12-18.csv,14 rows 11 columns
+verified,Archive 10:20,BUY CE 25650 25659.75
+verified,Archive 12:00,SELL CE 25650 25706.8
+verified,Archive 12:05,BUY PE 25700 25723.85
+verified,Archive 12:25,SELL PE 25700 25740.25
+capture,structure-archive.jpg,
+select,#day,2026-12-17
+select,#source,kite
+click,#scan,Refresh
+result,#note,Zerodha is offline. Configure Kite on your local server or use replay.
+click,#scan,Refresh
+result,#stamp,Kite · closed candles · 2026-12-18 · 10:20 IST
+verified,Kite watch input,Synthetic quote fixture
+click,#watch,Watch with sound
+result,#sync,Watching every 20s · Sound on · Chain as of 10:20:20 IST
+result,#clock,10:35
+verified,Fixture tones at 10:35,[390]
+result,#clock,10:35
+verified,Fixture tones at 10:35,[390]
+result,#clock,10:40
+verified,Fixture tones at 10:40,"[390, 680]"
+result,#clock,11:45
+verified,Fixture tones at 11:45,"[390, 680]"
+click,#watch,Stop watching
+result,#watch,Watch with sound
+click,#method summary,"Calculation guide, data requirements and limitations"
+result,#method,"Calculation guide, data requirements and limitations Replay and monitoring Generated demo uses invented prices, OI and prints. Archive uses recorded NIFTY 50 candles only. Load a saved JSON session for point-in-time derivatives. Export includes only closed bars through the slider. Live quotes stay separate until a five-minute candle closes. Only a snapshot observed in its last minute can be attached. Earlier missed snapshots remain missing. Watch polls Kite every 20 seconds while this page is open. A chime is available for a new signal observed within one minute of close. No initial or replay alerts. Browsers may throttle background tabs. Sessions cover 09:15–15:15 IST. Keep broker exits independent. Signals and structure The signal timeframe stays at five minutes. EMA uses the sign of the 5 versus 13 EMA difference after warm-up. Breaks require a close through a confirmed swing. A swing requires three bars on each side and appears only upon confirmation. BOS indicates a break of structure and CHoCH a reversal of structure. A sweep is a wick past a level with a close back inside. FVG marks a three-bar price gap. The combined rule requires matching EMA and structure direction, a matching change in futures price and rising futures OI. An opposite vote closes the existing long call or put before any re-entry. The desk exits at 15:15. It models signals and reference quotes, without execution, P&L or stops. Market context Horizontal bars along the right edge show call OI in red and put OI in green. Dashed lines mark the largest concentrations on each side. At larger chart intervals the last candle can precede the separate five-minute signal and chain snapshot. Sector moves use available quotes relative to the previous close. Prior FII and DII net flows, news and calendar events are optional replay inputs. Place each announcement on its first known candle. These panels never vote on a trade. Scope and model risk Walls are the largest call OI at or above spot and put OI at or below spot. PCR divides puts by calls. Max pain minimizes total intrinsic payout across loaded strikes. These are window estimates. Changes use strikes common to both timestamps. OI alone does not reveal buyer intent. European Black–Scholes with zero dividends, calendar time to 15:30 IST on expiry and the selected continuous annual rate. Uses supplied IV or solves from the bid/ask midpoint or supplied price. Expected move is spot × ATM IV × √years. Skew is nearest OTM put IV minus nearest OTM call IV. Greeks are per unit. Vega is per volatility point. GEX assumes positive call and negative put exposure, in rupees per 1% spot move using OI in underlying units. Actual dealer inventory is unknown. The nearest modeled sign crossing is searched within ±5% at fixed IV. Incomplete IV disables aggregate GEX. A flip outside the loaded strikes is extrapolation. Trade clusters need classified futures prints. POC is the most active five-point price bucket. Large prints are at least three times the observed mean size, grouped into ten-point bands. Depth imbalance uses displayed bid and ask quantities. No participant identities are inferred."
+select,#source,sample
+result,#note,"Generated example · prices, trades and signals are simulated."
+click,#plot svg,NIFTY 5-minute candles
+click,#end,Latest
+PASS,structure,

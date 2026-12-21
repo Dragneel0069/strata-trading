@@ -1,0 +1,168 @@
+Action,Control,Observed output
+open,/kraken,Kraken replay · Strata
+click,#edit,Set up backtest
+input,#from,2026-08-06
+input,#through,2026-12-19
+click,#submit,Run backtest
+response,/api/kraken,200
+result,#metrics,Net profit −$252.92 Win rate 41.05% Max daily drawdown 3.91% Closed trades 95 Unpriced signals 0
+click,#restart,Restart at the opening bar
+result,#position,Position Flat Taker buys 0.015 oz Taker sells 0 oz Volume delta 0.015 oz
+click,#step,Advance one candle
+select,#speed,220
+click,#play,Play
+click,#play,Pause
+click,#jump,Signal
+result,#explain,2 of 3 voted bearish on the 10:15 bar. It closed at 10:20 IST. Entry is scheduled for the next bar.
+click,#entry,Entry
+result,#position,"Direction Short · 1 oz Entry · 10:20 $3670.59 Planned exit 15:15 IST Open P&L¹ −$1.14 ¹ Marked at the last close, including entry slippage. Fees, exit slippage and funding are applied at exit."
+click,#endbar,Exit
+result,#position,Direction Short · 1 oz Entry · 10:20 $3670.59 Exit · 15:15 $3652.21 Fees + slippage $4.39 Funding cost −$0.11 Net P&L $14.84 No trades in at least one fill window. Mark prices are indicative.
+capture,kraken.jpg,
+click,#earlier,Previous session
+click,#later,Next session
+click,#help,About the Kraken replay
+click,#method [data-close],Close method
+click,#assumptions,Method
+click,#method [data-close],Close method
+click,#rules,Edit rules
+click,#setup [data-close],Close setup
+click,#edit,Set up backtest
+click,"[data-del=""2""]",Remove signal 3
+click,#add,＋ Add signal
+click,"[data-del=""1""]",Remove signal 2
+click,#add,＋ Add signal
+click,"[data-del=""0""]",Remove signal 1
+click,#add,＋ Add signal
+select,#preset,flow
+click,#add,＋ Add signal
+select,#rule1,nr7
+select,#required,2
+click,#weekends,weekends
+click,#weekends,weekends
+click,#setup [data-close],Close setup
+click,#edit,Set up backtest
+select,#model,print
+click,#submit,Run backtest
+response,/api/kraken,200
+result,#metrics,Net profit −$14.57 Win rate 43.90% Max daily drawdown 1.26% Closed trades 41 Unpriced signals 54
+click,#csv,Trade log
+download,Kraken-XAU-2026-08-06-2026-12-19.csv,96 rows 25 columns
+click,#next,Next
+click,#previous,Previous
+click,#rows button,18 Dec 2026
+click,#rows button,17 Dec 2026
+click,#rows button,16 Dec 2026
+click,#rows button,15 Dec 2026
+click,#rows button,14 Dec 2026
+click,#rows button,11 Dec 2026
+click,#rows button,10 Dec 2026
+click,#rows button,9 Dec 2026
+click,#next,Next
+click,#rows button,8 Dec 2026
+click,#rows button,7 Dec 2026
+click,#rows button,4 Dec 2026
+click,#rows button,3 Dec 2026
+click,#rows button,2 Dec 2026
+click,#rows button,1 Dec 2026
+click,#rows button,30 Nov 2026
+click,#rows button,27 Nov 2026
+click,#next,Next
+click,#rows button,26 Nov 2026
+click,#rows button,25 Nov 2026
+click,#rows button,24 Nov 2026
+click,#rows button,23 Nov 2026
+click,#rows button,20 Nov 2026
+click,#rows button,19 Nov 2026
+click,#rows button,18 Nov 2026
+click,#rows button,17 Nov 2026
+click,#next,Next
+click,#rows button,16 Nov 2026
+click,#rows button,13 Nov 2026
+click,#rows button,12 Nov 2026
+click,#rows button,11 Nov 2026
+click,#rows button,10 Nov 2026
+click,#rows button,9 Nov 2026
+click,#rows button,6 Nov 2026
+click,#rows button,5 Nov 2026
+click,#next,Next
+click,#rows button,4 Nov 2026
+click,#rows button,3 Nov 2026
+click,#rows button,2 Nov 2026
+click,#rows button,29 Oct 2026
+click,#rows button,28 Oct 2026
+click,#rows button,27 Oct 2026
+click,#rows button,26 Oct 2026
+click,#rows button,23 Oct 2026
+click,#next,Next
+click,#rows button,22 Oct 2026
+click,#rows button,21 Oct 2026
+click,#rows button,20 Oct 2026
+click,#rows button,19 Oct 2026
+click,#rows button,16 Oct 2026
+click,#rows button,15 Oct 2026
+click,#rows button,14 Oct 2026
+click,#rows button,13 Oct 2026
+click,#next,Next
+click,#rows button,12 Oct 2026
+click,#rows button,9 Oct 2026
+click,#rows button,8 Oct 2026
+click,#rows button,7 Oct 2026
+click,#rows button,6 Oct 2026
+click,#rows button,5 Oct 2026
+click,#rows button,2 Oct 2026
+click,#rows button,1 Oct 2026
+click,#next,Next
+click,#rows button,30 Sept 2026
+click,#rows button,29 Sept 2026
+click,#rows button,28 Sept 2026
+click,#rows button,25 Sept 2026
+click,#rows button,24 Sept 2026
+click,#rows button,23 Sept 2026
+click,#rows button,22 Sept 2026
+click,#rows button,21 Sept 2026
+click,#next,Next
+click,#rows button,18 Sept 2026
+click,#rows button,17 Sept 2026
+click,#rows button,16 Sept 2026
+click,#rows button,15 Sept 2026
+click,#rows button,14 Sept 2026
+click,#rows button,11 Sept 2026
+click,#rows button,10 Sept 2026
+click,#rows button,9 Sept 2026
+click,#next,Next
+click,#rows button,8 Sept 2026
+click,#rows button,7 Sept 2026
+click,#rows button,4 Sept 2026
+click,#rows button,3 Sept 2026
+click,#rows button,2 Sept 2026
+click,#rows button,1 Sept 2026
+click,#rows button,31 Aug 2026
+click,#rows button,28 Aug 2026
+click,#next,Next
+click,#rows button,27 Aug 2026
+click,#rows button,26 Aug 2026
+click,#rows button,25 Aug 2026
+click,#rows button,24 Aug 2026
+click,#rows button,21 Aug 2026
+click,#rows button,20 Aug 2026
+click,#rows button,19 Aug 2026
+click,#rows button,18 Aug 2026
+click,#next,Next
+click,#rows button,17 Aug 2026
+click,#rows button,14 Aug 2026
+click,#rows button,13 Aug 2026
+click,#rows button,12 Aug 2026
+click,#rows button,11 Aug 2026
+click,#rows button,10 Aug 2026
+click,#rows button,7 Aug 2026
+click,#rows button,6 Aug 2026
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+click,#sync,Refresh data
+result,#notice,Checked 1 complete session(s) with Kraken.
+PASS,kraken,

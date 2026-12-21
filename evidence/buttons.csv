@@ -1,0 +1,159 @@
+HTML page,Source line,Selector,Observed label,Click log,CSV record,Result
+index.html,28,header [data-open=help],Help and broker setup,imports.csv,3,PASS
+index.html,54,#compare,Compare strategies,backtest.csv,64,PASS
+index.html,57,[data-open=history],Run history,backtest.csv,62,PASS
+index.html,65,#defaults,Reset configuration,backtest.csv,59,PASS
+index.html,72,#collapse,Edit,backtest.csv,110,PASS
+index.html,80,[data-market=NIFTY],NIFTY,imports.csv,24,PASS
+index.html,81,[data-market=NSE],NSE,imports.csv,44,PASS
+index.html,82,[data-market=Crypto],Crypto,imports.csv,34,PASS
+index.html,83,[data-market=Forex],Forex,public.csv,21,PASS
+index.html,95,#upload,Choose CSV,imports.csv,28,PASS
+index.html,98,#setup [data-open=csvHelp],CSV format & examples,imports.csv,26,PASS
+index.html,155,[data-open=strategies],Strategy guide,imports.csv,19,PASS
+index.html,189,#submit,Run backtest,backtest.csv,56,PASS
+index.html,197,#undoSettings,Restore settings,backtest.csv,61,PASS
+index.html,205,[data-chart=equity],Equity,backtest.csv,25,PASS
+index.html,206,[data-chart=dd],Drawdown,backtest.csv,18,PASS
+index.html,206,[data-chart=price],Index,backtest.csv,20,PASS
+index.html,222,[data-table=trades],Trade log 4,backtest.csv,34,PASS
+index.html,224,[data-table=events],Order log,backtest.csv,26,PASS
+index.html,225,[data-table=stats],Summary,backtest.csv,30,PASS
+index.html,227,#export,Export CSV,backtest.csv,28,PASS
+index.html,238,footer [data-open=help],Data & assumptions,imports.csv,10,PASS
+index.html,245,#closeDialog,Close,backtest.csv,8,PASS
+kraken.html,31,#help,About the Kraken replay,kraken.csv,24,PASS
+kraken.html,57,#sync,Refresh data,kraken.csv,166,PASS
+kraken.html,58,#edit,Set up backtest,kraken.csv,3,PASS
+kraken.html,77,#earlier,Previous session,kraken.csv,22,PASS
+kraken.html,81,#later,Next session,kraken.csv,23,PASS
+kraken.html,112,#play,Play,kraken.csv,13,PASS
+kraken.html,113,#restart,Restart at the opening bar,kraken.csv,9,PASS
+kraken.html,121,#step,Advance one candle,kraken.csv,11,PASS
+kraken.html,139,#jump,Signal,kraken.csv,15,PASS
+kraken.html,140,#entry,Entry,kraken.csv,17,PASS
+kraken.html,141,#endbar,Exit,kraken.csv,19,PASS
+kraken.html,149,#rules,Edit rules,kraken.csv,28,PASS
+kraken.html,171,#assumptions,Method,kraken.csv,26,PASS
+kraken.html,172,#csv,Trade log,kraken.csv,49,PASS
+kraken.html,197,#previous,Previous,kraken.csv,52,PASS
+kraken.html,198,#next,Next,kraken.csv,51,PASS
+kraken.html,214,#setup [data-close],Close setup,kraken.csv,29,PASS
+kraken.html,223,#add,＋ Add signal,kraken.csv,32,PASS
+kraken.html,260,#submit,Run backtest,kraken.csv,6,PASS
+kraken.html,266,#method [data-close],Close method,kraken.csv,25,PASS
+monitor.html,29,#help,Monitor guide,monitor.csv,4,PASS
+monitor.html,50,#viewPaper,Paper replay,monitor.csv,67,PASS
+monitor.html,53,#viewLedger,Broker ledger,monitor.csv,60,PASS
+monitor.html,54,#viewDrill,Recovery drill,recovery.csv,3,PASS
+monitor.html,75,#import,Import plan JSON,monitor.csv,86,PASS
+monitor.html,103,#loadPlan,Load session,monitor.csv,21,PASS
+monitor.html,131,#play,Play,monitor.csv,9,PASS
+monitor.html,132,#step,Step 5m,monitor.csv,7,PASS
+monitor.html,133,#event,Next event,monitor.csv,12,PASS
+monitor.html,134,#finish,Finish,monitor.csv,19,PASS
+monitor.html,142,#flatten,Close paper trade,monitor.csv,17,PASS
+monitor.html,149,#exportPaper,Export CSV,monitor.csv,26,PASS
+monitor.html,171,#previousStep,Previous,recovery.csv,22,PASS
+monitor.html,174,#nextStep,Next step,recovery.csv,8,PASS
+monitor.html,199,#refresh,Refresh,monitor.csv,65,PASS
+monitor.html,215,#how,Setup guide,monitor.csv,62,PASS
+monitor.html,226,#onlyAlerts,Alerts only (3),recovery.csv,14,PASS
+monitor.html,227,#exportChecks,Checks CSV,recovery.csv,75,PASS
+monitor.html,244,#exportHistory,History CSV,recovery.csv,77,PASS
+monitor.html,249,#recoveryHelp,Recovery checklist,recovery.csv,17,PASS
+monitor.html,263,#ordersTab,Orders,recovery.csv,85,PASS
+monitor.html,264,#dailyTab,Daily results,recovery.csv,81,PASS
+monitor.html,266,#exportLedger,Export CSV,recovery.csv,79,PASS
+monitor.html,276,#closeRecovery,Close checklist,recovery.csv,20,PASS
+monitor.html,310,#close,Close,monitor.csv,6,PASS
+research.html,32,#help,How research works,optimizer.csv,21,PASS
+research.html,65,#resetResearch,Reset,optimizer.csv,89,PASS
+research.html,66,#run,Run portfolio,optimizer.csv,51,PASS
+research.html,171,#addLeg,+ Add strategy,portfolio.csv,41,PASS
+research.html,172,#equalize,Equal weights,portfolio.csv,39,PASS
+research.html,176,#saveMix,Save mix,optimizer.csv,49,PASS
+research.html,178,#loadMix,Load saved,portfolio.csv,32,PASS
+research.html,183,#runAgain,Run search,optimizer.csv,74,PASS
+research.html,193,#riskOpen,Monte Carlo,walk.csv,53,PASS
+research.html,197,#growth,Equity,optimizer.csv,19,PASS
+research.html,198,#drawdown,Drawdown,optimizer.csv,16,PASS
+research.html,212,#openLab,Inspect in Quant Lab,optimizer.csv,35,PASS
+research.html,215,#toMix,Add to portfolio,optimizer.csv,93,PASS
+research.html,222,#exportTable,Export CSV,optimizer.csv,24,PASS
+research.html,232,#exportRanks,All rankings CSV,walk.csv,41,PASS
+research.html,248,#exportMatrix,Matrix CSV,portfolio.csv,21,PASS
+research.html,262,#dailyCsv,Daily CSV,optimizer.csv,28,PASS
+research.html,265,#tradesCsv,Trades CSV,optimizer.csv,30,PASS
+research.html,273,#gapsCsv,Excluded dates,optimizer.csv,26,PASS
+research.html,286,#closeGuide,Close,optimizer.csv,23,PASS
+research.html,333,#riskDone,Close risk analysis,walk.csv,62,PASS
+research.html,361,#riskReset,Reset,risk.csv,41,PASS
+research.html,362,#runRisk,Simulate,risk.csv,24,PASS
+research.html,379,#exportPaths,Paths CSV,walk.csv,58,PASS
+research.html,382,#exportBands,Percentiles CSV,walk.csv,60,PASS
+flow.html,47,#openFile,Import JSON,flow.csv,56,PASS
+flow.html,49,#saveTape,Save replay,flow.csv,54,PASS
+flow.html,50,#csvTape,Export CSV,flow.csv,52,PASS
+flow.html,60,#start,Start recording,flow.csv,63,PASS
+flow.html,61,#stop,Stop,live_tape.csv,15,PASS
+flow.html,67,#refresh,Refresh,flow.csv,61,PASS
+flow.html,78,#chain,F&O replay JSON,tape_fixture.csv,20,PASS
+flow.html,79,#greeks,Greeks CSV,tape_fixture.csv,17,PASS
+flow.html,80,#older,Older,tape_fixture.csv,7,PASS
+flow.html,81,#newer,Newer,tape_fixture.csv,9,PASS
+flow.html,89,#footprint,Footprint,flow.csv,24,PASS
+flow.html,90,#heatmap,Liquidity,flow.csv,15,PASS
+flow.html,91,#delta,Cumulative delta,flow.csv,20,PASS
+flow.html,124,#back,Previous event,flow.csv,40,PASS
+flow.html,125,#play,Play,flow.csv,43,PASS
+flow.html,126,#forward,Next event,flow.csv,42,PASS
+flow.html,129,#latest,Latest,flow.csv,48,PASS
+structure.html,38,#save,Save replay,structure.csv,70,PASS
+structure.html,39,#csv,Signals CSV,structure.csv,65,PASS
+structure.html,40,#watch,Watch with sound,structure.csv,92,PASS
+structure.html,62,#scan,Refresh,structure.csv,87,PASS
+structure.html,83,#prev,Previous candle,structure.csv,19,PASS
+structure.html,84,#play,Play,structure.csv,23,PASS
+structure.html,85,#next,Next candle,structure.csv,21,PASS
+structure.html,87,#end,Latest,structure.csv,25,PASS
+quant.html,31,#help,How Quant Lab works,quant.csv,5,PASS
+quant.html,63,#saved,My strategies (1),quant.csv,53,PASS
+quant.html,66,#save,Save setup,quant.csv,49,PASS
+quant.html,67,#execute,Run backtest,quant.csv,62,PASS
+quant.html,114,#reset,Reset setup,quant.csv,44,PASS
+quant.html,130,#add,＋ Add a signal,quant.csv,37,PASS
+quant.html,196,#runAgain,Run backtest,quant.csv,117,PASS
+quant.html,205,#revert,Restore,quant.csv,58,PASS
+quant.html,215,[data-mode=equity],Equity,quant.csv,11,PASS
+quant.html,216,[data-mode=drawdown],Drawdown,quant.csv,10,PASS
+quant.html,230,#exportResults,CSV,quant.csv,70,PASS
+quant.html,254,#downloadFolds,CSV,quant.csv,66,PASS
+quant.html,276,#excludedDates,Download 65 excluded dates,quant.csv,68,PASS
+quant.html,277,#paperPlan,Export paper plan,quant.csv,24,PASS
+quant.html,297,#exportTrades,CSV,quant.csv,34,PASS
+quant.html,322,#prev,Previous,quant.csv,33,PASS
+quant.html,323,#next,Next,quant.csv,29,PASS
+quant.html,332,#method,Data & assumptions,quant.csv,8,PASS
+quant.html,339,#closeModal,Close,quant.csv,7,PASS
+intraday/report.html,30,[data-asset=NIFTY],NIFTY · nearest expiry 8 of 18 positive 239 of 246 sessions with fills,study.csv,13,PASS
+intraday/report.html,33,[data-asset=EXTENDED],NIFTY · mixed expiries 7 of 18 positive 246 of 246 sessions with fills,study.csv,9,PASS
+intraday/report.html,36,[data-asset=NZDUSD],Forex · seven majors 8 of 126 positive 259 sessions per pair,study.csv,11,PASS
+intraday/report.html,56,[data-mode=0],Fixed size,study.csv,7,PASS
+intraday/report.html,57,[data-mode=2],20% halt,study.csv,3,PASS
+intraday/report.html,58,[data-mode=3],Higher costs,study.csv,5,PASS
+intraday/report.html,116,#rupee,View USD/INR →,study.csv,45,PASS
+intraday/xauusd.html,438,#download,Rankings CSV,gold.csv,4,PASS
+intraday/xauusd.html,449,#log,Trade log ↓,gold.csv,6,PASS
+intraday/xauusd.html,479,#leader,Show yearly leader,gold.csv,16,PASS
+intraday/xauusd.html,528,#prev,Previous,gold.csv,11,PASS
+intraday/xauusd.html,528,#next,Next,gold.csv,10,PASS
+strategy-guide.html,484,.filter,All ideas,guide.csv,15,PASS
+strategy-guide.html,485,.filter,Start here,guide.csv,3,PASS
+strategy-guide.html,486,.filter,SMC,guide.csv,5,PASS
+strategy-guide.html,487,.filter,Order flow,guide.csv,7,PASS
+strategy-guide.html,488,.filter,Quant,guide.csv,9,PASS
+strategy-guide.html,489,.filter,Volume & auction,guide.csv,11,PASS
+strategy-guide.html,490,.filter,Options filters,guide.csv,13,PASS
+strategy-guide.html,506,#save,Export CSV ↓,guide.csv,43,PASS
+strategy-guide.html,1511,#reset,Clear filters,guide.csv,42,PASS

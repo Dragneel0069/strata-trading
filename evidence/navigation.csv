@@ -1,0 +1,37 @@
+Action,Control,Observed output
+open,/backtest,Strata · NIFTY options backtest
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+click,nav a[href='/monitor'],Monitor
+result,#readings,"Session time 09:15 IST Underlying 25,596.20 Position Flat Net P&L ₹0.00"
+click,nav a[href='/backtest'],Backtester
+open,/quant,Quant Lab · Strata
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+click,nav a[href='/monitor'],Monitor
+result,#readings,"Session time 09:15 IST Underlying 25,596.20 Position Flat Net P&L ₹0.00"
+click,nav a[href='/quant'],Quant Lab
+open,/kraken,Kraken replay · Strata
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+click,nav a[href='/monitor'],Monitor
+result,#readings,"Session time 09:15 IST Underlying 25,596.20 Position Flat Net P&L ₹0.00"
+click,nav a[href='/kraken'],Kraken replay
+open,/monitor,Trading monitor · Strata
+click,a[href='/source.zip'],Download backtester
+download,Strata.zip,"122 files, 18643648 bytes"
+click,a.link[href='/quant'],Quant Lab
+result,#stats,"Net P&L ₹30,651 30.65% return Win rate 42.74% 100 winning trades Max drawdown 29.21% Session close Trades 234 12 excluded"
+PASS,navigation,

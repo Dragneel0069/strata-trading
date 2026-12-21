@@ -1,0 +1,130 @@
+Action,Control,Observed output
+open,/quant,Quant Lab · Strata
+result,#stats,"Net P&L ₹30,651 30.65% return Win rate 42.74% 100 winning trades Max drawdown 29.21% Session close Trades 234 12 excluded"
+result,#validationStats,"Out-of-sample net −₹15,671.99 173 trades Test drawdown 37.34% Session close Common dates 234 / 246 Across all windows"
+click,#help,How Quant Lab works
+result,#content,"Build a rule Choose a starting point or a single signal. Open the settings beneath a signal to change its parameters. Set how many signals must agree. A tied vote is skipped. Each comparison runs independently. Select a chart label or table row to see that strategy’s signal log. Execution Indicators start fresh at 09:15 IST every day. The first eligible five-minute close determines direction. Entry uses the next bar open and the scheduled exit uses the 15:15 IST open unless an earlier stop or target triggers. The log lists planned times. A missing entry or exit skips that signal for the day. Missing prices can bias results. NIFTY 50 options Buy one lot of the nearest listed at-the-money call for bullish signals or put for bearish signals. Strike uses the index close. Both trades exit the same contract. Mixed expiries can use an archived later contract (*) if the nearest entry is unavailable. Public Upstox, Kite and tick data supply premiums. Some ticks are a few seconds after the target. NSE contract files identify listings. Default slippage is 5 basis points per side with adverse ₹0.05 tick rounding. Estimated fees include ₹20 per order, transaction charges, GST, stamp duty and date-dependent STT. Spot gold and forex XAU/USD uses one ounce of spot gold. Forex trades go long or short with roughly $9,500 exposure and 1 basis point of adverse costs per side by default. Prices are indicative, from OANDA-labelled public data and Yahoo Finance. Vantage execution and variable spreads can differ. USD/INR history is partial. Risk and data limits Fixed size ignores funding limits. Drawdowns use daily balances and can exceed 100%. A positive halt stops future entries after the limit is reached. The loss on the triggering trade can exceed the limit. Optional stops and targets use five-minute highs and lows. An opening gap fills at the open. Stops take priority when both levels are crossed in one bar. The 15:15 candle contributes only its open. The archive spans 19 Dec 2025 to 18 Dec 2026. Templates illustrate rules. Testing many settings on the same data can overfit. Reserve separate dates for validation. See the study and data sources ↗"
+click,#closeModal,Close
+click,#method,Data & assumptions
+click,#closeModal,Close
+click,[data-mode=drawdown],Drawdown
+click,[data-mode=equity],Equity
+click,#keys button,RSI reversal
+result,#title,RSI reversal
+click,#keys button,Bollinger reversion
+result,#title,Bollinger reversion
+click,#keys button,Combined signal
+result,#title,Combined signal · 2 of 2
+click,#rows button,RSI reversal
+result,#title,RSI reversal
+click,#rows button,Bollinger reversion
+result,#title,Bollinger reversion
+click,#rows button,Combined signal
+result,#title,Combined signal · 2 of 2
+click,#paperPlan,Export paper plan
+result,#content,"Set a stop loss, choose nearest expiry and turn off the research drawdown halt. Run the backtest again to export the tested settings."
+click,#closeModal,Close
+select,#filter,unpriced
+result,#count,1–8 of 12
+click,#next,Next
+click,#ledger button,28 Sept 2026
+result,#content,"Combined signal · NIFTY options 12:25–12:30 IST signal bar · close 22853.80 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 29 Sept 2026 Price source Unavailable Entry / exit bar 12:30 / 15:15 IST Skipped · missing entry. No P&L recorded. Closing balance ₹1,75,364.20"
+click,#closeModal,Close
+click,#prev,Previous
+click,#exportTrades,CSV
+download,Strata-NIFTY-combined.csv,12 rows 75 columns
+select,#template,strength
+click,#add,＋ Add a signal
+click,"[data-remove=""2""]",Remove signal 3
+click,#add,＋ Add a signal
+click,"[data-remove=""1""]",Remove signal 2
+click,#add,＋ Add a signal
+click,"[data-remove=""0""]",Remove signal 1
+click,#add,＋ Add a signal
+click,#reset,Reset setup
+click,#ruleList summary,14 bars · 30 / 65
+click,#ruleList summary,14 bars · 1.8σ
+click,#more summary,"Timing, costs & risk"
+select,#first_entry,10:00
+click,#save,Save setup
+input,#nickname,Midmorning NIFTY
+click,#saveForm button,Save setup
+click,#reset,Reset setup
+click,#saved,My strategies (1)
+click,[data-load],Midmorning NIFTY NIFTY options · RSI reversal + Bollinger reversion
+click,#saved,My strategies (1)
+click,[data-delete],Delete Midmorning NIFTY
+click,#closeModal,Close
+click,#revert,Restore
+input,#stop_pct,20
+input,#target_pct,40
+select,#coverageMode,common
+click,#execute,Run backtest
+response,/api/quant,200
+result,#foldRows,"17 Mar 2026 19 Mar – 22 Jun 2026 RSI reversal 58 / 62 58 ₹13,303.83 22 Jun 2026 23 Jun – 17 Sept 2026 RSI reversal 58 / 61 58 ₹32,642.64 17 Sept 2026 18 Sept – 18 Dec 2026 RSI reversal 7 / 62 7 −₹1,478.37"
+capture,quant-lab.jpg,
+click,#downloadFolds,CSV
+download,Strata-NIFTY-walk-forward.csv,3 rows 62 columns
+click,#excludedDates,Download 65 excluded dates
+download,Strata-NIFTY-excluded.csv,175 rows 9 columns
+click,#exportResults,CSV
+download,Strata-NIFTY-comparison.csv,3 rows 60 columns
+select,#filter,sl
+result,#count,1–8 of 100
+click,#ledger button,18 Dec 2026
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 25729.75 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 22 Dec 2026 Price source Upstox · 5 min Exit rule Stop loss Entry / exit bar 10:50 / 11:45 IST Units 65 Raw entry / exit 131.40 / 105.20 Adjusted entry / exit 131.50 / 105.10 Total costs incl. fees ₹77.17 Net P&L −₹1,780.17 Closing balance ₹94,637.75"
+click,#closeModal,Close
+select,#filter,tp
+result,#count,1–8 of 52
+click,#ledger button,21 Sept 2026
+result,#content,"Combined signal · NIFTY options 10:30–10:35 IST signal bar · close 23362.20 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 22 Sept 2026 Price source Upstox via manishbaliii · 1 min Exit rule Target Entry / exit bar 10:35 / 11:55 IST Units 65 Raw entry / exit 80.05 / 112.14 Adjusted entry / exit 80.10 / 112.05 Total costs incl. fees ₹72.64 Net P&L ₹2,013.21 Closing balance ₹1,02,927.25"
+click,#closeModal,Close
+select,#filter,time
+result,#count,1–8 of 29
+click,#ledger button,16 Dec 2026
+result,#content,"Combined signal · NIFTY options 12:05–12:10 IST signal bar · close 25730.05 RSI reversal Bullish Bollinger reversion Bullish At least 2 of 2 votes required. Expiry 22 Dec 2026 Price source Upstox · 5 min Exit rule Session close Entry / exit bar 12:10 / 15:15 IST Units 65 Raw entry / exit 183.40 / 158.40 Adjusted entry / exit 183.50 / 158.30 Total costs incl. fees ₹85.33 Net P&L −₹1,710.33 Closing balance ₹98,155.45"
+click,#closeModal,Close
+select,#filter,filled
+result,#count,1–8 of 181
+click,#ledger button,18 Dec 2026
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 25729.75 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 22 Dec 2026 Price source Upstox · 5 min Exit rule Stop loss Entry / exit bar 10:50 / 11:45 IST Units 65 Raw entry / exit 131.40 / 105.20 Adjusted entry / exit 131.50 / 105.10 Total costs incl. fees ₹77.17 Net P&L −₹1,780.17 Closing balance ₹94,637.75"
+click,#closeModal,Close
+select,#filter,all
+result,#count,1–8 of 246
+click,#ledger button,18 Dec 2026
+result,#content,"Combined signal · NIFTY options 10:45–10:50 IST signal bar · close 25729.75 RSI reversal Bearish Bollinger reversion Bearish At least 2 of 2 votes required. Expiry 22 Dec 2026 Price source Upstox · 5 min Exit rule Stop loss Entry / exit bar 10:50 / 11:45 IST Units 65 Raw entry / exit 131.40 / 105.20 Adjusted entry / exit 131.50 / 105.10 Total costs incl. fees ₹77.17 Net P&L −₹1,780.17 Closing balance ₹94,637.75"
+click,#closeModal,Close
+click,#keys button,Combined signal
+click,#paperPlan,Export paper plan
+input,#planSpread,1
+click,#planForm button,Download JSON
+download,Strata-NIFTY-combined-paper.json,"{'market': 'NIFTY', 'rules': ['rsi', 'bollinger'], 'required': 2, 'size': 1, 'stop_pct': 20, 'target_pct': 40, 'first_entry': '09:20', 'last_entry': '15:10', 'parameters': {'er_period': 10, 'er_threshold': 0.45, 'kc_period': 15, 'kc_width': 1.5, 'opening_minutes': 15, 'opening_buffer': 0, 'channel_period': 10, 'channel_buffer': 0, 'macd_fast': 6, 'macd_slow': 13, 'macd_signal': 5, 'atr_period': 10, 'atr_factor': 2, 'band_period': 14, 'band_width': 1.8, 'roc_period': 5, 'roc_percent': 0.15, 'regression_period': 12, 'min_r2': 0.55, 'vol_period': 10, 'cusum_limit': 3, 'cusum_drift': 0.25, 'fast': 5, 'slow': 13, 'period': 14, 'lower': 30, 'upper': 65, 'nr_length': 7, 'adx_floor': 25, 'squeeze_bars': 3}, 'expiry': 'nearest', 'skip_zero_dte': False, 'strike_offset': 0, 'max_spread_pct': 1, 'paper_only': True}"
+click,#keys button,RSI reversal
+click,#paperPlan,Export paper plan
+input,#planSpread,1
+click,#planForm button,Download JSON
+download,Strata-NIFTY-rsi-paper.json,"{'market': 'NIFTY', 'rules': ['rsi'], 'required': 1, 'size': 1, 'stop_pct': 20, 'target_pct': 40, 'first_entry': '09:20', 'last_entry': '15:10', 'parameters': {'er_period': 10, 'er_threshold': 0.45, 'kc_period': 15, 'kc_width': 1.5, 'opening_minutes': 15, 'opening_buffer': 0, 'channel_period': 10, 'channel_buffer': 0, 'macd_fast': 6, 'macd_slow': 13, 'macd_signal': 5, 'atr_period': 10, 'atr_factor': 2, 'band_period': 14, 'band_width': 1.8, 'roc_period': 5, 'roc_percent': 0.15, 'regression_period': 12, 'min_r2': 0.55, 'vol_period': 10, 'cusum_limit': 3, 'cusum_drift': 0.25, 'fast': 5, 'slow': 13, 'period': 14, 'lower': 30, 'upper': 65, 'nr_length': 7, 'adx_floor': 25, 'squeeze_bars': 3}, 'expiry': 'nearest', 'skip_zero_dte': False, 'strike_offset': 0, 'max_spread_pct': 1, 'paper_only': True}"
+click,#keys button,Bollinger reversion
+click,#paperPlan,Export paper plan
+input,#planSpread,1
+click,#planForm button,Download JSON
+download,Strata-NIFTY-bollinger-paper.json,"{'market': 'NIFTY', 'rules': ['bollinger'], 'required': 1, 'size': 1, 'stop_pct': 20, 'target_pct': 40, 'first_entry': '09:20', 'last_entry': '15:10', 'parameters': {'er_period': 10, 'er_threshold': 0.45, 'kc_period': 15, 'kc_width': 1.5, 'opening_minutes': 15, 'opening_buffer': 0, 'channel_period': 10, 'channel_buffer': 0, 'macd_fast': 6, 'macd_slow': 13, 'macd_signal': 5, 'atr_period': 10, 'atr_factor': 2, 'band_period': 14, 'band_width': 1.8, 'roc_period': 5, 'roc_percent': 0.15, 'regression_period': 12, 'min_r2': 0.55, 'vol_period': 10, 'cusum_limit': 3, 'cusum_drift': 0.25, 'fast': 5, 'slow': 13, 'period': 14, 'lower': 30, 'upper': 65, 'nr_length': 7, 'adx_floor': 25, 'squeeze_bars': 3}, 'expiry': 'nearest', 'skip_zero_dte': False, 'strike_offset': 0, 'max_spread_pct': 1, 'paper_only': True}"
+select,#market,XAUUSD
+input,#stop_pct,0.3
+input,#target_pct,0.6
+select,#template,single
+select,#rule0,channel
+click,#runAgain,Run backtest
+response,/api/quant,200
+result,#stats,Net P&L $398 3.98% return Win rate 42.64% 110 winning trades Max drawdown 1.37% Session close Trades 258 0 excluded
+click,#paperPlan,Export paper plan
+click,#planForm button,Download JSON
+download,Strata-XAUUSD-channel-paper.json,"{'market': 'XAUUSD', 'rules': ['channel'], 'required': 1, 'size': 0.01, 'stop_pct': 0.3, 'target_pct': 0.6, 'first_entry': '09:20', 'last_entry': '15:10', 'parameters': {'er_period': 10, 'er_threshold': 0.45, 'kc_period': 15, 'kc_width': 1.5, 'opening_minutes': 15, 'opening_buffer': 0, 'channel_period': 10, 'channel_buffer': 0, 'macd_fast': 6, 'macd_slow': 13, 'macd_signal': 5, 'atr_period': 10, 'atr_factor': 2, 'band_period': 14, 'band_width': 1.8, 'roc_period': 5, 'roc_percent': 0.15, 'regression_period': 12, 'min_r2': 0.55, 'vol_period': 10, 'cusum_limit': 3, 'cusum_drift': 0.25, 'fast': 5, 'slow': 13, 'period': 14, 'lower': 30, 'upper': 65, 'nr_length': 7, 'adx_floor': 25, 'squeeze_bars': 3}, 'expiry': 'nearest', 'skip_zero_dte': False, 'strike_offset': 0, 'paper_only': True}"
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+capture,mobile-quant.jpg,
+PASS,quant,

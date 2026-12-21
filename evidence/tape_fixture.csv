@@ -1,0 +1,28 @@
+Action,Control,Observed output
+open,/flow,Strata · Order flow
+result,#status,Synthetic replay fixture · Recordings are stored on this computer.
+select,#library,1
+result,#quality,2026-12-18 09:28:20 – 2026-12-18 09:28:39 IST · events 2501–2600 of 2600 · 0 gaps >60s · 0 retries · replay
+result,#title,Zerodha futures · NIFTY FIXTURE · #1
+click,#older,Older
+result,#quality,2026-12-18 09:20:00 – 2026-12-18 09:28:19 IST · events 1–2500 of 2600 · 0 gaps >60s · 0 retries · replay
+click,#newer,Newer
+result,#quality,2026-12-18 09:28:20 – 2026-12-18 09:28:39 IST · events 2501–2600 of 2600 · 0 gaps >60s · 0 retries · replay
+click,#delta,Cumulative delta
+result,#matrix,Classified trades are required for volume delta.
+click,#heatmap,Liquidity
+result,#legend,Bid / Ask · last displayed depth · Price step 5 · Latest 1 occupied buckets · 2 of 2 levels · darker means larger
+result,#overview,Buyer volume — Seller volume — Volume delta — Depth imbalance 80% Point of control — Large prints —
+capture,fixture-depth.jpg,
+click,#greeks,Greeks CSV
+download,nifty-greeks-2026-12-18.csv,4 rows 13 columns
+verified,Fixture call Greeks,"['2026-12-18', '2026-12-22', '09:25', '2026-12-18T09:24:45+05:30', '25630', '25650', 'call', '1000', '0.1327506587747484', '0.5006083235961392', '0.001086172746461705', '-19.309720485881837', '11.03782579109092']"
+click,#chain,F&O replay JSON
+download,nifty-recorded-2026-12-18.json,"3 bars, 2 matched pre-close snapshots"
+click,nav a[href='/structure'],F&O desk
+select,#source,file
+result,#note,Imported replay · no live alerts.
+result,#clock,09:30
+result,#desk,"Historical replay · 2026-12-18 · 09:30 IST Only data through this candle NIFTY 50 25,630.00 India VIX — PCR 2.00 Put wall — Call wall 25,650 Max pain 25,650 Price & structure Structure 5 min 15 min 30 min 1 hour EMA 5 EMA 13 ▲ Buy ▼ Sell OI levels CE / PE profile 25,610 25,620 25,630 25,640 25,650 09:20 09:25 09:30 09:30 IST · O 25,629.00 H 25,640.00 L 25,610.00 C 25,630.00 ‹ Play › 09:30 Latest Signal 09:30 IST · 5 min WAIT No position EMA warm-up Index close 25,630.00 EMA 5 / 13 — / — Structure Unconfirmed Option expiry — Entry ask / exit bid — Model after close Flat Exit by 15:15 IST Reference prices only. Check the exact contract and spread. The simulated position resets each session. Option chain 2026-12-22 expiry · 1 strikes · 1 matched over 5m CE bid / ask CE IV Δ OI Call OI Strike Put OI Δ OI PE IV PE bid / ask GEX ₹ Cr 145.00 / 146.00 13.3% +1 1,001 25,650 2,001 +1 13.4% 148.00 / 149.00 -0.70 Cr Largest OI changes · 25,650 CE +1 · 25,650 PE +1 Gamma & volatility Modeled GEX · ₹ Cr -0.70 Cr Regime Negative Nearest flip None within ±5% Largest |GEX| strike 25,650 ATM IV 13.3% OTM skew · put − call — Move to expiry ±368.45 pts ATM Δ · CE / PE 0.501 / -0.499 Γ · CE / PE 0.00109 / 0.00108 Θ / day · CE / PE -19.32 / -15.22 Vega · CE / PE 11.03 / 11.03 Modeled using the loaded strikes. Dealer positions are unknown. Futures pressure No futures quote. The NIFTY index has no tradeable book. Trade clusters No classified futures trades. Import prints to calculate volume delta, large trades and point of control. Snapshots alone cannot show these. Sector moves No sector observations. Use Kite or include sector changes in a replay. Institutional flows No institutional data uploaded. Add prior-session FII and DII cash flows to a replay. News & calendar No news or calendar events in this replay through the selected close. Session notes Why this signal? Where is OI building? What does gamma imply? Do futures agree? EMA warm-up. Signals use completed five-minute candles. The chart interval and OI display do not change the rule. Signal history No entry or exit through this candle. Structure events No confirmed events yet."
+capture,fixture-import.jpg,
+PASS,tape_fixture,

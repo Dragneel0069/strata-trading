@@ -1,0 +1,103 @@
+Action,Control,Observed output
+open,/monitor,Trading monitor · Strata
+click,#viewDrill,Recovery drill
+result,#stageTitle,Paper entry · 10:20:00 IST
+result,#scope,Drill · step 1 · 2026-12-17 IST · Local checks only
+result,#balance,Realized today −₹28.92 Floating P&L ₹0.00 Open positions 1 Pending orders 0
+result,#available,"₹971.08 remaining of ₹1,000.00 · Net −₹28.92"
+click,#nextStep,Next step
+result,#stageTitle,Quote lost · 10:20:05 IST
+result,#timeline,"17 Dec, 10:20:05 IST A reliable position mark is missing. Check the price feed. 17 Dec, 10:20:00 IST Monitor started."
+result,#available,Waiting for a reliable mark and loss limit.
+click,#nextStep,Next step
+result,#alerts,"Monitor Stale · no reliable heartbeat. Inspect the CLI and confirm positions at the broker before restarting. Blocked Entry protection No active halt for this mode. Pass Settlement No pending orders. Pass Open positions 1 of 2 positions in use. Pass Order limits 1 of 10 today · max 65 units per order. Pass Daily loss A current mark or daily loss limit is missing. Restore the quote feed and confirm the loss limit. Unpriced exposure may still move. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+click,#onlyAlerts,Alerts only (3)
+result,#alerts,"Monitor Stale · no reliable heartbeat. Inspect the CLI and confirm positions at the broker before restarting. Blocked Daily loss A current mark or daily loss limit is missing. Restore the quote feed and confirm the loss limit. Unpriced exposure may still move. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+capture,quote-expired.jpg,
+click,#recoveryHelp,Recovery checklist
+result,#checklist,"Recovery checklist Drill · step 3 · Blocked at last check Keep new entries paused. A process restart alone cannot close a broker position. Compare the broker's open orders, partial fills, positions and stops with the ledger. Verify any missing exit directly at the broker. Resolve uncertain orders before retrying. Preserve the original database and order references. Check the feed, account and session. Restart the monitor with the same ledger and mode after reviewing any actions it can take. Confirm the next heartbeat and all settlements. Keep the halt if the daily loss limit was reached. The browser cannot send orders or reset the kill switch. The drill uses a separate temporary ledger."
+capture,checklist.jpg,
+click,#closeRecovery,Close checklist
+click,#onlyAlerts,All checks
+click,#previousStep,Previous
+result,#stageTitle,Quote lost · 10:20:05 IST
+click,#steps button,1 Paper entry
+result,#stageTitle,Paper entry · 10:20:00 IST
+result,#balance,Realized today −₹28.92 Floating P&L ₹0.00 Open positions 1 Pending orders 0
+result,#verdict,Review
+result,#available,"₹971.08 remaining of ₹1,000.00 · Net −₹28.92"
+result,#alerts,"Monitor Latest poll succeeded. Pass Entry protection No active halt for this mode. Pass Settlement No pending orders. Pass Open positions 1 of 2 positions in use. Pass Order limits 1 of 10 today · max 65 units per order. Pass Daily loss INR 971.08 of 1,000.00 remaining. Pass Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+result,#timeline,"17 Dec, 10:20:00 IST Monitor started."
+click,#steps button,2 Quote lost
+result,#stageTitle,Quote lost · 10:20:05 IST
+result,#balance,Realized today −₹28.92 Floating P&L — Open positions 1 Pending orders 0
+result,#verdict,Blocked
+result,#available,Waiting for a reliable mark and loss limit.
+result,#alerts,"Monitor Check monitor · no reliable heartbeat. Inspect the CLI and confirm positions at the broker before restarting. Blocked Entry protection No active halt for this mode. Pass Settlement No pending orders. Pass Open positions 1 of 2 positions in use. Pass Order limits 1 of 10 today · max 65 units per order. Pass Daily loss A current mark or daily loss limit is missing. Restore the quote feed and confirm the loss limit. Unpriced exposure may still move. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+result,#timeline,"17 Dec, 10:20:05 IST A reliable position mark is missing. Check the price feed. 17 Dec, 10:20:00 IST Monitor started."
+click,#steps button,3 Heartbeat expired
+result,#stageTitle,Heartbeat expired · 10:20:40 IST
+result,#balance,Realized today −₹28.92 Floating P&L — Open positions 1 Pending orders 0
+result,#verdict,Blocked
+result,#available,Waiting for a reliable mark and loss limit.
+result,#alerts,"Monitor Stale · no reliable heartbeat. Inspect the CLI and confirm positions at the broker before restarting. Blocked Entry protection No active halt for this mode. Pass Settlement No pending orders. Pass Open positions 1 of 2 positions in use. Pass Order limits 1 of 10 today · max 65 units per order. Pass Daily loss A current mark or daily loss limit is missing. Restore the quote feed and confirm the loss limit. Unpriced exposure may still move. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+result,#timeline,"17 Dec, 10:20:05 IST A reliable position mark is missing. Check the price feed. 17 Dec, 10:20:00 IST Monitor started."
+click,#steps button,4 Monitor restarted
+result,#stageTitle,Monitor restarted · 10:20:41 IST
+result,#balance,Realized today −₹28.92 Floating P&L −₹851.50 Open positions 1 Pending orders 0
+result,#verdict,Review
+result,#available,"₹119.58 remaining of ₹1,000.00 · Net −₹880.42"
+result,#alerts,"Monitor Latest poll succeeded. Pass Entry protection No active halt for this mode. Pass Settlement No pending orders. Pass Open positions 1 of 2 positions in use. Pass Order limits 1 of 10 today · max 65 units per order. Pass Daily loss INR 119.58 of 1,000.00 remaining. At least 80% of the loss budget has been used. Review exposure. Review Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+result,#timeline,"17 Dec, 10:20:41 IST A successful poll followed an issue. Verify any remaining exposure. 17 Dec, 10:20:41 IST Monitor resumed after an expired heartbeat. Check for missed events. 17 Dec, 10:20:05 IST A reliable position mark is missing. Check the price feed. 17 Dec, 10:20:00 IST Monitor started."
+result,#available,"₹119.58 remaining of ₹1,000.00 · Net −₹880.42"
+result,#alerts,"Monitor Latest poll succeeded. Pass Entry protection No active halt for this mode. Pass Settlement No pending orders. Pass Open positions 1 of 2 positions in use. Pass Order limits 1 of 10 today · max 65 units per order. Pass Daily loss INR 119.58 of 1,000.00 remaining. At least 80% of the loss budget has been used. Review exposure. Review Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+capture,recovered.jpg,
+click,#steps button,5 Loss limit reached
+result,#stageTitle,Loss limit reached · 10:20:46 IST
+result,#balance,"Realized today −₹1,288.35 Floating P&L — Open positions 0 Pending orders 0"
+result,#verdict,Blocked
+result,#available,"₹0.00 remaining of ₹1,000.00 · Net −₹1,288.35"
+result,#alerts,"Monitor Latest poll succeeded. Pass Entry protection Kill switch active. Verify fills and exposure at the broker. Keep the halt until reconciliation is complete. Blocked Settlement No pending orders. Pass Open positions 0 of 2 positions in use. Pass Order limits 2 of 10 today · max 65 units per order. Pass Daily loss The loss limit has been reached. Keep entries halted. Verify fills, costs and any remaining exposure at the broker. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+result,#timeline,"17 Dec, 10:20:46 IST Exit submitted to the execution engine. Check the order status. 17 Dec, 10:20:46 IST Entry halt detected. Confirm outstanding exits and cancellations. 17 Dec, 10:20:41 IST A successful poll followed an issue. Verify any remaining exposure. 17 Dec, 10:20:41 IST Monitor resumed after an expired heartbeat. Check for missed events. 17 Dec, 10:20:05 IST A reliable position mark is missing. Check the price feed. 17 Dec, 10:20:00 IST Monitor started."
+result,#records,Session Symbol Side Status Filled Requested Price Fees Exit rule 2026-12-17 NIFTY26D2225550CE SELL FILLED 65 65 162.9 43.93 kill 2026-12-17 NIFTY26D2225550CE BUY FILLED 65 65 181.6 28.92 —
+result,#alerts,"Monitor Latest poll succeeded. Pass Entry protection Kill switch active. Verify fills and exposure at the broker. Keep the halt until reconciliation is complete. Blocked Settlement No pending orders. Pass Open positions 0 of 2 positions in use. Pass Order limits 2 of 10 today · max 65 units per order. Pass Daily loss The loss limit has been reached. Keep entries halted. Verify fills, costs and any remaining exposure at the broker. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+click,#steps button,6 Flat and halted
+result,#stageTitle,Flat and halted · 10:20:51 IST
+result,#balance,"Realized today −₹1,288.35 Floating P&L ₹0.00 Open positions 0 Pending orders 0"
+result,#verdict,Blocked
+result,#available,"₹0.00 remaining of ₹1,000.00 · Net −₹1,288.35"
+result,#alerts,"Monitor Latest poll succeeded. Pass Entry protection Kill switch active. Verify fills and exposure at the broker. Keep the halt until reconciliation is complete. Blocked Settlement No pending orders. Pass Open positions 0 of 2 positions in use. Pass Order limits 2 of 10 today · max 65 units per order. Pass Daily loss The loss limit has been reached. Keep entries halted. Verify fills, costs and any remaining exposure at the broker. Blocked Entry plan No automated entry plan reported. For automated entries, verify the selected plan and restart the CLI with the intended plan. Exit monitoring can run alone. Review"
+result,#timeline,"17 Dec, 10:20:46 IST Exit submitted to the execution engine. Check the order status. 17 Dec, 10:20:46 IST Entry halt detected. Confirm outstanding exits and cancellations. 17 Dec, 10:20:41 IST A successful poll followed an issue. Verify any remaining exposure. 17 Dec, 10:20:41 IST Monitor resumed after an expired heartbeat. Check for missed events. 17 Dec, 10:20:05 IST A reliable position mark is missing. Check the price feed. 17 Dec, 10:20:00 IST Monitor started."
+result,#balance,"Realized today −₹1,288.35 Floating P&L ₹0.00 Open positions 0 Pending orders 0"
+result,#used,128.8% used
+result,#verdict,Blocked
+result,#positions,No open positions.
+click,#exportChecks,Checks CSV
+download,drill-6-checks.csv,7 rows 8 columns
+click,#exportHistory,History CSV
+download,drill-6-history.csv,6 rows 6 columns
+click,#exportLedger,Export CSV
+download,drill-6-dry_run-orders.csv,2 rows 11 columns
+click,#dailyTab,Daily results
+result,#records,Session Closed Wins Realized P&L 2026-12-17 1 0 -1288.35
+click,#exportLedger,Export CSV
+download,drill-6-dry_run-daily.csv,1 rows 4 columns
+click,#ordersTab,Orders
+capture,halt.jpg,
+viewport,1366,1366
+viewport,1024,1024
+viewport,850,850
+viewport,768,768
+viewport,390,390
+viewport,320,320
+capture,halt-mobile.jpg,
+click,#nextStep,Start over
+result,#stageTitle,Paper entry · 10:20:00 IST
+click,#steps button,6 Flat and halted
+click,#viewLedger,Broker ledger
+result,#health,Disconnected
+click,#viewPaper,Paper replay
+result,#readings,"Session time 09:15 IST Underlying 25,596.20 Position Flat Net P&L ₹0.00"
+click,#viewDrill,Recovery drill
+result,#stageTitle,Flat and halted · 10:20:51 IST
+PASS,recovery,
