@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>Strata · NIFTY F&amp;O desk</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/structure.css" />
+    <script type="module" src="/static/desk.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="/"><img src="/static/mark.svg" alt="" />Strata</a>
+        <nav aria-label="Research">
+          <a id="navtest" href="/backtest"><i data-icon="chart-candlestick"></i>Backtester</a>
+          <a href="/quant"><i data-icon="flask-conical"></i>Quant Lab</a>
+          <a href="/kraken"><i data-icon="activity"></i>Kraken replay</a>
+          <a class="studyNav" href="/static/intraday/report.html"
+            ><i data-icon="history"></i>5-minute study</a
+          >
+          <a class="active" aria-current="page" href="/structure"><i data-icon="activity"></i>F&amp;O desk</a>
+          <a href="/monitor"><i data-icon="monitor"></i>Monitor</a>
+        </nav>
+        <div class="tools">
+          <span class="pill"><b></b>Signals only</span>
+          <a href="/source.zip" download class="bare iconbtn" aria-label="Download app" title="Download app"><i data-icon="download"></i></a>
+        </div>
+      </div>
+    </header>
+    <main class="shell desk">
+      <div class="line head">
+        <div><h1>NIFTY F&amp;O desk</h1><p>Five-minute signals · All times IST · No orders placed</p></div>
+        <div class="buttons">
+          <button id="save" class="secondary">Save replay</button>
+          <button id="csv" class="secondary">Signals CSV</button>
+          <button id="watch" class="primary" disabled>Watch with sound</button>
+        </div>
+      </div>
+      <section class="box settings">
+        <label>Source<select id="source">
+          <option value="sample">Generated demo</option>
+          <option value="archive">NIFTY archive</option>
+          <option value="file">Import replay</option>
+          <option value="kite">Zerodha Kite</option>
+        </select></label>
+        <label id="dateBox" hidden>Session<select id="day"></select></label>
+        <label id="fileBox" hidden>Replay JSON<input id="file" type="file" accept=".json,application/json"></label>
+        <label>Signal rule<select id="rule">
+          <option value="ema">EMA 5 / 13</option>
+          <option value="break">Structure break</option>
+          <option value="flow">EMA + structure + futures</option>
+        </select></label>
+        <label>OI change<select id="period">
+          <option value="5">5 minutes</option><option value="10">10 minutes</option>
+          <option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option>
+        </select></label>
+        <label>Annual rate (%)<input type="number" id="rate" value="6" min="0" max="25" step="0.1"></label>
+        <button id="scan" class="primary">Refresh</button>
+      </section>
+      <p id="note" role="status" aria-live="polite">Loading…</p>
+      <div id="desk" hidden>
+        <div class="line context"><span id="stamp"></span><span id="sync"></span></div>
+        <section id="metrics" class="stats" aria-label="Session metrics"></section>
+        <div class="two">
+          <section class="box market">
+            <div class="line"><h2>Price &amp; structure</h2>
+              <div class="buttons">
+                <label class="toggle"><input id="overlay" type="checkbox" checked> Structure</label>
+                <select id="tf" aria-label="Chart timeframe">
+                  <option value="5">5 min</option><option value="15">15 min</option>
+                  <option value="30">30 min</option><option value="60">1 hour</option>
+                </select>
+              </div>
+            </div>
+            <div class="legend"><span>EMA 5</span><span>EMA 13</span><span>▲ Buy</span><span>▼ Sell</span><span>OI levels</span></div>
+            <div id="plot" tabindex="0" aria-label="Candles. Use the replay controls to inspect each bar."></div>
+            <div id="readout"></div>
+            <div class="replay">
+              <button id="prev" class="secondary" aria-label="Previous candle">‹</button>
+              <button id="play" class="secondary">Play</button>
+              <button id="next" class="secondary" aria-label="Next candle">›</button>
+              <input id="seek" type="range" min="0" value="0" aria-label="Replay through candle">
+              <strong id="clock"></strong><button id="end" class="link">Latest</button>
+            </div>
+          </section>
+          <section class="box decision">
+            <div class="line"><h2>Signal</h2><span id="at"></span></div>
+            <div id="decision"></div>
+            <p class="small">Reference prices only. Check the exact contract and spread. The simulated position resets each session.</p>
+          </section>
+        </div>
+        <section class="box" id="options">
+          <div class="line"><h2>Option chain</h2><span id="scope"></span></div>
+          <div id="chain"></div>
+          <div id="movers"></div>
+        </section>
+        <div class="panels">
+          <section class="box"><h2>Gamma &amp; volatility</h2><div id="gamma"></div></section>
+          <section class="box"><h2>Futures pressure</h2><div id="pressure"></div></section>
+          <section class="box"><h2>Trade clusters</h2><div id="tape"></div></section>
+        </div>
+        <section class="box">
+          <div class="line"><h2>Session notes</h2>
+            <select id="topic" aria-label="Explain metric"><option value="signal">Why this signal?</option>
+              <option value="levels">Where is OI building?</option><option value="gamma">What does gamma imply?</option>
+              <option value="flow">Do futures agree?</option></select>
+          </div>
+          <p id="explain"></p>
+        </section>
+        <div class="two bottom">
+          <section class="box"><h2>Signal history</h2><div id="history"></div></section>
+          <section class="box"><h2>Structure events</h2><div id="events"></div></section>
+        </div>
+      </div>
+      <details class="box" id="method">
+        <summary>Calculation guide, data requirements and limitations</summary>
+        <h3>Replay and monitoring</h3>
+        <p>Generated demo uses invented prices, OI and prints. Archive uses recorded NIFTY 50 candles only. Load a saved JSON session for point-in-time derivatives. Export includes only closed bars through the slider. Live quotes stay separate until a five-minute candle closes. Only a snapshot observed in its last minute can be attached. Earlier missed snapshots remain missing.</p>
+        <p>Watch polls Kite every 20 seconds while this page is open. A chime is available for a new signal observed within one minute of close. No initial or replay alerts. Browsers may throttle background tabs. Sessions cover 09:15–15:15 IST. Keep broker exits independent.</p>
+        <h3>Signals and structure</h3>
+        <p>The signal timeframe stays at five minutes. EMA uses the sign of the 5 versus 13 EMA difference after warm-up. Breaks require a close through a confirmed swing. A swing requires three bars on each side and appears only upon confirmation. BOS indicates a break of structure and CHoCH a reversal of structure. A sweep is a wick past a level with a close back inside. FVG marks a three-bar price gap.</p>
+        <p>The combined rule requires matching EMA and structure direction, a matching change in futures price and rising futures OI. An opposite vote closes the existing long call or put before any re-entry. The desk exits at 15:15. It models signals and reference quotes, without execution, P&amp;L or stops.</p>
+        <h3>Scope and model risk</h3>
+        <p>Walls are the largest call OI at or above spot and put OI at or below spot. PCR divides puts by calls. Max pain minimizes total intrinsic payout across loaded strikes. These are window estimates. Changes use strikes common to both timestamps. OI alone does not reveal buyer intent.</p>
+        <p>European Black–Scholes with zero dividends, calendar time to 15:30 IST on expiry and the selected continuous annual rate. Uses supplied IV or solves from the bid/ask midpoint or supplied price. Expected move is spot × ATM IV × √years. Skew is nearest OTM put IV minus nearest OTM call IV. Greeks are per unit. Vega is per volatility point.</p>
+        <p>GEX assumes positive call and negative put exposure, in rupees per 1% spot move using OI in underlying units. Actual dealer inventory is unknown. The nearest modeled sign crossing is searched within ±5% at fixed IV. Incomplete IV disables aggregate GEX. A flip outside the loaded strikes is extrapolation.</p>
+        <p>Trade clusters need classified futures prints. POC is the most active five-point price bucket. Large prints are at least three times the observed mean size, grouped into ten-point bands. Depth imbalance uses displayed bid and ask quantities. No participant identities are inferred.</p>
+      </details>
+    </main>
+  </body>
+</html>

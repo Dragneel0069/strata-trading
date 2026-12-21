@@ -97,7 +97,7 @@ def contract(cfg, available):
 
 
 @lru_cache(maxsize=2)
-def kite_contracts(trading_date):
+def kite_contracts(trading_date, *, with_future=False):
     """Resolve both legs from the NFO instrument dump. Never reuse an expired token."""
     try:
         with urlopen(Request("https://api.kite.trade/instruments/NFO"), timeout=12) as resp:
@@ -105,7 +105,15 @@ def kite_contracts(trading_date):
         if raw.startswith(b"\x1f\x8b"):
             raw = gzip.decompress(raw)
         rows = []
+        futures = []
         for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+            if (
+                with_future and r["name"] == "NIFTY"
+                and r["segment"] == "NFO-FUT" and r["exchange"] == "NFO"
+            ):
+                if date.fromisoformat(r["expiry"]) >= trading_date:
+                    futures.append((r["expiry"], r["tradingsymbol"]))
+                continue
             if r["name"] != "NIFTY" or r["segment"] != "NFO-OPT" or r["exchange"] != "NFO":
                 continue
             if (
@@ -126,6 +134,8 @@ def kite_contracts(trading_date):
         result = catalogue(rows)
         if not result:
             raise ValueError()
+        if with_future:
+            return result, min(futures)[1] if futures else None
         return result
     except Exception:
         raise ValueError(

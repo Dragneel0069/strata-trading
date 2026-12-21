@@ -1285,5 +1285,98 @@ def risk():
     click("#riskDone")
 
 
+@test
+def structure():
+    goto("/structure", "#history button")
+    check("#stamp", "Generated demo")
+    check("#decision", "15:15")
+    check("#metrics", "PCR")
+    check("#gamma", "Modeled GEX")
+    check("#pressure", "Depth imbalance")
+    assert q("#chain tbody tr").count() == 17
+    assert q("#history button").count() == 10
+    widths()
+    snap("structure-demo", True)
+    p.set_viewport_size(dict(width=390, height=900))
+    snap("structure-mobile", True)
+    p.set_viewport_size(dict(width=1366, height=950))
+    click("#prev")
+    check("#clock", "15:10")
+    click("#next")
+    check("#clock", "15:15")
+    click("#play")
+    p.wait_for_timeout(900)
+    click("#play")
+    click("#end")
+    click("#overlay")
+    click("#overlay")
+    for tf in ["15", "30", "60", "5"]:
+        select("#tf", tf)
+        q("#plot svg").hover()
+        check("#readout", "IST")
+    for minutes in ["10", "15", "30", "60", "5"]:
+        select("#period", minutes)
+        check("#scope", minutes + "m")
+    for topic in ["levels", "gamma", "flow", "signal"]:
+        select("#topic", topic)
+        check("#explain")
+    for rule, num in [("flow", 4), ("break", 6), ("ema", 10)]:
+        select("#rule", rule)
+        assert q("#history button").count() == num
+        log("verified", rule, num)
+    click("#events button", 2)
+    click("#end")
+    click("#history button", 9)
+    check("#clock", "10:20")
+    check("#decision", "BUY")
+    assert len(dl("#csv")) == 2
+    click("#end")
+    assert len(dl("#csv")) == 11
+    with p.expect_download() as d:
+        click("#save")
+    raw = d.value.path().read_bytes()
+    saved = json.loads(raw)
+    assert len(saved["frames"]) == 72
+    select("#source", "file")
+    q("#file").set_input_files(dict(name="session.json", mimeType="application/json", buffer=raw))
+    check("#note", "Generated example")
+    expect(q("#desk")).to_be_visible()
+    q("#file").set_input_files(dict(name="invalid.json", mimeType="application/json", buffer=b"{}"))
+    check("#note", "Invalid session")
+    expect(q("#desk")).to_be_hidden()
+    select("#source", "archive")
+    check("#stamp", "Archive")
+    check("#chain", "No option chain")
+    check("#decision", "SELL")
+    snap("structure-archive", True)
+    select("#day", q("#day option").nth(1).inner_text())
+    expect(q("#scan")).to_be_enabled()
+    select("#source", "kite")
+    click("#scan")
+    check("#note", "Zerodha is offline")
+    expect(q("#desk")).to_be_hidden()
+
+    # A designated fixture exercises the read-only polling control without a broker.
+    last = saved["frames"][12]
+    fake = dict(saved, frames=saved["frames"][:13], age=20, live=dict(
+        observed="2026-12-18T10:20:20+05:30", spot=last["close"], chain=last["chain"]
+    ))
+    p.route("**/api/structure/kite", lambda route: route.fulfill(json=fake))
+    click("#scan")
+    check("#stamp", "Kite")
+    log("verified", "Kite watch input", "Synthetic quote fixture")
+    click("#watch")
+    check("#sync", "Watching")
+    click("#watch")
+    check("#watch", "Watch with sound")
+    click("#method summary")
+    check("#method", "three bars")
+    select("#source", "sample")
+    check("#note", "Generated example")
+    click("#plot svg")
+    assert int(q("#seek").input_value()) < 71
+    click("#end")
+
+
 if __name__ == "__main__":
     main()

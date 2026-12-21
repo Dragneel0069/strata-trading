@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import kraken, nifty_data, quant, research, validation
+from core import kraken, nifty_data, quant, research, structure, validation
 from core.engine import Settings, simulate
 from core.feeds import SYMBOLS, availability, history, read_csv
 from core.plans import PlanExport
@@ -116,6 +116,23 @@ def page():
 @app.get("/quant")
 def quant_page():
     return FileResponse(ROOT / "web" / "quant.html")
+
+
+@app.get("/structure")
+@app.get("/signals")
+def structure_page():
+    return FileResponse(ROOT / "web" / "structure.html")
+
+
+@app.get("/api/structure")
+def structure_archive(day: str | None = None):
+    return structure.archive(day)
+
+
+@app.post("/api/structure/kite")
+def structure_kite(obj: Session = Depends(session)):
+    with obj.lock:
+        return structure.kite()
 
 
 @app.get("/research")
@@ -258,6 +275,7 @@ def download():
             "AUTOMATION.md",
             "tests/*.py",
             "qa/*.py",
+            "qa/*.mjs",
             "qa/README.md",
             "web/*",
             "web/intraday/*",
