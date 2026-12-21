@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>Live charts · Strata</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/live.css" />
+    <script type="module" src="/static/live.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="/"><img src="/static/mark.svg" alt="" />Strata</a>
+        <nav aria-label="Research">
+          <a href="/live" aria-current="page"><i data-icon="activity"></i>Live charts</a>
+          <a href="/backtest"><i data-icon="chart-candlestick"></i>Backtester</a>
+          <a href="/quant"><i data-icon="flask-conical"></i>Quant Lab</a>
+          <a href="/kraken"><i data-icon="activity"></i>Kraken replay</a>
+          <a class="studyNav" href="/static/intraday/report.html"><i data-icon="history"></i>5-minute study</a>
+          <a href="/structure"><i data-icon="activity"></i>F&amp;O desk</a>
+          <a href="/monitor"><i data-icon="monitor"></i>Monitor</a>
+        </nav>
+        <div class="tools">
+          <span id="liveBadge" class="pill live-pill"><b></b><span id="liveBadgeText">Loading…</span></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell live-main">
+      <div class="heading">
+        <div>
+          <h1>Live charts</h1>
+          <p class="live-sub">Pick a market, watch real-time candles, and test simple strategies in plain English — no real money at risk.</p>
+        </div>
+        <div class="actions">
+          <button id="toggleGuide" class="secondary" type="button">New to charts?</button>
+          <button id="toggleAuto" class="secondary active-toggle" type="button">Auto-refresh: ON (15s)</button>
+          <button id="refreshBtn" class="primary" type="button">Refresh now</button>
+        </div>
+      </div>
+
+      <section id="beginnerGuide" class="card guide-card" hidden>
+        <div class="guide-grid">
+          <div>
+            <strong>Green &amp; Red candles</strong>
+            <p>Each bar shows one time slice (e.g. 5 minutes). <b>Green</b> means price finished higher; <b>red</b> means it finished lower. Thin wicks show the highest and lowest price reached.</p>
+          </div>
+          <div>
+            <strong>Fast &amp; Slow trend lines (EMA 5 / 13)</strong>
+            <p>When the <span class="dot-blue"></span> fast line crosses <b>above</b> the <span class="dot-amber"></span> slow line, short-term momentum is pointing up. Crossing below suggests cooling momentum.</p>
+          </div>
+          <div>
+            <strong>Safe practice first</strong>
+            <p>Use the <b>Test a strategy</b> panel on the right to see how a rule performed on the exact candles shown here. Always test in paper mode before risking live funds.</p>
+          </div>
+        </div>
+      </section>
+
+      <div id="marketPicker" class="card picker-card"></div>
+
+      <div id="noticeBanner" class="notice-banner" hidden></div>
+
+      <div class="live-layout">
+        <section class="card chart-card">
+          <div class="price-head">
+            <div class="price-title">
+              <div class="sym-row">
+                <h2 id="symLabel">NIFTY 50</h2>
+                <span id="symGroup" class="tag">India</span>
+                <span id="symHours" class="muted-sm"></span>
+              </div>
+              <div class="big-price-row">
+                <span id="lastPrice" class="big-price">—</span>
+                <span id="priceChange" class="price-change">—</span>
+              </div>
+            </div>
+            <div class="tf-controls">
+              <div id="tfGroup" class="segment tf-seg"></div>
+              <label class="ema-toggle"><input type="checkbox" id="showEma" checked /> Trend lines (EMA 5/13)</label>
+            </div>
+          </div>
+
+          <div class="ohlc-strip">
+            <span>Session High: <b id="sHigh">—</b></span>
+            <span>Session Low: <b id="sLow">—</b></span>
+            <span>Source: <b id="sSource">—</b></span>
+            <span>Updated: <b id="sUpdated">—</b></span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="liveCanvas"></canvas>
+            <div id="chartTooltip" class="chart-tooltip" hidden></div>
+          </div>
+
+          <div class="chart-legend">
+            <span><i class="sw-green"></i>Up candle</span>
+            <span><i class="sw-red"></i>Down candle</span>
+            <span><i class="sw-fast"></i>EMA 5 (fast)</span>
+            <span><i class="sw-slow"></i>EMA 13 (slow)</span>
+            <span><i class="sw-buy"></i>Simulated buy</span>
+            <span><i class="sw-sell"></i>Simulated sell</span>
+          </div>
+        </section>
+
+        <aside class="card bt-card">
+          <h2>Test a strategy on this chart</h2>
+          <p class="muted-sm">Runs Strata's real simulator on the exact candles shown — zero real orders.</p>
+
+          <label for="btStrategy">Strategy</label>
+          <div class="select"><select id="btStrategy" class="full-select"></select></div>
+          <p id="strategyBlurb" class="blurb"></p>
+
+          <label for="btCapital">Starting practice money</label>
+          <input id="btCapital" type="number" min="100" step="100" value="100000" class="full-input" />
+          <div id="capChips" class="chip-row"></div>
+
+          <button id="runBtBtn" class="primary wide-btn" type="button">Run on live chart</button>
+
+          <div id="btResult" class="bt-result" hidden>
+            <div id="btVerdict" class="verdict"></div>
+            <p id="btPlain" class="plain-text"></p>
+            <div class="bt-stats">
+              <div><span>Net P&amp;L</span><b id="btNet">—</b></div>
+              <div><span>Return</span><b id="btPct">—</b></div>
+              <div><span>Win rate</span><b id="btWin">—</b></div>
+              <div><span>Worst dip</span><b id="btDd">—</b></div>
+              <div><span>Trades</span><b id="btTrades">—</b></div>
+              <div><span>Candles</span><b id="btBars">—</b></div>
+            </div>
+            <button id="clearMarkers" class="link-btn" type="button">Clear chart markers</button>
+          </div>
+
+          <div class="divider-h"></div>
+          <div class="next-links">
+            <a class="secondary wide-link" href="/backtest">Open full Backtester →</a>
+            <a class="secondary wide-link" href="/quant">Combine signals in Quant Lab →</a>
+            <a class="secondary wide-link" href="/monitor">Check paper monitor →</a>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

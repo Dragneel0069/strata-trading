@@ -14,6 +14,7 @@
       <div class="shell top">
         <a class="brand" href="/"><img src="/static/mark.svg" alt="" />Strata</a>
         <nav aria-label="Research">
+          <a href="/live"><i data-icon="activity"></i>Live charts</a>
           <a id="navtest" href="/backtest"><i data-icon="chart-candlestick"></i>Backtester</a>
           <a href="/quant"><i data-icon="flask-conical"></i>Quant Lab</a>
           <a href="/kraken"><i data-icon="activity"></i>Kraken replay</a>
@@ -50,11 +51,22 @@
         <div class="heading">
           <h1 id="pageTitle">Strategy backtest</h1>
           <div id="testActions" class="actions">
+            <a class="secondary" href="/live" style="display:inline-flex;align-items:center">Live charts →</a>
             <a class="secondary" href="/flow" style="display:inline-flex;align-items:center">Order flow</a>
             <button id="compare" class="secondary" disabled>
               <i data-icon="scale"></i>Compare<span>strategies</span>
             </button>
             <button data-open="history" class="secondary"><i data-icon="history"></i>Run history</button>
+          </div>
+        </div>
+        <div class="quickstart-bar">
+          <div class="qs-copy">
+            <strong>New to backtesting?</strong>
+            <span>1. Pick a market &amp; live data source &rarr; 2. Choose a simple strategy (try <b>EMA</b> or <b>RSI</b>) &rarr; 3. Click <b>Run backtest</b>.</span>
+          </div>
+          <div class="qs-links">
+            <a class="qs-chip" href="/live">Watch live NIFTY / Gold / BTC →</a>
+            <a class="qs-chip" href="/monitor">Paper monitor</a>
           </div>
         </div>
         <div class="layout">
@@ -202,8 +214,27 @@
                 <div class="row charthead">
                   <h2>Performance</h2>
                   <div id="tabs" class="segment">
-                    <button data-chart="equity" class="active">Equity</button
-                    ><button data-chart="dd">Drawdown</button><button data-chart="price">Price</button>
+                    <button data-chart="price">Technical chart</button
+                    ><button data-chart="equity" class="active">Equity</button
+                    ><button data-chart="dd">Drawdown</button>
+                  </div>
+                </div>
+                <div id="techToolbar" class="tech-toolbar" hidden>
+                  <div class="tech-group">
+                    <button type="button" class="tech-pill active" data-style="candles">Candles</button>
+                    <button type="button" class="tech-pill" data-style="line">Line</button>
+                  </div>
+                  <div class="tech-group">
+                    <button type="button" class="tech-pill active" data-ind="ema">EMA 5/13</button>
+                    <button type="button" class="tech-pill" data-ind="sma20">SMA 20</button>
+                    <button type="button" class="tech-pill" data-ind="bb">Bollinger</button>
+                    <button type="button" class="tech-pill active" data-ind="rsi">RSI (14)</button>
+                  </div>
+                  <div class="tech-group tech-zoom">
+                    <span class="tech-hint">Scroll to zoom · Drag to pan</span>
+                    <button type="button" class="tech-pill" id="zoomIn" title="Zoom in">+</button>
+                    <button type="button" class="tech-pill" id="zoomOut" title="Zoom out">−</button>
+                    <button type="button" class="tech-pill" id="zoomReset" title="Reset zoom">Reset</button>
                   </div>
                 </div>
                 <div id="legend"></div>

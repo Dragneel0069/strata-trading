@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import kraken, nifty_data, quant, research, structure, validation
+from core import kraken, live_feed, nifty_data, quant, research, structure, validation
 from core.engine import Settings, simulate
 from core.feeds import SYMBOLS, availability, history, read_csv
 from core.market_data import MARKETS
@@ -115,6 +115,31 @@ async def bad_value(_, exc):
 @app.get("/backtest")
 def page():
     return FileResponse(ROOT / "web" / "index.html")
+
+
+@app.get("/live")
+def live_page():
+    return FileResponse(ROOT / "web" / "live.html")
+
+
+@app.get("/api/live/catalog")
+def live_catalog():
+    return live_feed.catalog()
+
+
+@app.get("/api/live/candles")
+def live_candles(symbol: str = "NIFTY", interval: str = "5m"):
+    return live_feed.fetch_live_candles(symbol, interval)
+
+
+@app.get("/api/live/backtest")
+def live_quick_backtest(
+    symbol: str = "NIFTY",
+    interval: str = "5m",
+    strategy: str = "ema",
+    capital: float | None = None,
+):
+    return live_feed.quick_backtest(symbol, interval, strategy, capital)
 
 
 @app.get("/quant")

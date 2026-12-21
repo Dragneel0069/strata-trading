@@ -140,10 +140,10 @@ def cached_history(symbol, interval):
 
 @lru_cache(maxsize=24)
 def yahoo(symbol, market, interval, hour):
-    if interval not in ("1d", "1h"):
-        raise ValueError("Choose daily or hourly public data.")
+    if interval not in ("1d", "1h", "15m", "5m"):
+        raise ValueError("Choose 5m, 15m, hourly, or daily public data.")
     name = symbol + (".NS" if market == "NSE" else "=X")
-    span = "5y" if interval == "1d" else "2y"
+    span = {"1d": "5y", "1h": "2y", "15m": "60d", "5m": "5d"}[interval]
     data = cached_history(symbol, interval) or get_json(
         f"https://query1.finance.yahoo.com/v8/finance/chart/{name}?range={span}&interval={interval}"
     )

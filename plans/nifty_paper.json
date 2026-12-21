@@ -1,0 +1,16 @@
+{
+  "market": "NIFTY",
+  "rules": ["sweep", "fvg", "bos"],
+  "required": 2,
+  "parameters": {},
+  "first_entry": "09:20",
+  "last_entry": "15:10",
+  "size": 1,
+  "stop_pct": 30,
+  "expiry": "nearest",
+  "skip_zero_dte": false,
+  "strike_offset": 0,
+  "max_premium": 150,
+  "max_spread_pct": 1.5,
+  "paper_only": true
+}

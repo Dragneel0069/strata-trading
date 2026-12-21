@@ -364,15 +364,28 @@ def cmd_place_order(args) -> int:
 def cmd_kite_login(args) -> int:
     """Interactive daily Kite session login using masked prompts (writes only to .gitignored .env if requested)."""
     import getpass
+    import urllib.parse
 
-    api_key = os.getenv("KITE_API_KEY") or getpass.getpass("Kite API key (hidden): ").strip()
+    api_key = (os.getenv("KITE_API_KEY") or input("Kite API key (from developers.kite.trade -> My Apps): ")).strip().strip('"').strip("'")
     if not api_key:
         raise SystemExit("API key is required.")
     print("\n1. Open this URL in your browser and log in to Zerodha:")
     print(f"   {login_url(api_key)}")
-    print("2. Copy the `request_token` value from the redirect URL query string.\n")
-    request_token = getpass.getpass("request_token (hidden): ").strip()
-    api_secret = getpass.getpass("Kite API secret (hidden): ").strip()
+    print("2. Copy the `request_token` (or the ENTIRE redirect URL) from your browser address bar.\n")
+    raw_token = getpass.getpass("request_token or full redirect URL (hidden): ").strip().strip('"').strip("'")
+    if "request_token=" in raw_token:
+        parsed = urllib.parse.urlparse(raw_token)
+        qs = urllib.parse.parse_qs(parsed.query)
+        request_token = (qs.get("request_token") or [""])[0].strip()
+    else:
+        request_token = raw_token.split("&", 1)[0].strip()
+    api_secret = getpass.getpass("Kite API secret (hidden): ").strip().strip('"').strip("'")
+    if not request_token or not api_secret:
+        raise SystemExit("Both request_token and api_secret are required.")
+    print(
+        f"Checking token exchange (lengths only — api_key={len(api_key)}, "
+        f"request_token={len(request_token)}, api_secret={len(api_secret)})..."
+    )
     data = exchange_request_token(api_key, api_secret, request_token)
     access_token = data["access_token"]
     print(f"Authenticated cleanly. Login time: {data.get('login_time')}")
