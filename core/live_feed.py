@@ -4,8 +4,12 @@ import json
 import os
 import time
 from datetime import UTC, datetime, timedelta, timezone
-from urllib.parse import urlencode
+from math import isfinite
+from urllib.parse import quote as urlquote, urlencode
 from urllib.request import Request, urlopen
+from uuid import uuid4
+
+from nautilus_trader.indicators import ExponentialMovingAverage
 
 from .engine import Bar, Settings, simulate
 
@@ -140,7 +144,7 @@ LIVE_INSTRUMENTS = {
 FRIENDLY_STRATEGIES = {
     "ema": {
         "label": "Fast trend (EMA 5/13)",
-        "blurb": "Buys when the short-term average crosses above the slower average. Easy to follow on trending days.",
+        "blurb": "Buys at the next open when EMA 5 is above EMA 13. Exits when it is no longer above.",
     },
     "rsi": {
         "label": "Buy dips / sell rips (RSI)",
@@ -186,28 +190,23 @@ def _http_get_json(url: str, headers: dict | None = None) -> dict | list:
 def compute_ema(values: list[float], period: int) -> list[float | None]:
     if not values or period < 1:
         return []
-    k = 2.0 / (period + 1.0)
-    out: list[float | None] = []
-    ema: float | None = None
-    for i, v in enumerate(values):
-        if i + 1 < period:
-            out.append(None)
-        elif ema is None:
-            ema = sum(values[:period]) / period
-            out.append(round(ema, 6))
-        else:
-            ema = (v - ema) * k + ema
-            out.append(round(ema, 6))
+    ema = ExponentialMovingAverage(period)
+    out = []
+    for value in values:
+        ema.update_raw(value)
+        out.append(round(ema.value, 6) if ema.initialized else None)
     return out
 
 
-def _fetch_yahoo(meta: dict, interval: str, http_fn=None) -> tuple[list[dict], str, bool]:
+def _fetch_yahoo(meta: dict, interval: str, http_fn=None) -> tuple[list[dict], str]:
     fn = http_fn or _http_get_json
     rng = _YAHOO_RANGE.get(interval, "5d")
-    ticker = meta["ticker"]
+    ticker = urlquote(meta["ticker"])
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range={rng}&interval={interval}"
     data = fn(url)
     res = data["chart"]["result"][0]
+    if res.get("meta", {}).get("symbol", meta["ticker"]) != meta["ticker"]:
+        raise ValueError("Provider symbol mismatch.")
     quote = res["indicators"]["quote"][0]
     volumes = quote.get("volume") or []
     candles = []
@@ -217,6 +216,14 @@ def _fetch_yahoo(meta: dict, interval: str, http_fn=None) -> tuple[list[dict], s
         if None in (o, h, l, c):
             continue
         dt = datetime.fromtimestamp(ts, tz)
+        # Yahoo can append a last-trade timestamp after the regular bars.
+        if interval != "1d":
+            minute = dt.hour * 60 + dt.minute
+            origin = 9 * 60 + 15 if meta["market"] == "NSE" else 0
+            if origin and not origin <= minute < 15 * 60 + 30:
+                continue
+            if dt.second or (minute - origin) % (_INTERVAL_SEC[interval] // 60):
+                continue
         label = dt.strftime("%Y-%m-%d") if interval == "1d" else dt.strftime("%Y-%m-%dT%H:%M:%S")
         v = float(volumes[i] or 0) if i < len(volumes) else 0.0
         if candles and label <= candles[-1]["t"]:
@@ -224,6 +231,7 @@ def _fetch_yahoo(meta: dict, interval: str, http_fn=None) -> tuple[list[dict], s
         candles.append(
             {
                 "t": label,
+                "timestamp": dt.timestamp(),
                 "o": float(o),
                 "h": max(float(h), float(o), float(c)),
                 "l": min(float(l), float(o), float(c)),
@@ -231,13 +239,10 @@ def _fetch_yahoo(meta: dict, interval: str, http_fn=None) -> tuple[list[dict], s
                 "v": v,
             }
         )
-    # Consider feed actively updating if latest candle is within 2 intervals of now
-    last_ts = (res.get("timestamp") or [0])[-1]
-    is_live = (time.time() - last_ts) <= max(900, _INTERVAL_SEC[interval] * 2)
-    return candles, "Yahoo Finance · live public feed", is_live
+    return candles, "Yahoo Finance"
 
 
-def _fetch_binance(meta: dict, interval: str, http_fn=None) -> tuple[list[dict], str, bool]:
+def _fetch_binance(meta: dict, interval: str, http_fn=None) -> tuple[list[dict], str]:
     fn = http_fn or _http_get_json
     limit = 200
     params = urlencode({"symbol": meta["ticker"], "interval": interval, "limit": limit})
@@ -249,6 +254,7 @@ def _fetch_binance(meta: dict, interval: str, http_fn=None) -> tuple[list[dict],
         candles.append(
             {
                 "t": label,
+                "timestamp": dt.timestamp(),
                 "o": float(r[1]),
                 "h": float(r[2]),
                 "l": float(r[3]),
@@ -256,7 +262,7 @@ def _fetch_binance(meta: dict, interval: str, http_fn=None) -> tuple[list[dict],
                 "v": float(r[5]),
             }
         )
-    return candles, "Binance Spot · live 24/7", True
+    return candles, "Binance Spot"
 
 
 def _try_kite_candles(meta: dict, interval: str, http_fn=None) -> tuple[list[dict] | None, str | None]:
@@ -284,19 +290,19 @@ def _try_kite_candles(meta: dict, interval: str, http_fn=None) -> tuple[list[dic
         )
         rows = data.get("data", {}).get("candles") or []
         if not rows:
-            return None, "Zerodha returned no candles for this window; showing public live feed."
+            return None, "Kite returned no candles. Showing public data instead."
         candles = []
         for r in rows:
             dt = datetime.fromisoformat(r[0]).astimezone(IST)
             label = dt.strftime("%Y-%m-%d") if interval == "1d" else dt.strftime("%Y-%m-%dT%H:%M:%S")
             candles.append(
-                {"t": label, "o": float(r[1]), "h": float(r[2]), "l": float(r[3]), "c": float(r[4]), "v": float(r[5])}
+                {"t": label, "timestamp": dt.timestamp(), "o": float(r[1]), "h": float(r[2]), "l": float(r[3]), "c": float(r[4]), "v": float(r[5])}
             )
         return candles, None
     except Exception:
         return (
             None,
-            "Zerodha Market Data isn't enabled on your current Kite plan (403) — showing live public feed instead.",
+            "Kite data unavailable. Showing public data instead.",
         )
 
 
@@ -323,25 +329,43 @@ def fetch_live_candles(
 
     notice = None
     candles = None
-    source = ""
-    is_live = False
-
-    if meta["provider"] == "yahoo" and meta.get("kite_token"):
+    if meta.get("kite_token"):
         candles, notice = _try_kite_candles(meta, interval, http_fn=http_fn)
+    try:
         if candles:
-            source = "Zerodha Kite · live"
-            is_live = True
-
-    if not candles:
-        if meta["provider"] == "binance":
-            candles, source, is_live = _fetch_binance(meta, interval, http_fn=http_fn)
+            source = "Zerodha Kite"
         else:
-            candles, source, is_live = _fetch_yahoo(meta, interval, http_fn=http_fn)
+            fetch = _fetch_binance if meta["provider"] == "binance" else _fetch_yahoo
+            candles, source = fetch(meta, interval, http_fn=http_fn)
+        if not candles:
+            raise ValueError("Empty response")
+        trimmed = candles[-180:]
+        previous = None
+        for c in trimmed:
+            _bar(c)
+            if previous is not None and c["t"] <= previous:
+                raise ValueError("Out-of-order bars")
+            previous = c["t"]
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError):
+        raise ValueError("Market data unavailable. Retry or choose another instrument.") from None
 
-    if not candles:
-        raise ValueError("No candle data returned by provider.")
+    # Chart prices may include a forming bar. Freeze completion at capture time.
+    now = time.time()
+    step = _INTERVAL_SEC[interval]
+    latest = trimmed[-1]["timestamp"]
+    is_live = 0 <= now - latest < 2 * step
+    closed = 0
+    for c in trimmed:
+        start = c.pop("timestamp")
+        end = start + step
+        if meta["market"] == "NSE":
+            session_end = datetime.fromtimestamp(start, IST).replace(
+                hour=15, minute=30, second=0, microsecond=0
+            ).timestamp()
+            end = min(end, session_end)
+        if end <= now:
+            closed += 1
 
-    trimmed = candles[-180:]
     closes = [c["c"] for c in trimmed]
     first_close = closes[0]
     last_close = closes[-1]
@@ -350,8 +374,10 @@ def fetch_live_candles(
 
     # Today/session high & low (latest date prefix)
     latest_day = trimmed[-1]["t"][:10]
-    day_bars = [c for c in trimmed if c["t"].startswith(latest_day)] or trimmed
+    day_bars = [c for c in candles if c["t"].startswith(latest_day)] or trimmed
     payload = {
+        "snapshot": uuid4().hex,
+        "closed_bars": closed,
         "symbol": sym,
         "label": meta["label"],
         "group": meta["group"],
@@ -379,31 +405,45 @@ def fetch_live_candles(
     return payload
 
 
+def _bar(c):
+    return Bar(c["t"], c["o"], c["h"], c["l"], c["c"], c["v"])
+
+
 def quick_backtest(
     symbol: str,
     interval: str = "5m",
     strategy: str = "ema",
     capital: float | None = None,
     http_fn=None,
+    *,
+    snapshot: str | None = None,
 ) -> dict:
     """Run a Strata simulation directly on the latest live candles with plain-English output."""
     if strategy not in FRIENDLY_STRATEGIES:
         raise ValueError(f"Unsupported strategy: {strategy}")
-    snap = fetch_live_candles(symbol, interval, http_fn=http_fn)
+    if capital is not None and not (isfinite(capital) and 100 <= capital <= 1e10):
+        raise ValueError("Practice capital must be between 100 and 10,000,000,000.")
+    if snapshot is None:
+        snap = fetch_live_candles(symbol, interval, http_fn=http_fn)
+    else:
+        # Never silently re-fetch a different window for a paused chart.
+        hit = _CACHE.get((symbol.upper(), interval))
+        if not hit or hit[1]["snapshot"] != snapshot:
+            raise ValueError("Chart data changed. Please refresh and rerun.")
+        snap = hit[1]
     meta = LIVE_INSTRUMENTS[snap["symbol"]]
-    cap = float(capital if capital and capital > 0 else meta["default_capital"])
-
-    # Convert to naive increasing Bar timestamps required by core.engine.simulate
-    bars = [
-        Bar(c["t"][:19] if len(c["t"]) >= 19 else c["t"], c["o"], c["h"], c["l"], c["c"], c["v"])
-        for c in snap["candles"]
-    ]
+    cap = float(capital if capital is not None else meta["default_capital"])
+    bars = [_bar(c) for c in snap["candles"][:snap["closed_bars"]]]
+    if not bars:
+        raise ValueError("Wait for a completed candle before running a backtest.")
     start_d = bars[0].t[:10]
     end_d = bars[-1].t[:10]
-    sim_market = "NSE" if meta["market"] == "NSE" else ("Crypto" if meta["market"] == "Crypto" else "Forex")
+    sim_market = meta["market"]
     cfg = Settings(
         market=sim_market,
-        symbol=snap["symbol"] if sim_market != "NSE" else "RELIANCE",
+        symbol=snap["symbol"],
+        fast=5,
+        slow=13,
         source="csv",
         interval=snap["interval"],
         start=start_d,
@@ -426,18 +466,18 @@ def quick_backtest(
     curr = "₹" if snap["currency"] == "INR" else "$"
 
     if count == 0:
-        if sim_market == "NSE" and cap < snap["last_price"]:
+        if any(e["reason"] == "Insufficient capital" for e in res["events"]):
             verdict = "Practice capital too low for 1 unit"
-            plain = f"1 unit of {snap['label']} is around {curr}{snap['last_price']:,.2f}. Bump starting practice money above that (e.g. {curr}1,00,000) to see simulated trades."
+            plain = "The 95% allocation could not cover an entry including costs. Increase practice capital."
         else:
             verdict = "No signals triggered yet"
-            plain = f"On these {len(bars)} live candles, {FRIENDLY_STRATEGIES[strategy]['label']} stayed flat — try a longer timeframe like 15m or 1h."
+            plain = f"On these {len(bars)} completed candles, {FRIENDLY_STRATEGIES[strategy]['label']} stayed flat — try a longer timeframe like 15m or 1h."
     elif net > 0:
-        verdict = "Positive on recent live data"
+        verdict = "Positive on completed candles"
         win_txt = f", winning {win:.0f}% of trades" if win is not None else ""
         plain = f"Would have made {curr}{net:,.2f} (+{pct:.2f}%) over {count} trade{'s' if count != 1 else ''}{win_txt}. Worst dip was −{dd:.2f}%."
     elif net < 0:
-        verdict = "Negative on recent live data"
+        verdict = "Negative on completed candles"
         win_txt = f" ({win:.0f}% win rate)" if win is not None else ""
         plain = f"Would have lost {curr}{abs(net):,.2f} ({pct:.2f}%) over {count} trade{'s' if count != 1 else ''}{win_txt}. Worst dip was −{dd:.2f}%."
     else:

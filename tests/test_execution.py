@@ -59,6 +59,20 @@ class LedgerAndRiskTests(unittest.TestCase):
     def tearDown(self):
         self.ledger.close()
 
+    def test_invalid_signal_deadlines_and_spread_limits_are_rejected(self):
+        engine = ExecutionEngine(self.ledger)
+        for i, kwargs in enumerate((
+            {"valid_until": "tomorrow"},
+            {"valid_until": ""},
+            {"max_spread_pct": float("nan")},
+            {"max_spread_pct": -1},
+        )):
+            with self.subTest(kwargs=kwargs):
+                key = f"invalid-{i}"
+                result = engine.submit_entry(nifty_req(key, **kwargs))
+                self.assertEqual(result.status, "REJECTED")
+                self.assertFalse(self.ledger.has_idempotency_key(key))
+
     def test_idempotency_blocks_duplicates(self):
         eng = ExecutionEngine(self.ledger, mode=ExecutionMode.DRY_RUN)
         r1 = eng.submit_entry(nifty_req("dup-1"), trade_date="2026-12-18")

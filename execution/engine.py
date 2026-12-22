@@ -186,8 +186,11 @@ class ExecutionEngine:
                 return reject("Managed live entries require a stop.")
             if req.broker == "zerodha" and req.quantity > self.risk.limits.max_order_qty:
                 return reject("Over size limit.")
-        if req.valid_until:
-            stamp = datetime.fromisoformat(req.valid_until)
+        if req.valid_until is not None:
+            try:
+                stamp = datetime.fromisoformat(req.valid_until)
+            except (TypeError, ValueError):
+                return reject("Invalid signal deadline.")
             if stamp.tzinfo is None or now >= stamp:
                 return reject("Stale signal.")
         if any(

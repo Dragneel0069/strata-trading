@@ -400,3 +400,17 @@ header nav a {
   .guide-grid { grid-template-columns: 1fr; }
   .tf-controls { align-items: flex-start; }
 }
+
+.live-main .actions,
+.big-price-row,
+.chip-row {
+  flex-wrap: wrap;
+}
+.live-layout > * {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .live-layout { grid-template-columns: minmax(0, 1fr); }
+  .live-layout .card { padding: 14px; }
+  .tf-seg button { padding-inline: 8px; }
+}

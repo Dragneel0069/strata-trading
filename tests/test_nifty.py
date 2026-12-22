@@ -53,6 +53,13 @@ def prices(spot=(25600, 25610, 25620, 25700, 25550, 25500, 25490), day=DAY):
 
 
 class NiftyTests(unittest.TestCase):
+    def test_technical_candles_preserve_open_and_missing_values(self):
+        rows = nfo.sample(config(source="sample", interval="5m"))
+        self.assertEqual(simulate(config(interval="5m"), rows)["curve"][0][4:8],
+                         [25660, rows[0].high, rows[0].low, rows[0].close])
+        self.assertEqual(nfo.parse_csv(nfo.export(rows)), rows)
+        self.assertEqual(simulate(config(), prices())["curve"][0][4:7], [None, None, None])
+
     def test_index_driven_switch_and_premium_accounting(self):
         r = simulate(config(), prices())
         self.assertEqual(

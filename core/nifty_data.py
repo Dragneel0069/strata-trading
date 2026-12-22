@@ -174,7 +174,7 @@ def kite_history(cfg):
             if not "09:15" <= dt.strftime("%H:%M") < "15:30":
                 continue
             key = dt.replace(tzinfo=None).isoformat()
-            seen[key] = (r[4], r[2], r[3]) if not i else Premium(r[1], r[4])
+            seen[key] = (r[4], r[2], r[3], r[1]) if not i else Premium(r[1], r[4])
         streams.append(seen)
     idx, ce, pe = streams
     if any(t[:10] < cfg.start.isoformat() or t[:10] > cfg.end.isoformat() for t in idx):
@@ -196,6 +196,7 @@ def kite_history(cfg):
             cfg.lot_size,
             high=idx[t][1],
             low=idx[t][2],
+            opening=idx[t][3],
         )
         for t in sorted(idx)
     ]
@@ -253,7 +254,7 @@ def sample(cfg):
                     / 20
                 )
                 legs[k, side] = Premium(rows[-1].legs[k, side].close if rows else mark, mark)
-        rows.append(Frame(t, spot, legs, cfg.expiry, cfg.lot_size))
+        rows.append(Frame(t, spot, legs, cfg.expiry, cfg.lot_size, opening=spot))
     return group_minutes(rows, cfg.interval)
 
 
@@ -278,6 +279,7 @@ def group_minutes(rows, interval):
                 {k: Premium(p.opening, end.legs[k].close) for k, p in start.legs.items()},
                 start.expiry,
                 start.lot_size,
+                opening=start.opening,
                 high=max(b.high or b.close for b in batch),
                 low=min(b.low or b.close for b in batch),
             )
@@ -313,6 +315,7 @@ def parse_csv(text):
             expiry = date.fromisoformat(r["expiry"])
             lot = int(r["lot_size"])
             close = float(r["index_close"])
+            opening = float(r["index_open"]) if "index_open" in fields else None
             high = float(r["index_high"]) if "index_high" in fields else None
             low = float(r["index_low"]) if "index_low" in fields else None
             strike = int(r["strike"])
@@ -323,9 +326,11 @@ def parse_csv(text):
             ):
                 raise ValueError("Use ordered timestamps and one expiry and lot size per file.")
             if not frames or frames[-1].t != t:
-                frames.append(Frame(t, close, {}, expiry, lot, high=high, low=low))
+                frames.append(Frame(t, close, {}, expiry, lot, high=high, low=low, opening=opening))
             f = frames[-1]
-            if (f.close, f.high, f.low) != (close, high, low) or (strike, "CE") in f.legs:
+            if (f.opening, f.close, f.high, f.low) != (opening, close, high, low) or (
+                strike, "CE"
+            ) in f.legs:
                 raise ValueError("Duplicate strike or inconsistent index at this time.")
             for s in ("ce", "pe"):
                 f.legs[strike, s.upper()] = (
@@ -361,11 +366,13 @@ def csv_info(rows):
 
 def export(rows):
     quotes = next(iter(rows[0].legs.values())).ask is not None
+    opens = all(r.opening is not None for r in rows)
     ranges = all(r.high is not None for r in rows)
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(
         ["timestamp", "index_close", "expiry", "strike", "lot_size"]
+        + (["index_open"] if opens else [])
         + (["index_high", "index_low"] if ranges else [])
         + (
             ["ce_bid", "ce_ask", "pe_bid", "pe_ask"]
@@ -380,6 +387,7 @@ def export(rows):
             a, b = f.legs[k, "CE"], f.legs[k, "PE"]
             writer.writerow(
                 [f.t, f.close, f.expiry, k, f.lot_size]
+                + ([f.opening] if opens else [])
                 + ([f.high, f.low] if ranges else [])
                 + (
                     [a.bid, a.ask, b.bid, b.ask]

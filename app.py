@@ -138,8 +138,9 @@ def live_quick_backtest(
     interval: str = "5m",
     strategy: str = "ema",
     capital: float | None = None,
+    snapshot: str | None = None,
 ):
-    return live_feed.quick_backtest(symbol, interval, strategy, capital)
+    return live_feed.quick_backtest(symbol, interval, strategy, capital, snapshot=snapshot)
 
 
 @app.get("/quant")

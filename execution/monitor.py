@@ -72,17 +72,18 @@ class Monitor:
             "orders": [],
             "open_at_poll": len(positions),
         }
+        # Multiple paper strategies can hold the same contract with different stops.
         prices = {}
         due = {}
         pnl = self.db.daily_realized_pnl(self.broker, day, mode)
         realized = pnl
         for p in positions:
             if p.trade_date < day or hm >= p.exit_time_ist:
-                due[p.symbol] = "time"
+                due[p.position_id] = "time"
             try:
-                if engine.live and (p.symbol in due or self.db.kill_switch_reason(mode)):
+                if engine.live and (p.position_id in due or self.db.kill_switch_reason(mode)):
                     continue  # Emergency and scheduled exits do not depend on a local quote.
-                price = prices[p.symbol] = self._quote(p)
+                price = prices[p.position_id] = self._quote(p)
                 if engine.live and self.broker == "vantage_mt5":
                     pnl += engine.adapters[self.broker].floating_profit(p, price)
                 else:
@@ -98,16 +99,17 @@ class Monitor:
                     )
                 reason = evaluate_exit(p, price, hm)
                 if reason:
-                    due[p.symbol] = reason
+                    due[p.position_id] = reason
             except Exception as exc:
                 issues[p.symbol] = f"Quote/P&L unavailable ({type(exc).__name__})"
                 if engine.live:
-                    due[p.symbol] = "quote_failure"
+                    due[p.position_id] = "quote_failure"
         if pnl <= -abs(engine.risk.limits.max_daily_loss) and not self.db.kill_switch_reason(mode):
             self.db.trigger_kill_switch(f"{self.broker} marked loss limit reached", mode)
         halt = self.db.kill_switch_reason(mode)
         if halt:
             report["halt"] = halt
+        due_symbols = {p.symbol for p in positions if p.position_id in due}
         for row in pending:
             if not engine.live:
                 continue
@@ -117,7 +119,7 @@ class Monitor:
                 or halt
                 or row["trade_date"] < day
                 or hm >= "15:15"
-                or row["symbol"] in due
+                or row["symbol"] in due_symbols
                 or row["filled_qty"] > 0
             ):
                 try:
@@ -125,13 +127,13 @@ class Monitor:
                 except Exception as exc:
                     issues[row["symbol"]] = f"Check cancellation ({type(exc).__name__})"
         for p in positions:
-            reason = "kill" if halt else due.get(p.symbol)
+            reason = "kill" if halt else due.get(p.position_id)
             if not reason or any(r["symbol"] == p.symbol for r in pending):
                 continue
-            if not engine.live and p.symbol not in prices:
+            if not engine.live and p.position_id not in prices:
                 continue
             try:
-                result = engine.close_position(p, prices.get(p.symbol), reason)
+                result = engine.close_position(p, prices.get(p.position_id), reason)
                 report["orders"].append([p.symbol, reason, result.status])
                 if not result.accepted:
                     issues[p.symbol] = result.message or result.status

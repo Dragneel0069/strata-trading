@@ -39,6 +39,7 @@ class Frame:
     session_end: bool = False
     high: float | None = None
     low: float | None = None
+    opening: float | None = None
 
     def __post_init__(self):
         if self.high is not None or self.low is not None:
@@ -48,6 +49,11 @@ class Frame:
                 or not 0 < self.low <= self.close <= self.high <= 1e7
             ):
                 raise ValueError("Index high and low must contain the close.")
+        if self.opening is not None and not (
+            0 < self.opening <= 1e7
+            and (self.low is None or self.low <= self.opening <= self.high)
+        ):
+            raise ValueError("Check the index open against its high and low.")
         if not 0 < self.close <= 1e7 or not 0 < self.lot_size <= 10000:
             raise ValueError("Check the NIFTY 50 close and lot size.")
         if self.t[:10] > self.expiry.isoformat() or not "09:15" <= self.t[11:16] < "15:30":
@@ -254,9 +260,9 @@ class NiftySimulation(Simulation):
                 self.equity,
                 c.capital * bar.close / self.first_price,
                 dd,
-                bar.close,
-                bar.high or bar.close,
-                bar.low or bar.close,
+                bar.opening,
+                bar.high,
+                bar.low,
                 bar.close,
                 self.signals.value,
                 selected,

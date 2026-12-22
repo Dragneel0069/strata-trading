@@ -228,7 +228,7 @@ def main():
             executable_path=os.getenv("CHROMIUM")
             or ("/usr/bin/chromium" if Path("/usr/bin/chromium").exists() else None)
         )
-        for group in args.groups or [name for name in suite if name not in {"ledger", "heartbeat", "tape_fixture"}]:
+        for group in args.groups or [name for name in suite if name not in {"ledger", "heartbeat", "tape_fixture", "live"}]:
             with (out / (group + ".csv")).open("w", newline="", encoding="utf-8") as stream:
                 writer = csv.writer(stream)
                 writer.writerow(["Action", "Control", "Observed output"])
@@ -302,6 +302,120 @@ def study():
     expect(q("#tip")).to_be_visible()
     snap("five-minute-study")
     widths()
+
+
+@test
+def technical():
+    goto("/backtest", "#results")
+    click("[data-chart=price]")
+    check("#legend", "75 / 75")
+    for style in ("line", "candles"):
+        click(f"[data-style={style}]")
+        expect(q(f"[data-style={style}]")).to_have_class(re.compile("active"))
+    for key, label in (("ema", "EMA5"), ("rsi", "RSI(14)"), ("bb", "BB("), ("sma20", "SMA20")):
+        for _ in range(2):
+            click(f"[data-ind={key}]")
+            active = "active" in q(f"[data-ind={key}]").get_attribute("class").split()
+            assert (label in check("#legend")) == active
+    click("[data-n='30']")
+    click("#zoomIn")
+    check("#legend", "21 / 75")
+    assert not q("#range .active").count()
+    click("#zoomOut")
+    check("#legend", "29 / 75")
+    click("#zoomReset")
+    check("#legend", "75 / 75")
+    widths()
+    snap("technical")
+    # Close-only option CSVs should never be presented as candlesticks.
+    select("#source", "csv")
+    with p.expect_file_chooser() as file:
+        click("#upload")
+    with p.expect_response("**/api/import") as response:
+        file.value.set_files(Path(__file__).resolve().parents[1] / "examples/nifty.csv")
+    assert response.value.ok
+    run("#submit", "/api/backtest")
+    click("[data-chart=price]")
+    check("#legend", "Line only")
+    expect(q("[data-style=candles]")).to_be_disabled()
+    assert not re.search("NaN|Infinity", q("#chart").inner_html())
+    q("#plot").hover()
+    check("#tip", "O —")
+
+
+@test
+def live():
+    goto("/live", "#marketPicker button")
+    check("#lastPrice", "₹")
+    click("#toggleGuide")
+    expect(q("#beginnerGuide")).to_be_visible()
+    click("#toggleGuide")
+    click("#toggleAuto")
+    check("#toggleAuto", "PAUSED")
+    for i in range(q(".sym-btn").count()):
+        with p.expect_response("**/api/live/candles?*") as response:
+            click(".sym-btn", i)
+        payload = response.value.json()
+        check("#symLabel", payload["label"])
+        check("#lastPrice", "₹" if payload["currency"] == "INR" else "$")
+        if payload["symbol"] in ("BTCUSDT", "NIFTY"):
+            for j in range(q("#tfGroup button").count()):
+                with p.expect_response("**/api/live/candles?*") as timeframe:
+                    click("#tfGroup button", j)
+                assert timeframe.value.json()["interval"].upper() == q("#tfGroup .active").inner_text()
+            for j in range(q(".cap-chip").count()):
+                click(".cap-chip", j)
+                assert int(q("#btCapital").input_value()) > 0
+    click("#showEma")
+    click("#showEma")
+    q("#liveCanvas").hover()
+    check("#chartTooltip", "O ")
+    for strategy in ["rsi", "channel", "supertrend", "bollinger", "ema"]:
+        select("#btStrategy", strategy)
+        with p.expect_response("**/api/live/backtest?*") as response:
+            click("#runBtBtn")
+        assert response.value.ok, response.value.text()
+        assert "snapshot=" in response.value.url
+        expect(q("#btResult")).to_be_visible()
+        check("#btBars", "60")
+        check("#btResult")
+        if strategy != "ema":
+            click("#clearMarkers")
+            expect(q("#btResult")).to_be_hidden()
+    snap("live", True)
+    widths()
+    fill("#btCapital", "0")
+    expect(q("#btResult")).to_be_hidden()
+    click("#runBtBtn")
+    check("#btError", "capital")
+    p.route("**/api/live/candles?*", lambda r: r.fulfill(status=503, body="Unavailable"))
+    click(".sym-btn", 0)
+    check("#liveBadgeText", "Offline")
+    assert q("#lastPrice").inner_text() == "—"
+    expect(q("#runBtBtn")).to_be_disabled()
+    assert q("#liveCanvas").evaluate("c=>!c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean)")
+    p.unroute("**/api/live/candles?*")
+    click("#refreshBtn")
+    check("#lastPrice", "₹")
+    expect(q("#runBtBtn")).to_be_enabled()
+    pending = []
+    p.route("**/api/live/backtest?*", lambda r: pending.append(r))
+    with p.expect_request("**/api/live/backtest?*"):
+        click("#runBtBtn")
+    click(".sym-btn", 1)
+    check("#symLabel", "Bank NIFTY")
+    check("#lastPrice", "₹")
+    assert pending
+    pending[0].continue_()
+    p.unroute("**/api/live/backtest?*")
+    with p.expect_response("**/api/live/backtest?*") as latest:
+        click("#runBtBtn")
+    assert latest.value.json()["symbol"] == "BANKNIFTY"
+    expect(q("#btResult")).to_be_visible()
+    select("#btStrategy", "rsi")
+    expect(q("#btResult")).to_be_hidden()
+    click("#toggleAuto")
+    check("#toggleAuto", "ON")
 
 
 @test

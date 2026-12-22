@@ -80,6 +80,7 @@ class RiskGuard:
             req.tp_bps,
             req.contract_size,
             req.market_protection_pct,
+            req.max_spread_pct,
             self.limits.max_daily_loss,
             self.limits.max_order_qty,
         ):

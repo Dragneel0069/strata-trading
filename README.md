@@ -81,6 +81,12 @@ PCR, strike walls, max pain, changes in OI and signed gamma refer only to the vi
 
 The private Cloud preview has cached public daily and hourly history for 15 symbols, including 2025. Its crypto hourly series covers 2025. The downloadable code requests public history when needed and omits the preview cache, personal data, broker credentials and local environment. Availability of public data varies by network and location. Select **Generated sample** for a deterministic offline test. Sample data is synthetic and capped at 5,000 rows.
 
+## Live Charts and quick backtests
+
+[Live Charts](http://127.0.0.1:3000/live) shows up to 180 candles. Prices may be delayed. The change is measured from the first displayed close. A forming candle can appear on the chart. **Run on live chart** uses only the completed candles from that snapshot. If another tab replaces the snapshot, refresh the chart before rerunning. A change of instrument, interval, strategy, capital or completed data clears the previous result.
+
+The quick test holds a single long position or cash. It allocates 95% of capital, charges 2 basis points per side (5 for crypto), adds 1 basis point of adverse slippage per fill and halts at a 20% drawdown. The EMA 5/13 rule starts after 13 closes and can first fill at the next open. Remaining positions close at the last completed candle. Index simulations use hypothetical units of the underlying index. The gold feed uses the GC futures price as a proxy. Use the NIFTY Backtester for options premiums and lot sizes.
+
 ## Paper replay and monitoring
 
 Open [Monitor](http://127.0.0.1:3000/monitor) and use **Next event** to see the first entry in the example. **Finish** applies the remaining risk checks through the 15:15 IST open. For the 17 December 2026 NIFTY EMA example with one lot and zero assumed spread, the 25,550 call fills at ₹181.60 and closes at ₹215.85. Estimated fees are ₹79.46. The simulated net is ₹2,146.79. Changing the session, lot size or costs changes this result.
@@ -220,7 +226,7 @@ timestamp,index_close,expiry,strike,lot_size,ce_open,ce_close,pe_open,pe_close
 2026-12-18T09:15:00,25602.35,2026-12-22,25600,65,145.50,151.25,132.15,127.00
 ```
 
-For range-based strategies, add `index_high,index_low` together. The low and high must include the close and be consistent across strikes at each timestamp. Use ISO dates and bar start timestamps in Indian time. Explicit offsets are converted to IST. For quote snapshots replace the last four fields with `ce_bid,ce_ask,pe_bid,pe_ask`. To use ATM mode, repeat each timestamp for every available strike and keep the index close identical. Keep the same strikes throughout a file. CSV premiums use a ₹0.05 tick. Choose the matching source timeframe because imports are not resampled.
+For range-based strategies, add `index_high,index_low` together. Add `index_open` for candlesticks. The technical chart switches to a closing-price line when any OHLC field is missing. The low and high must include the close and be consistent across strikes at each timestamp. Use ISO dates and bar start timestamps in Indian time. Explicit offsets are converted to IST. For quote snapshots replace the last four fields with `ce_bid,ce_ask,pe_bid,pe_ask`. To use ATM mode, repeat each timestamp for every available strike and keep the index close identical. Keep the same strikes throughout a file. CSV premiums use a ₹0.05 tick. Choose the matching source timeframe because imports are not resampled.
 
 
 ## Broker setup

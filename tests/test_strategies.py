@@ -142,7 +142,7 @@ class StrategyReplays(unittest.TestCase):
 
     def test_signal_and_fills_before_a_changed_suffix_are_identical(self):
         rows, _ = nfo.history(nifty(), None)
-        altered = rows[:40] + [replace(r, close=25600, high=25600, low=25600) for r in rows[40:]]
+        altered = rows[:40] + [replace(r, opening=25600, close=25600, high=25600, low=25600) for r in rows[40:]]
         for strategy in PRICE_STRATEGIES:
             with self.subTest(strategy=strategy):
                 cfg = nifty(strategy=strategy)

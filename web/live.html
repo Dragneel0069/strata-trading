@@ -54,7 +54,7 @@
           </div>
           <div>
             <strong>Safe practice first</strong>
-            <p>Use the <b>Test a strategy</b> panel on the right to see how a rule performed on the exact candles shown here. Always test in paper mode before risking live funds.</p>
+            <p>Use the <b>Test a strategy</b> panel on the right to see how a rule performed on the completed candles shown here. Always test in paper mode before risking live funds.</p>
           </div>
         </div>
       </section>
@@ -74,7 +74,7 @@
               </div>
               <div class="big-price-row">
                 <span id="lastPrice" class="big-price">—</span>
-                <span id="priceChange" class="price-change">—</span>
+                <span id="priceChange" class="price-change" title="Change from the first visible close">—</span>
               </div>
             </div>
             <div class="tf-controls">
@@ -87,7 +87,7 @@
             <span>Session High: <b id="sHigh">—</b></span>
             <span>Session Low: <b id="sLow">—</b></span>
             <span>Source: <b id="sSource">—</b></span>
-            <span>Updated: <b id="sUpdated">—</b></span>
+            <span>Fetched: <b id="sUpdated">—</b></span>
           </div>
 
           <div class="canvas-wrap">
@@ -107,18 +107,19 @@
 
         <aside class="card bt-card">
           <h2>Test a strategy on this chart</h2>
-          <p class="muted-sm">Runs Strata's real simulator on the exact candles shown — zero real orders.</p>
+          <p class="muted-sm">Uses completed candles only. Simulates long positions with 95% of capital, 1 bp slippage and fees of 2 bp per side (5 bp for crypto). Index trades are hypothetical.</p>
 
           <label for="btStrategy">Strategy</label>
           <div class="select"><select id="btStrategy" class="full-select"></select></div>
           <p id="strategyBlurb" class="blurb"></p>
 
           <label for="btCapital">Starting practice money</label>
-          <input id="btCapital" type="number" min="100" step="100" value="100000" class="full-input" />
+          <input id="btCapital" type="number" min="100" max="10000000000" step="any" value="100000" class="full-input" />
           <div id="capChips" class="chip-row"></div>
 
-          <button id="runBtBtn" class="primary wide-btn" type="button">Run on live chart</button>
+          <button id="runBtBtn" disabled class="primary wide-btn" type="button">Run on live chart</button>
 
+          <p id="btError" role="alert" class="error" hidden></p>
           <div id="btResult" class="bt-result" hidden>
             <div id="btVerdict" class="verdict"></div>
             <p id="btPlain" class="plain-text"></p>

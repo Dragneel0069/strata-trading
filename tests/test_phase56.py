@@ -226,6 +226,19 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(data["health"], "Check monitor")
         self.assertFalse(dashboard(self.path, mode="live")["halted"])
 
+    def test_same_symbol_positions_have_independent_stops_and_marks(self):
+        second = OrderRequest(
+            "zerodha", "NIFTY26D2225550CE", "BUY", 65, "rsi", "second",
+            price=181.60, sl_pct=5,
+        )
+        self.assertTrue(self.engine.submit_entry(second).accepted)
+        monitor = Monitor(self.engine, "zerodha", paper_quotes=lambda symbol: 182.60)
+        self.assertAlmostEqual(monitor.cycle()["floating"], 130)
+        monitor.paper_quotes = lambda symbol: 170
+        report = monitor.cycle()
+        self.assertEqual(report["orders"], [[second.symbol, "sl", "FILLED"]])
+        self.assertEqual([p.strategy_id for p in self.db.list_open_positions("zerodha")], ["ema"])
+
     def test_floating_excludes_realized_and_requires_an_actual_quote(self):
         monitor = Monitor(self.engine, "zerodha", paper_quotes=lambda symbol: 182.60)
         self.assertEqual(monitor.cycle()["floating"], 65)

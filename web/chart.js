@@ -67,14 +67,12 @@ function minmax(items) {
 function calcEMA(values, period) {
   const out = new Array(values.length).fill(null);
   if (values.length < period) return out;
-  let sum = 0;
-  for (let i = 0; i < period; i++) sum += values[i];
-  let ema = sum / period;
-  out[period - 1] = ema;
+  // Seed from the first observation, like NautilusTrader.
+  let ema = values[0];
   const k = 2 / (period + 1);
-  for (let i = period; i < values.length; i++) {
+  for (let i = 0; i < values.length; i++) {
     ema = (values[i] - ema) * k + ema;
-    out[i] = ema;
+    if (i >= period - 1) out[i] = ema;
   }
   return out;
 }
@@ -193,6 +191,17 @@ function plot() {
   } else if (focus) {
     startIdx = Math.max(0, curve.length - focus);
   }
+  // A manual pan or zoom need not match any of the trailing range presets.
+  for (const button of $('range').querySelectorAll('[data-n]')) {
+    const span = Number(button.dataset.n) || curve.length;
+    button.classList.toggle('active', endIdx === curve.length && startIdx === curve.length - span);
+  }
+  const hasOHLC = !nifty || curve.every((r) => r[4] != null && r[5] != null && r[6] != null);
+  const candlesButton = document.querySelector('[data-style="candles"]');
+  candlesButton.disabled = !hasOHLC;
+  const candle = isPrice && hasOHLC && priceStyle === 'candles';
+  candlesButton.classList.toggle('active', candle);
+  document.querySelector('[data-style="line"]').classList.toggle('active', !candle);
   const rows = curve.slice(startIdx, endIdx);
   const ema5 = ema5All ? ema5All.slice(startIdx, endIdx) : null;
   const ema13 = ema13All ? ema13All.slice(startIdx, endIdx) : null;
@@ -210,7 +219,7 @@ function plot() {
 
   let rangeVals;
   if (isPrice) {
-    rangeVals = rows.flatMap((r) => [r[5], r[6]]);
+    rangeVals = rows.flatMap((r) => [r[5] ?? r[7], r[6] ?? r[7]]);
     if (bbU) rangeVals = rangeVals.concat(bbU, bbL);
     if (ema5) rangeVals = rangeVals.concat(ema5, ema13);
     if (sma20) rangeVals = rangeVals.concat(sma20);
@@ -235,6 +244,7 @@ function plot() {
       `<span class="legenditem"><i class="swatch"></i>${nifty ? 'NIFTY 50' : c.symbol} <strong>${nifty ? num(last[7]) : price(c, last[7])}</strong></span>`,
       `<span class="legenditem">${n} / ${curve.length} bars · ${intervals[c.interval]}</span>`,
     );
+    if (!hasOHLC) legendItems.push('<span class="legenditem">Line only · incomplete OHLC</span>');
     if (ind.ema && ema5.at(-1) != null) {
       legendItems.push(
         `<span class="legenditem"><i class="swatch" style="background:${blue};height:3px"></i>EMA5 <strong>${num(ema5.at(-1))}</strong></span>`,
@@ -281,7 +291,6 @@ function plot() {
     b = h - axisH - rsiPaneH - (rsiPaneH ? 14 : 0),
     right = w - Math.max(68, lastLabel.length * 7.2 + 18, fmt(high).length * 6.8 + 14, fmt(low).length * 6.8 + 14);
 
-  const candle = isPrice && priceStyle === 'candles';
   const x = (i) => l + (candle || n === 1 ? (i + 0.5) / n : i / (n - 1)) * (right - l);
   const y = (v) => b - ((b - t) * (v - low)) / (high - low || 1);
   const line = (x1, y1, x2, y2, stroke, more = '') =>
@@ -395,7 +404,7 @@ function plot() {
       if (nifty) {
         if (buy) {
           const call = event.right === 'CE';
-          const yy = y(call ? rows[i][6] : rows[i][5]) + (call ? 8 : -8);
+          const yy = y(rows[i][call ? 6 : 5] ?? rows[i][7]) + (call ? 8 : -8);
           svg += `<path d="M0 0l-5.5 9h11Z" transform="translate(${x(i)} ${yy}) rotate(${call ? 0 : 180})" fill="${call ? green : '#7653c4'}" stroke="white" stroke-width="1"/>`;
         } else {
           svg += `<circle cx="${x(i)}" cy="${y(rows[i][7])}" r="3.6" fill="#475569" stroke="white" stroke-width="1"/>`;
@@ -626,8 +635,6 @@ if ($('techToolbar')) {
     const styleBtn = e.target.closest('[data-style]');
     if (styleBtn) {
       priceStyle = styleBtn.dataset.style;
-      for (const b of $('techToolbar').querySelectorAll('[data-style]'))
-        b.classList.toggle('active', b === styleBtn);
       plot();
       return;
     }

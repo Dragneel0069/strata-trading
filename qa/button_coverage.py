@@ -6,7 +6,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 GROUPS = {
-    "index.html": ("backtest", "imports", "public", "pagination"),
+    "index.html": ("backtest", "technical", "imports", "public", "pagination"),
+    "live.html": ("live",),
     "kraken.html": ("kraken",),
     "monitor.html": ("monitor", "recovery", "ledger", "heartbeat"),
     "research.html": ("optimizer", "portfolio", "walk", "risk"),
