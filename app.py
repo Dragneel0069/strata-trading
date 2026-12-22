@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import kraken, live_feed, nifty_data, quant, research, structure, validation
+from core import alpha, kraken, live_feed, nifty_data, quant, research, structure, validation
 from core.engine import Settings, simulate
 from core.feeds import SYMBOLS, availability, history, read_csv
 from core.market_data import MARKETS
@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent
 class Session:
     rehearsal: PaperReplay | None = None
     runs: OrderedDict = field(default_factory=OrderedDict)
+    alpha_dates: dict = field(default_factory=dict)
     rows: list = field(default_factory=list)
     lock: object = field(default_factory=threading.RLock)
     accessed: float = field(default_factory=time.monotonic)
@@ -218,6 +219,42 @@ def structure_archive(day: str | None = None):
 def structure_kite(obj: Session = Depends(session)):
     with obj.lock:
         return structure.kite()
+
+
+@app.get("/alpha")
+def alpha_page():
+    return FileResponse(ROOT / "web" / "alpha.html")
+
+
+@app.get("/api/alpha")
+def alpha_options():
+    return alpha.catalog()
+
+
+@app.get("/api/alpha/calendar/{market}")
+def alpha_calendar(market: quant.Market):
+    return sorted(quant.session_series(market))
+
+
+@app.post("/api/alpha")
+def alpha_run(request: alpha.Experiment, obj: Session = Depends(session)):
+    with obj.lock:
+        report = alpha.run(request)
+        seen = obj.alpha_dates.setdefault(request.market, set())
+        report["reused"] = len(seen.intersection(report["test"]["days"]))
+        seen.update(research.dates_for(request.market, request.start, request.end))
+        return report
+
+
+@app.post("/api/alpha/forward")
+def alpha_forward(config: quant.LabConfig, obj: Session = Depends(session)):
+    with obj.lock:
+        report = alpha.forward(config)
+        days = report["summary"]["days"]
+        seen = obj.alpha_dates.setdefault(config.market, set())
+        report["reused"] = len(seen.intersection(days))
+        seen.update(days)
+        return report
 
 
 @app.get("/research")

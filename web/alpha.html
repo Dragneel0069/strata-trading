@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Alpha Engine · Strata</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/alpha.css" />
+    <script type="module" src="/static/alpha.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <a class="brand" href="/backtest"
+          ><img src="/static/mark.svg" width="32" height="32" alt="" />Strata</a
+        >
+        <nav aria-label="Research">
+          <a href="/quant">Quant Lab</a><a href="/alpha" aria-current="page">Alpha Engine</a>
+          <a href="/research">Optimizer</a><a href="/research#walk">Walk-forward</a>
+          <a href="/research#portfolio">Portfolio</a><a href="/wickline/">Wickline</a>
+        </nav>
+        <span class="safe">Research only</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="title row spread">
+        <div>
+          <h1>Alpha Engine</h1>
+          <p>Discover strategies on five-minute data and test one finalist on later sessions.</p>
+        </div>
+        <div class="row actions">
+          <select id="history" aria-label="Saved experiments">
+            <option value="">New experiment</option>
+          </select>
+          <button id="guide" type="button">Method</button>
+        </div>
+      </div>
+      <div class="layout">
+        <aside>
+          <form id="setup" class="panel">
+            <div class="row spread">
+              <h2>Experiment</h2>
+              <button type="button" id="reset" class="link">Reset</button>
+            </div>
+            <fieldset id="controls" disabled>
+              <label>Market<select id="market"></select></label>
+              <div class="pair">
+                <label>Start<input type="date" id="start" required /></label
+                ><label>End<input type="date" id="end" required /></label>
+              </div>
+              <div class="row spread">
+                <strong>Signal families</strong><span id="seedCount"></span>
+              </div>
+              <div id="families" class="pair"></div>
+              <div class="pair">
+                <label>Rounds<select id="rounds"></select></label
+                ><label>Walk windows<select id="folds"></select></label>
+              </div>
+              <label
+                >Final holdout <output id="holdoutValue"></output
+                ><input type="range" min="20" max="50" step="5" id="holdout"
+              /></label>
+              <details>
+                <summary>Entry, exits &amp; costs</summary>
+                <div class="pair" id="execution">
+                  <label>First entry · IST<select id="first_entry"></select></label>
+                </div>
+                <label class="check"
+                  ><input id="explore_exits" type="checkbox" />Test entry and exit variants</label
+                >
+                <p>
+                  From round two, also try a 30-minute later start or a stop and target of 20% / 40%
+                  for options and 0.3% / 0.6% for FX and gold.
+                </p>
+                <p>
+                  First qualifying signal per day. Enter at the next open and close by 15:15 IST.
+                  Blank stops and targets are off.
+                </p>
+              </details>
+              <details>
+                <summary>Validation thresholds</summary>
+                <div class="pair" id="limits"></div>
+              </details>
+              <button id="run" class="primary" type="submit">Run experiment</button>
+            </fieldset>
+            <p id="info" role="status">Reading local archive…</p>
+          </form>
+        </aside>
+        <section id="workspace" aria-label="Research report">
+          <div id="warning" class="notice" role="alert" hidden></div>
+          <div id="plan"></div>
+          <div id="report" hidden>
+            <div class="panel reportHead" id="headline"></div>
+            <div class="tabs" id="tabs" aria-label="Report sections">
+              <button data-tab="review">Validation</button>
+              <button data-tab="trials">Research loop</button>
+              <button data-tab="decay">Signal decay</button>
+              <button data-tab="trades">Trades</button>
+              <button data-tab="paper">Paper monitor</button>
+            </div>
+            <div id="view"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dialog id="method">
+      <form method="dialog">
+        <div class="row spread">
+          <h2>How the engine works</h2>
+          <button>Close</button>
+        </div>
+      </form>
+      <h3>01 · Generate</h3>
+      <p>
+        Each family starts with three parameter sets. EMA plus channel and RSI plus Bollinger also
+        test agreement when both families are selected. Each pair requires both votes on the same
+        bar. EMA labels show fast / slow, RSI shows period / lower / upper, channel shows period and
+        Bollinger shows period / width.
+      </p>
+      <h3>02 · Refine</h3>
+      <p>
+        The first half of development data drives the search. Rank by net return minus maximum
+        drawdown in percentage points, with at least eight trades. Compare candidates on common
+        priced dates. Vary the top three lookbacks, shortening sparse rules and lengthening ones
+        whose gains vanished after costs. Later rounds use smaller changes.
+      </p>
+      <h3>03 · Walk forward</h3>
+      <p>
+        Before each window, re-rank the generated pool on all earlier data. Only the chosen
+        candidate counts in the next window. The final ranking uses all development sessions. The
+        winner can differ from earlier selections.
+      </p>
+      <h3>04 · Validate once</h3>
+      <p>
+        Only the locked winner sees the final holdout. The score counts equally weighted checks. All
+        seven must pass. The cost scenario scales recorded fees and slippage on the same fills and
+        requires positive modeled costs. Daily Sharpe uses fixed-capital net changes, zero risk-free
+        rate and √252. Valid no-signal sessions count as zero. Unpriced signals are excluded and
+        reduce coverage.
+      </p>
+      <p>
+        NIFTY trades one nearest-expiry ATM option lot. FX uses approximately USD 9,500 of exposure
+        and gold uses one ounce. All trades are simulated. Drawdown uses end-of-session equity.
+      </p>
+      <h3>05 · Track</h3>
+      <p>
+        Log subsequent paper results manually. Reports and journal entries stay in this browser.
+        Overlap warnings use previous Alpha Engine runs in this browser and server session. Other
+        experiments or devices may also have used these dates. Repeated tuning increases false
+        discoveries. Reserve genuinely new data before drawing conclusions.
+      </p>
+    </dialog>
+  </body>
+</html>

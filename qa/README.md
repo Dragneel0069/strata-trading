@@ -111,3 +111,14 @@ python qa/wickline.py browser-evidence
 ```
 
 The browser check uses the loopback fixture on port 3845, blocks external browser quotes, and checks a NIFTY run, marker visibility at the replay cursor, MACD, a local indicator script, both return links, the market list, search, every Strata symbol and narrow screens. The quotes are synthetic. Stop the fixture with Ctrl+C.
+
+## Alpha Engine
+
+Run the engine tests with the project Python environment. For Chromium use a fresh local Strata instance, with no broker credentials, listening on port 3845. Stop any fixture using that port first.
+
+```sh
+python -m unittest discover -s tests -p test_alpha.py -v
+python app.py --port 3845
+```
+
+In a second terminal run `python qa/alpha.py browser-evidence`. The test covers default discovery, settings, JSON and CSV exports, paper entries, date overlap, forward replay, FX risk variants, mobile widths and the Quant Lab handoff.
