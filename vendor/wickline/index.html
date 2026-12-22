@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <!-- The same policy as server.mjs (PAGE_CSP), for a static copy of the site. Its connect-src also allows any https: server and a local one (Settings → Advanced: Server URL). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:* wss://data-stream.binance.vision wss://stream.binance.com:9443 wss://fstream.binance.com wss://ws-feed.exchange.coinbase.com wss://stream.bybit.com wss://stream.bytick.com wss://ws.okx.com:8443 wss://ws.bitstamp.net wss://streamer.finance.yahoo.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wickline</title>
+  <meta name="description" content="Free, open-source charting platform: live crypto, stocks, forex, futures, 100 indicators, your own JavaScript indicators, drawing tools, alerts and multi-chart layouts.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/community.css">
+  <link rel="stylesheet" href="css/options.css">
+  <link rel="stylesheet" href="css/strata.css">
+  <script src="js/first-paint.js"></script>
+</head>
+<body>
+  <nav class="strata-bar" aria-label="Strata workspace">
+    <a href="/backtest" class="strata-home"><img src="/static/mark.svg" width="22" height="22" alt="">Strata</a>
+    <a id="strata-backtest" href="/backtest">Backtester</a>
+    <a id="strata-live" href="/live">Live charts</a>
+    <span class="strata-divider"></span>
+    <select id="strata-market" class="select" aria-label="Strata market">
+      <option value="" disabled selected>Strata markets</option>
+    </select>
+    <span id="strata-context"></span>
+    <span class="spacer"></span>
+    <a class="hide-sm" href="/monitor">Paper monitor</a>
+  </nav>
+  <header class="topbar">
+    <div class="brand" title="Wickline">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="color: var(--accent)">
+        <path d="M12 2.5v19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <rect x="7.5" y="7" width="9" height="10" rx="2.2" fill="currentColor"/>
+      </svg>
+      <span>Wickline</span>
+    </div>
+
+    <button id="symbol-btn" class="symbol-btn" title="Change symbol (or just start typing)" data-i18n-title="app.hdr.symbolTip">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="symbol-ticker">—</span>
+    </button>
+    <button id="compare-btn" class="tb-btn icon" title="Compare with another symbol" aria-label="Compare with another symbol" data-i18n-title="app.hdr.compare" data-i18n-aria-label="app.hdr.compare">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="divider"></div>
+    <div id="tf-group" class="btn-group" role="group" aria-label="Timeframe" data-i18n-aria-label="app.hdr.timeframe"></div>
+    <div class="divider"></div>
+
+    <select id="chart-type" class="select" title="Chart type" aria-label="Chart type" data-i18n-title="app.hdr.chartType" data-i18n-aria-label="app.hdr.chartType"></select>
+
+    <div class="divider"></div>
+    <button id="ind-btn" class="tb-btn" title="Indicators and scripts (/)" data-i18n-title="app.hdr.indTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 17l5-6 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-i18n="app.hdr.ind">Indicators</span>
+    </button>
+    <button id="ed-btn" class="tb-btn" title="Script editor: write your own indicators" data-i18n-title="app.hdr.edTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-i18n="app.hdr.ed">Script editor</span>
+    </button>
+    <button id="sc-btn" class="tb-btn" title="Screener: find stocks to trade (gainers, unusual volume, breakouts, oversold…)" data-i18n-title="app.hdr.scTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5h16l-6 7.5V18l-4 2v-7.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span data-i18n="app.hdr.sc">Screener</span>
+    </button>
+    <button id="hm-btn" class="tb-btn" title="Heatmap: the largest stocks in the US and 17 other markets, or the top coins, by sector, sized by market cap and coloured by their move" data-i18n-title="app.hdr.hmTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h9v9H4zM15 4h5v5h-5zM15 11h5v9h-5zM4 15h9v5H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span data-i18n="app.hdr.hm">Heatmap</span>
+    </button>
+    <button id="nw-btn" class="tb-btn" title="News: live headlines ranked by what's moving markets, the economic calendar and earnings" data-i18n-title="app.hdr.nwTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5h11v14H6.5A1.5 1.5 0 0 1 5 17.5zM16 9h3v8.5a1.5 1.5 0 0 1-3 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h5M8 12.5h5M8 16h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span data-i18n="app.hdr.nw">News</span>
+    </button>
+    <button id="op-btn" class="tb-btn" title="Options: the option chain of this chart's stock, ETF or coin, with Greeks, expected move, put/call ratio, max pain and unusual activity" data-i18n-title="app.hdr.opTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 19.5h18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/><path d="M3 15h8.5L20 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.7" fill="currentColor"/></svg>
+      <span data-i18n="app.hdr.op">Options</span>
+    </button>
+    <button id="st-btn" class="tb-btn" title="Strategy tester: backtest results" data-i18n-title="app.hdr.stTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 19h16M6 15l4-5 3 3 5-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/></svg>
+      <span data-i18n="app.hdr.st">Strategy tester</span>
+    </button>
+    <button id="rp-btn" class="tb-btn" title="Bar replay: replay history candle by candle and practice trading it" data-i18n-title="app.hdr.rpTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 6.5L4.5 12l6.5 5.5zM19.5 6.5L13 12l6.5 5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span data-i18n="app.hdr.rp">Replay</span>
+    </button>
+    <button id="tr-btn" class="tb-btn hide-popout" title="Paper trading: practice with a simulated account (no real money)" data-i18n-title="app.hdr.trTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-i18n="app.hdr.tr">Trade</span>
+    </button>
+    <button id="alert-btn" class="tb-btn" title="Create a price alert (Alt+A)" data-i18n-title="app.hdr.alertTip">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span data-i18n="app.hdr.alert">Alert</span>
+    </button>
+    <div class="divider hide-popout"></div>
+    <button id="layout-btn" class="tb-btn hide-popout" title="Chart layout" data-i18n-title="app.hdr.layoutTip"></button>
+
+    <div class="spacer"></div>
+
+    <button id="undo-btn" class="tb-btn icon history-btn" type="button" title="Undo drawing" aria-label="Undo drawing" data-i18n-title="app.hdr.undo" data-i18n-aria-label="app.hdr.undo" disabled>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m9 5-5 5 5 5M4 10h9a7 7 0 0 1 7 7v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="redo-btn" class="tb-btn icon history-btn" type="button" title="Redo drawing" aria-label="Redo drawing" data-i18n-title="app.hdr.redo" data-i18n-aria-label="app.hdr.redo" disabled>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m15 5 5 5-5 5M20 10h-9a7 7 0 0 0-7 7v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="ext-btn" class="tb-btn" title="Extended hours: pre-market and after-hours trades move intraday stock candles (overnight trades show as a price line)" data-i18n-title="app.hdr.extTip" data-i18n="app.hdr.ext" hidden>Ext</button>
+    <button id="night-btn" class="tb-btn" title="24/5: the overnight session (20:00–4:00 New York) as candles too, from Alpaca’s overnight bars (needs the Alpaca key; the newest 15 minutes follow live). Turns extended hours on" data-i18n-title="app.hdr.nightTip" data-i18n="app.hdr.night" hidden>24/5</button>
+    <button id="log-btn" class="tb-btn" title="Logarithmic price scale" data-i18n-title="app.hdr.logTip" data-i18n="app.hdr.log">Log</button>
+    <button id="settings-btn" class="tb-btn icon" title="Data sources, language &amp; settings" aria-label="Data sources, language &amp; settings" data-i18n-title="app.hdr.settings" data-i18n-aria-label="app.hdr.settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.3-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+    <button id="appearance-btn" class="tb-btn icon" title="Theme and colors" aria-label="Theme and colors" data-i18n-title="theme.title" data-i18n-aria-label="theme.title">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg>
+    </button>
+    <button id="theme-btn" class="tb-btn icon" title="Light / dark theme" aria-label="Toggle light or dark theme" data-i18n-title="app.hdr.themeTip" data-i18n-aria-label="app.hdr.themeAria">
+      <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <button id="pop-btn" class="tb-btn icon" title="Open this chart in a new window" aria-label="Open this chart in a new window" data-i18n-title="app.hdr.popout" data-i18n-aria-label="app.hdr.popout">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="shot-btn" class="tb-btn icon" title="Save chart as image" aria-label="Save chart as image" data-i18n-title="app.hdr.shot" data-i18n-aria-label="app.hdr.shot">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+    <button id="wl-btn" class="tb-btn icon" title="Toggle side panel" aria-label="Toggle side panel" data-i18n-title="app.hdr.sidePanel" data-i18n-aria-label="app.hdr.sidePanel">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <!-- Shown only when the window is too narrow for every button: the ones that don't fit move into its menu. -->
+    <button id="more-btn" class="tb-btn icon" title="More" aria-label="More buttons" data-i18n-title="common.more" data-i18n-aria-label="app.hdr.moreAria" aria-haspopup="menu" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <nav class="toolbar" id="toolbar" aria-label="Drawing tools" data-i18n-aria-label="app.tool.aria"></nav>
+
+  <main class="workspace">
+    <div id="charts" class="charts" data-layout="1" aria-label="Charts" data-i18n-aria-label="app.charts"></div>
+    <section id="editor" class="editor" hidden aria-label="Script editor" data-i18n-aria-label="app.ed.title">
+      <div class="ed-resize" title="Drag to resize" data-i18n-title="common.dragToResize"></div>
+      <div class="ed-bar">
+        <span class="ed-title" data-i18n="app.ed.title">Script editor</span>
+        <select id="ed-scripts" class="select ed-select" aria-label="Open a saved script" data-i18n-aria-label="app.ed.open"></select>
+        <input id="ed-name" class="ed-name" placeholder="Script name" maxlength="60" aria-label="Script name" data-i18n-placeholder="app.ed.name" data-i18n-aria-label="app.ed.name">
+        <button id="ed-new" class="tb-btn" data-i18n="app.ed.new">New ▾</button>
+        <button id="ed-save" class="tb-btn" title="Save (Ctrl+S)" data-i18n-title="app.ed.saveTip" data-i18n="common.save">Save</button>
+        <button id="ed-add" class="btn-primary" title="Save and add to the active chart (Ctrl+Enter)" data-i18n-title="app.ed.addTip" data-i18n="app.ed.add">Add to chart</button>
+        <button id="ed-delete" class="tb-btn" title="Delete this script" data-i18n-title="app.ed.deleteTip" data-i18n="common.delete">Delete</button>
+        <button id="ed-publish" class="tb-btn" title="Share this script with every Wickline user (Community tab)" data-i18n-title="app.ed.publishTip" data-i18n="app.ed.publish">Publish</button>
+        <span class="spacer"></span>
+        <button id="ed-docs" class="tb-btn on" data-i18n="app.ed.docs">API reference</button>
+        <button id="ed-close" class="tb-btn icon" title="Close" aria-label="Close" data-i18n-title="common.close" data-i18n-aria-label="common.close">×</button>
+      </div>
+      <div class="ed-body">
+        <div class="ed-code">
+          <div class="ed-gutter-wrap"><div class="ed-gutter"></div></div>
+          <div class="ed-stack">
+            <pre class="ed-hl" aria-hidden="true"></pre>
+            <textarea id="ed-text" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Script code" data-i18n-aria-label="app.ed.code"></textarea>
+          </div>
+        </div>
+        <aside class="ed-side">
+          <div id="ed-docs-panel" class="ed-docs"></div>
+          <div id="ed-console" class="ed-console" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+    <section id="screener" class="editor screener" hidden aria-label="Stock screener" data-i18n-aria-label="app.sc.aria">
+      <div class="ed-resize" title="Drag to resize" data-i18n-title="common.dragToResize"></div>
+      <div class="ed-bar">
+        <span class="ed-title" data-i18n="app.sc.title">Screener</span>
+        <span class="muted sc-sub" data-i18n="app.sc.sub">US stocks · click a row to open its chart, then use ↑ ↓ to flip through</span>
+        <span class="spacer"></span>
+        <button id="sc-close" class="tb-btn icon" title="Close" aria-label="Close" data-i18n-title="common.close" data-i18n-aria-label="common.close">×</button>
+      </div>
+      <div id="sc-body" class="sc-body"></div>
+    </section>
+    <section id="heatmap" class="editor heatmap" hidden aria-label="Heatmap" data-i18n-aria-label="app.hm.title">
+      <div class="ed-resize" title="Drag to resize" data-i18n-title="common.dragToResize"></div>
+      <div class="ed-bar">
+        <span class="ed-title" data-i18n="app.hm.title">Heatmap</span>
+        <span class="muted sc-sub" data-i18n="app.hm.sub">US stocks by sector · click a tile to open its chart</span>
+        <div id="hm-tools" class="hm-tools"></div>
+        <span class="spacer"></span>
+        <button id="hm-close" class="tb-btn icon" title="Close" aria-label="Close" data-i18n-title="common.close" data-i18n-aria-label="common.close">×</button>
+      </div>
+      <div id="hm-body" class="hm-body"></div>
+    </section>
+    <section id="news" class="editor news" hidden aria-label="News and calendar" data-i18n-aria-label="app.nw.aria">
+      <div class="ed-resize" title="Drag to resize" data-i18n-title="common.dragToResize"></div>
+      <div class="ed-bar">
+        <span class="ed-title" data-i18n="app.nw.title">News</span>
+        <span class="nw-live" title="Headlines refresh every 30 seconds, the calendar every minute" data-i18n-title="app.nw.liveTip" data-i18n="common.live"><i></i>Live</span>
+        <span class="muted sc-sub" data-i18n="app.nw.sub">Headlines ranked by what's moving markets · click a ticker to open its chart</span>
+        <span class="spacer"></span>
+        <button id="nw-close" class="tb-btn icon" title="Close" aria-label="Close" data-i18n-title="common.close" data-i18n-aria-label="common.close">×</button>
+      </div>
+      <div id="nw-body" class="nw-body"></div>
+    </section>
+    <section id="options" class="editor options" hidden aria-label="Options" data-i18n-aria-label="app.op.title">
+      <div class="ed-resize" title="Drag to resize" data-i18n-title="common.dragToResize"></div>
+      <div class="ed-bar">
+        <span class="ed-title" data-i18n="app.op.title">Options</span>
+        <span id="op-symbol" class="op-symbol"></span>
+        <div id="op-tools" class="op-tools"></div>
+        <span class="spacer"></span>
+        <span id="op-src" class="op-src muted"></span>
+        <button id="op-close" class="tb-btn icon" title="Close" aria-label="Close" data-i18n-title="common.close" data-i18n-aria-label="common.close">×</button>
+      </div>
+      <div id="op-body" class="op-body"></div>
+    </section>
+    <section id="trading" class="editor trading" hidden aria-label="Paper trading" data-i18n-aria-label="app.tr.title">
+      <div class="ed-resize" title="Drag to resize" data-i18n-title="common.dragToResize"></div>
+      <div class="ed-bar">
+        <span class="ed-title" data-i18n="app.tr.title">Paper trading</span>
+        <span id="tr-account" class="tr-account"></span>
+        <div class="st-tabs" role="tablist">
+          <button data-tr-tab="positions" class="on" data-i18n="app.tr.positions">Positions <span></span></button>
+          <button data-tr-tab="orders" data-i18n="app.tr.orders">Orders <span></span></button>
+          <button data-tr-tab="history" data-i18n="app.tr.history">History <span></span></button>
+          <button data-tr-tab="account" data-i18n="app.tr.account">Account</button>
+        </div>
+        <span class="spacer"></span>
+        <button id="tr-close" class="tb-btn icon" title="Close" aria-label="Close" data-i18n-title="common.close" data-i18n-aria-label="common.close">×</button>
+      </div>
+      <div class="tr-body">
+        <form id="tr-ticket" class="tr-ticket" autocomplete="off"></form>
+        <div id="tr-content" class="tr-content"></div>
+      </div>
+    </section>
+    <section id="tester" class="editor tester" hidden aria-label="Strategy tester" data-i18n-aria-label="app.st.title">
+      <div class="ed-resize" title="Drag to resize" data-i18n-title="common.dragToResize"></div>
+      <div class="ed-bar">
+        <span class="ed-title" data-i18n="app.st.title">Strategy tester</span>
+        <select id="st-select" class="select ed-select" aria-label="Strategy" title="Switch between the strategies on this chart" data-i18n-aria-label="app.st.strategy" data-i18n-title="app.st.switchTip"></select>
+        <button id="st-add" class="tb-btn st-add" title="Add a strategy to this chart" data-i18n-title="app.st.addTip"><span aria-hidden="true">+</span> <span data-i18n="app.st.add">Strategy</span></button>
+        <span id="st-symbol" class="muted st-symbol"></span>
+        <div class="st-tabs" role="tablist">
+          <button data-st-tab="overview" class="on" data-i18n="app.st.overview">Overview</button>
+          <button data-st-tab="performance" data-i18n="app.st.performance">Performance</button>
+          <button data-st-tab="trades" data-i18n="app.st.trades">List of trades</button>
+          <button data-st-tab="properties" data-i18n="app.st.properties">Properties</button>
+        </div>
+        <span class="spacer"></span>
+        <button id="st-close" class="tb-btn icon" title="Close" aria-label="Close" data-i18n-title="common.close" data-i18n-aria-label="common.close">×</button>
+      </div>
+      <div id="st-content" class="st-content"></div>
+    </section>
+  </main>
+
+  <aside class="watchlist" id="watchlist" aria-label="Side panel" data-i18n-aria-label="app.side.aria">
+    <div class="side-tabs" role="tablist">
+      <button data-tab="watchlist" class="on" role="tab" data-i18n="app.side.watchlist">Watchlist</button>
+      <button data-tab="markets" role="tab" data-i18n="app.side.markets">Markets</button>
+      <button data-tab="alerts" role="tab" data-i18n="app.side.alerts">Alerts <span id="alert-count" class="badge" hidden></span></button>
+    </div>
+    <section class="side-panel" data-panel="watchlist">
+      <div class="wl-lists">
+        <select id="wl-list" class="select wl-list-select" aria-label="Choose a watchlist" data-i18n-aria-label="wl.list.pick"></select>
+        <input id="wl-list-name" class="wl-list-input" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Watchlist name" data-i18n-aria-label="wl.list.name" hidden>
+        <button id="wl-list-new" class="tb-btn icon" title="New watchlist" aria-label="New watchlist" data-i18n-title="wl.list.new" data-i18n-aria-label="wl.list.new">
+          <svg viewBox="0 0 24 24" width="17" height="17"><path d="M5 4h10l4 4v12H5zM12 10v6M9 13h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        </button>
+        <button id="wl-list-rename" class="tb-btn icon" title="Rename watchlist" aria-label="Rename watchlist" data-i18n-title="wl.list.rename" data-i18n-aria-label="wl.list.rename">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="wl-list-del" class="tb-btn icon" title="Delete watchlist" aria-label="Delete watchlist" data-i18n-title="wl.list.delete" data-i18n-aria-label="wl.list.delete">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="wl-head">
+        <button id="wl-browse" class="link-btn" title="Every US stock and ETF, every crypto pair, plus world indices, forex, futures and more" data-i18n-title="app.wl.browseTip" data-i18n="app.wl.browse">Browse all markets (15,000+) →</button>
+        <div>
+          <button id="wl-sec-add" class="tb-btn icon" title="Add section" aria-label="Add section" data-i18n-title="app.wl.addSection" data-i18n-aria-label="app.wl.addSection">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 7h10M4 12h7M4 17h7M17 13v8M13 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button id="wl-add" class="tb-btn icon" title="Add symbol" aria-label="Add symbol" data-i18n-title="app.wl.add" data-i18n-aria-label="app.wl.add">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="wl-cols wl-cols-abs"><span data-i18n="common.symbol">Symbol</span><span data-i18n="common.last">Last</span><button id="wl-sort-abs" class="wl-col-sort" title="Sort by change: high to low, low to high, your own order" data-i18n-title="wl.abs.tip"><span data-i18n="wl.abs">Chg</span><i class="wl-sort-arrow" aria-hidden="true"></i></button><button id="wl-sort" class="wl-col-sort" title="Sort by % change: high to low, low to high, your own order" data-i18n-title="wl.sort.tip"><span data-i18n="common.changePct">Chg%</span><i class="wl-sort-arrow" aria-hidden="true"></i></button></div>
+      <div id="wl-rows" class="wl-rows" tabindex="-1"></div>
+    </section>
+    <section class="side-panel" data-panel="markets" hidden>
+      <div class="mk-controls">
+        <select id="mk-group" class="select mk-select" aria-label="Market" data-i18n-aria-label="app.mk.market"></select>
+        <div class="mk-row">
+          <input id="mk-filter" class="mk-filter" placeholder="Filter by ticker or name" autocomplete="off" spellcheck="false" aria-label="Filter this list" data-i18n-placeholder="app.mk.filter" data-i18n-aria-label="app.mk.filterAria">
+          <select id="mk-sort" class="select mk-sort" aria-label="Sort" data-i18n-aria-label="app.mk.sort">
+            <option value="rank" data-i18n="app.mk.top">Top</option>
+            <option value="gainers" data-i18n="app.mk.gainers">Gainers</option>
+            <option value="losers" data-i18n="app.mk.losers">Losers</option>
+            <option value="name" data-i18n="app.mk.az">A–Z</option>
+          </select>
+        </div>
+        <div class="mk-row">
+          <select id="mk-sector" class="select mk-sector" aria-label="Sector" data-i18n-aria-label="app.mk.sector" hidden></select>
+          <span id="mk-count" class="muted mk-count"></span>
+        </div>
+      </div>
+      <div class="wl-cols"><span data-i18n="common.symbol">Symbol</span><span data-i18n="common.last">Last</span><span data-i18n="common.changePct">Chg%</span></div>
+      <div id="mk-rows" class="wl-rows mk-rows" tabindex="-1"></div>
+    </section>
+    <section class="side-panel" data-panel="alerts" hidden>
+      <div class="wl-head">
+        <span class="muted" data-i18n="alert.panel">Price alerts</span>
+        <div>
+          <button id="al-clear" class="tb-btn" title="Remove triggered alerts" data-i18n-title="alert.clearTip" data-i18n="common.clear">Clear</button>
+          <button id="al-add" class="tb-btn icon" title="New alert" aria-label="New alert" data-i18n-title="alert.new" data-i18n-aria-label="alert.new">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="al-rows" class="al-rows"></div>
+    </section>
+  </aside>
+
+  <footer class="statusbar">
+    <span id="status" class="status connecting"><i class="dot"></i><span id="status-text" data-i18n="app.status.connecting">Connecting…</span></span>
+    <span id="source" class="muted"></span>
+    <button id="data-mode" class="link-btn status-mode" hidden></button>
+    <span id="update" class="update-pill" hidden><a id="update-link" target="_blank" rel="noopener"></a><button id="update-dismiss" title="Not now" aria-label="Dismiss the update notice" data-i18n-title="upd.notNow" data-i18n-aria-label="upd.dismissAria">×</button></span>
+    <button id="dl-btn" class="link-btn dl-btn" hidden></button>
+    <span class="spacer"></span>
+    <span class="muted hide-sm" data-i18n-html="app.footer">Free &amp; open source · charts by <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></span>
+    <span id="clock" class="muted"></span>
+  </footer>
+  <div id="dl-pop" class="popover dl-pop" hidden></div>
+
+  <div id="search-modal" class="modal" hidden>
+    <div class="modal-card search-card" role="dialog" aria-label="Symbol search" data-i18n-aria-label="app.search.title">
+      <div class="modal-head"><span class="search-title" data-i18n="app.search.title">Symbol search</span><button class="close" aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="search-input" placeholder="BTC, AAPL, EURUSD, gold, DAX, Toyota…" data-i18n-placeholder="app.search.ph" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="search-filters">
+        <div class="chip-row" id="search-chips" role="group" data-i18n-aria-label="app.search.title"></div>
+        <div class="venue">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <select id="search-venue" class="select" data-i18n-aria-label="search.venue.label"></select>
+        </div>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="search-foot" data-i18n="app.search.foot">Any stock, ETF, fund, index, forex pair, future or bond yield worldwide (Yahoo Finance), plus every crypto pair on Binance, Binance Futures and Coinbase</div>
+      <div class="search-foot search-foot-formula" data-i18n="formula.foot">Formulas work too: GC=F/SI=F, (AAPL+MSFT)/2, "BTC-USD"*2. Put tickers with a dash in quotes.</div>
+    </div>
+  </div>
+
+  <div id="ind-modal" class="modal" hidden>
+    <div class="modal-card ind-card" role="dialog" aria-label="Indicators" data-i18n-aria-label="app.hdr.ind">
+      <div class="modal-head"><span data-i18n="app.ind.title">Indicators &amp; scripts</span><button class="close" aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="ind-search" placeholder="Search indicators" data-i18n-placeholder="app.ind.search" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="ind-body">
+        <nav id="ind-cats" class="ind-cats"></nav>
+        <div id="ind-list" class="ind-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="alert-modal" class="modal" hidden>
+    <div class="modal-card alert-card" role="dialog" aria-label="Create alert" data-i18n-aria-label="alert.create">
+      <div class="modal-head"><span data-i18n="alert.create">Create alert</span><button class="close" aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <form id="alert-form" class="form">
+        <label><span data-i18n="common.symbol">Symbol</span><button type="button" id="al-symbol" class="field-btn"></button></label>
+        <label><span data-i18n="alert.condition">Condition</span>
+          <select id="al-cond" class="field"><option value="cross" data-i18n="alert.cond.cross">Crossing</option><option value="up" data-i18n="alert.cond.up">Crossing up</option><option value="down" data-i18n="alert.cond.down">Crossing down</option></select>
+        </label>
+        <label><span data-i18n="common.price">Price</span><input id="al-price" class="field" type="number" step="any" required></label>
+        <label><span data-i18n="alert.message">Message</span><input id="al-msg" class="field" placeholder="Optional note" data-i18n-placeholder="alert.notePh" maxlength="120"></label>
+        <fieldset class="alert-line-fields">
+          <legend data-i18n="alert.lineSettings">Price line settings</legend>
+          <label><span data-i18n="alert.lineVisible">Show price line</span><input id="al-line-visible" type="checkbox" checked></label>
+          <label><span data-i18n="alert.lineColor">Line color</span><input id="al-line-color" class="field" type="color" value="#ff9800"></label>
+          <label><span data-i18n="alert.lineStyle">Line style</span><select id="al-line-style" class="field"><option value="solid" data-i18n="draw.style.solid">Solid</option><option value="dashed" data-i18n="draw.style.dashed" selected>Dashed</option><option value="dotted" data-i18n="draw.style.dotted">Dotted</option></select></label>
+        </fieldset>
+        <p class="form-note" data-i18n="alert.lineNote">Hiding the line does not turn off the alert.</p>
+        <p class="form-note" data-i18n="alert.formNote">Alerts are checked against live prices while Wickline is open in a tab. You'll get a sound, an on-screen message and, if you allow it, a desktop notification.</p>
+        <div class="pop-actions"><button type="button" class="btn-ghost close" data-i18n="common.cancel">Cancel</button><button type="submit" class="btn-primary" data-i18n="common.create">Create</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="alert-line-modal" class="modal" hidden>
+    <div class="modal-card alert-card" role="dialog" aria-label="Price line settings" data-i18n-aria-label="alert.lineSettings">
+      <div class="modal-head"><span data-i18n="alert.lineSettings">Price line settings</span><button class="close" aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <form id="alert-line-form" class="form">
+        <p id="al-edit-line-summary" class="form-note"></p>
+        <div class="alert-line-fields">
+          <label><span data-i18n="alert.lineVisible">Show price line</span><input id="al-edit-line-visible" type="checkbox" checked></label>
+          <label><span data-i18n="alert.lineColor">Line color</span><input id="al-edit-line-color" class="field" type="color" value="#ff9800"></label>
+          <label><span data-i18n="alert.lineStyle">Line style</span><select id="al-edit-line-style" class="field"><option value="solid" data-i18n="draw.style.solid">Solid</option><option value="dashed" data-i18n="draw.style.dashed" selected>Dashed</option><option value="dotted" data-i18n="draw.style.dotted">Dotted</option></select></label>
+        </div>
+        <p class="form-note" data-i18n="alert.lineNote">Hiding the line does not turn off the alert.</p>
+        <div class="pop-actions"><button type="button" class="btn-ghost close" data-i18n="common.cancel">Cancel</button><button type="submit" class="btn-primary" data-i18n="common.save">Save</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="publish-modal" class="modal" hidden>
+    <div class="modal-card publish-card" role="dialog" aria-label="Publish to the community" data-i18n-aria-label="app.pub.title">
+      <div class="modal-head"><span data-i18n="app.pub.title">Publish to the community</span><button class="close" aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <form id="publish-form" class="form">
+        <p class="form-note pub-intro" data-i18n-html="app.pub.intro">Your script will be listed in every Wickline app's <b>Community</b> tab, where anyone can add it to a chart with one click.</p>
+        <label><span data-i18n="common.name">Name</span><input id="pub-name" class="field" maxlength="60" required></label>
+        <label><span data-i18n="common.description">Description</span><textarea id="pub-desc" class="field" rows="3" maxlength="400" required placeholder="What it shows or how it trades, in a sentence or two" data-i18n-placeholder="app.pub.descPh"></textarea></label>
+        <label><span data-i18n="app.pub.tags">Tags</span><input id="pub-tags" class="field" maxlength="120" placeholder="Optional, e.g. trend, rsi, breakout" data-i18n-placeholder="app.pub.tagsPh"></label>
+        <label class="set-check"><input type="checkbox" id="pub-license" required><span data-i18n="app.pub.license">I wrote this script (or have the right to share it), and it may be shared under the MIT license.</span></label>
+        <p class="form-note" data-i18n-html="app.pub.note">Next, GitHub opens with everything filled in: press <b>Submit new issue</b> (a free GitHub account is needed). A quick check runs your script, and it shows up in the Community tab a few minutes later. To update it later, edit that GitHub issue.</p>
+        <p id="pub-error" class="form-error" hidden></p>
+        <div class="pop-actions"><button type="button" class="btn-ghost close" data-i18n="common.cancel">Cancel</button><button type="submit" class="btn-primary" data-i18n="app.pub.continue">Continue on GitHub</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="appearance-modal" class="modal" hidden>
+    <div class="modal-card appear-card" role="dialog" aria-label="Theme and colors" data-i18n-aria-label="theme.title">
+      <div class="modal-head"><span data-i18n="theme.title">Theme and colors</span><button class="close" aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <div class="appear-body">
+        <div class="appear-presets" id="appear-presets"></div>
+        <div class="appear-mode">
+          <span id="appear-mode-label"></span>
+          <button type="button" id="appear-mode-switch" class="btn-ghost"></button>
+        </div>
+        <div id="appear-fields" class="appear-fields"></div>
+        <div class="pop-actions">
+          <button type="button" id="appear-reset" class="btn-ghost" data-i18n="theme.resetPreset">Reset to preset</button>
+          <button type="button" class="btn-primary appear-done" data-i18n="common.done">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="modal" hidden>
+    <div class="modal-card settings-card" role="dialog" aria-label="Data sources" data-i18n-aria-label="app.set.title">
+      <div class="modal-head"><span data-i18n="app.set.title">Data sources</span><button class="close" aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <form id="settings-form" class="form">
+        <label><span data-i18n="app.set.language">Language</span><select id="set-lang" class="field"></select></label>
+        <label><span data-i18n="app.set.timeZone">Chart time</span><select id="set-tz" class="field">
+          <option value="exchange" data-i18n="app.set.tzExchange">Exchange time</option>
+          <option value="local" data-i18n="app.set.tzLocal">Local time</option>
+          <option value="utc" data-i18n="app.set.tzUtc">UTC</option>
+          <option value="America/New_York">New York</option>
+          <option value="America/Chicago">Chicago</option>
+          <option value="Europe/London">London</option>
+          <option value="Europe/Madrid">Madrid</option>
+          <option value="Europe/Berlin">Berlin</option>
+          <option value="Asia/Tokyo">Tokyo</option>
+          <option value="Asia/Hong_Kong">Hong Kong</option>
+          <option value="Australia/Sydney">Sydney</option>
+        </select></label>
+        <label><span data-i18n="app.set.futureBars">Future bars</span><input id="set-future-bars" class="field" type="number" min="0" max="500" step="1"></label>
+        <p class="form-note" data-i18n="app.set.futureBarsNote">Empty bars right of the last candle, with their dates on the time axis and room to draw there. 0 turns it off.</p>
+        <div id="set-mode" class="set-mode"></div>
+        <label id="set-updates-row" class="set-check" hidden><input type="checkbox" id="set-updates"><span data-i18n="app.set.updates">Tell me when a new version of Wickline is out (asks GitHub Releases now and then; nothing about you is sent)</span></label>
+        <p id="set-version" class="form-note" hidden></p>
+        <!-- Desktop app only (desktop/proxy.mjs). A website uses the browser's own proxy settings. -->
+        <div id="set-proxy" class="set-proxy" hidden>
+          <label><span data-i18n="app.proxy.label">Network proxy</span><select id="set-proxy-mode" class="field">
+            <option value="system" data-i18n="app.proxy.system">Use system proxy</option>
+            <option value="manual" data-i18n="app.proxy.manual">Manual</option>
+            <option value="off" data-i18n="app.proxy.off">Off (connect directly)</option>
+          </select></label>
+          <label id="set-proxy-row" hidden><span data-i18n="app.proxy.server">Proxy server</span><input id="set-proxy-server" class="field" autocomplete="off" spellcheck="false" placeholder="127.0.0.1:7890 or socks5://127.0.0.1:1080" data-i18n-placeholder="app.proxy.serverPh"></label>
+          <p class="form-note"><span data-i18n-html="app.proxy.note">For when Yahoo, Binance or GitHub are blocked where you are: all market data, news and update checks go through it.
+            Manual: an HTTP proxy as <code>host:port</code> (e.g. the local port of Clash or v2rayN), or <code>socks5://host:port</code>.</span> <span id="set-proxy-now"></span></p>
+        </div>
+        <p id="set-proxy-web" class="form-note" hidden></p>
+        <!-- With the app's own server (the desktop app, `npm start`): older bars kept on this computer (js/history-ui.js). -->
+        <div id="set-history" class="set-history" hidden>
+          <div class="set-sec" data-i18n="hist.set.title">Downloaded history</div>
+          <label class="set-check"><input type="checkbox" id="set-hist-auto"><span data-i18n="hist.set.auto">Download older history automatically (small downloads happen by themselves; big ones ask first)</span></label>
+          <label><span data-i18n="hist.set.cap">Size limit</span><select id="set-hist-cap" class="field">
+            <option value="1">1 GB</option><option value="2">2 GB</option><option value="5">5 GB</option><option value="10">10 GB</option><option value="20">20 GB</option><option value="50">50 GB</option>
+          </select></label>
+          <p class="form-note"><span id="set-hist-used"></span> <button type="button" id="set-hist-delete" class="link-btn" data-i18n="hist.set.deleteAll">Delete all</button></p>
+          <div class="set-sec" data-i18n="hist.set.alpaca">Alpaca (US stocks)</div>
+          <p class="form-note" data-i18n-html="hist.set.alpacaNote">With a free <a href="https://alpaca.markets" target="_blank" rel="noopener">Alpaca</a> account, US stock charts go back to 2016 in 1-minute bars. The key is kept on this computer and sent only to Alpaca.</p>
+          <label><span data-i18n="hist.set.keyId">Key ID</span><input id="set-alpaca-id" class="field" autocomplete="off" spellcheck="false"></label>
+          <label><span data-i18n="hist.set.secret">Secret key</span><input id="set-alpaca-secret" class="field" type="password" autocomplete="off" spellcheck="false"></label>
+          <p class="form-note set-alpaca-row"><span id="set-alpaca-status"></span><span class="spacer"></span><button type="button" id="set-alpaca-remove" class="btn-ghost" data-i18n="hist.set.remove" hidden>Remove key</button><button type="button" id="set-alpaca-save" class="btn-ghost" data-i18n="hist.set.connect">Connect</button></p>
+        </div>
+        <!-- Only on a static website (no server): the desktop app and `npm start` need no key. -->
+        <div id="set-static" class="set-static" hidden>
+          <label><span data-i18n="app.set.tdKey">Twelve Data key</span><input id="set-td-key" class="field" autocomplete="off" spellcheck="false" placeholder="Paste your free API key" data-i18n-placeholder="app.set.tdKeyPh"></label>
+          <p class="form-note" data-i18n-html="app.set.tdNote">Needed on this website for stocks, ETFs, forex and indices (crypto never needs a key).
+            <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">Get a free key</a> — 800 requests a day, enough for normal use.
+            It's saved only in this browser and sent only to Twelve Data. Live prices come from Yahoo's public stream and don't use your requests.</p>
+          <label><span data-i18n="app.set.tdRate">Requests per minute</span><input id="set-td-rate" class="field" type="number" min="1" max="5000" step="1"></label>
+        </div>
+        <details id="set-adv" class="set-adv" hidden>
+          <summary data-i18n="app.set.advanced">Advanced: use a Wickline server</summary>
+          <label><span data-i18n="app.set.serverUrl">Server URL</span><input id="set-api" class="field" autocomplete="off" spellcheck="false" placeholder="https://… (optional)" data-i18n-placeholder="app.set.serverUrlPh"></label>
+          <p class="form-note" data-i18n-html="app.set.serverNote">Anyone can run the optional server (<code>npm start</code>) for keyless Yahoo data, screeners and live US lists.
+            Leave this empty to use the server of the site you're on, if it has one.</p>
+        </details>
+        <!-- Every setup in one file, to move to another computer (js/setups.js). -->
+        <div class="set-sec" data-i18n="app.set.setupsTitle">Your setups</div>
+        <p class="form-note" data-i18n="app.set.setupsNote">Layouts, watchlists, drawings, indicators, scripts and settings in one file. Import it on another computer, or keep it in a synced folder. API keys and server settings stay here.</p>
+        <p class="form-note set-setups-row"><button type="button" id="set-export" class="btn-ghost" data-i18n="app.set.setupsExport">Export setups</button><button type="button" id="set-import" class="btn-ghost" data-i18n="app.set.setupsImport">Import setups</button><input type="file" id="set-import-file" accept=".json,application/json" hidden></p>
+        <p id="set-status" class="form-note set-status"></p>
+        <div class="pop-actions"><button type="button" id="set-test" class="btn-ghost" data-i18n="app.set.testKey" hidden>Test key</button><button type="submit" class="btn-primary" data-i18n="common.save">Save</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="ind-settings" class="popover" hidden></div>
+  <div id="layout-menu" class="menu" hidden></div>
+  <div id="more-menu" class="menu" role="menu" hidden></div>
+  <div id="tool-menu" class="menu" hidden></div>
+  <div id="ed-new-menu" class="menu" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="alert-toasts" class="alert-toasts" aria-live="assertive"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+/* Keep the Wickline chart grid intact beneath Strata's navigation. */
+body { padding-top: 42px; }
+.strata-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.strata-bar a { color: var(--text); font-weight: 550; }
+.strata-bar .strata-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 720;
+  letter-spacing: -.04em;
+}
+.strata-divider { height: 18px; border-left: 1px solid var(--border); }
+#strata-market { max-width: 200px; height: 28px; font-size: 12px; }
+@media (max-width: 900px) {
+  body.wl-open .watchlist { top: 90px; }
+  #strata-context { display: none; }
+  .strata-bar { gap: 10px; padding: 0 8px; }
+  #strata-market { min-width: 0; }
+}
+@media (max-width: 530px) {
+  .strata-bar .strata-home { font-size: 0; gap: 0; }
+  .strata-bar .spacer, .strata-divider { display: none; }
+  #strata-market { margin-left: auto; }
+}
+.lg-strata-fill { font-weight: 600; font-size: 12px; padding: 3px 0; color: var(--text); }

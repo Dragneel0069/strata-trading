@@ -30,6 +30,17 @@ Open [Backtester](http://127.0.0.1:3000/backtest). The **5-minute study** tab op
 
 Keep the local server bound to 127.0.0.1. This is a single-user application without an account login. Keep credentials on your own machine and out of chat, source files, logs and downloads. Press Ctrl+C to stop the server.
 
+## Wickline charts
+
+Start Strata as above and open [Wickline](http://127.0.0.1:3000/wickline/). Strata serves the bundled Wickline browser app from the same Python process. No Node install or separate Wickline account is required.
+
+- **Live charts** opens the selected symbol and interval in Wickline via **Wickline ↗**. Use the Strata market picker, search for a symbol with the Strata badge, or choose **Markets → Strata markets** in the sidebar. The sidebar compares the latest daily close with the previous one. The active market chart requests fresh data every 15 seconds. Quotes can be delayed or from the last session.
+- **Backtester → Performance → Open in Wickline** opens the candles and simulated fills from that run. For NIFTY options the candles show the index. Arrows show buys and sells, with CE or PE labels. Hover over a candle for strike and fill price. Use **Replay** to step through without seeing future fills. **Backtester** returns to that run.
+- A run keeps its original interval. Tick data and incomplete index OHLC cannot be charted this way. Runs stay in the same browser workspace for up to eight recent results and expire after two hours of inactivity or a server restart. Reopen a run from Backtester if a saved link expires.
+- Strata live charts support 5m, 15m, 1h and daily data, plus 1m for crypto. Wickline builds other compatible intervals from the available history. **Live charts** returns to the underlying Strata interval. Intraday Strata market labels use IST for NSE and crypto, UTC for FX and gold. Frozen runs use the original backtest clock.
+
+Wickline saves chart layouts, scripts and practice accounts in the browser. Its paper orders and script tests are separate from Strata's simulation ledger and execution CLI. This integration places no broker orders. Wickline's other venues may contact external services. Some require a Twelve Data key or a separately configured Wickline server. Those services and the Electron desktop app are outside the bundled static build. See [Wickline upstream](https://github.com/keptaduona/wickline) and [source details](LICENSES/Wickline-source.txt).
+
 ## Market recording and order flow
 
 Open **Order flow** from Backtester or the F&O desk, or visit [the local recorder](http://127.0.0.1:3000/flow). It opens a labeled synthetic demo unless recording is active. Choose a feed and press **Start recording**. Closing a tab keeps recording on the local server. Press **Stop** before shutting down to end capture cleanly. Recording is read-only and independent of the execution CLI.

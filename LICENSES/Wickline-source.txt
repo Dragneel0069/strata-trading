@@ -1,0 +1,11 @@
+Wickline 0.1.28
+https://github.com/keptaduona/wickline/tree/1c5196f7d37ce467fe39d85bf8ddf528e0e97e0d/public
+
+The upstream public directory is bundled under vendor/wickline. See
+LICENSES/Wickline.txt for the MIT license. Strata adds css/strata.css and
+js/strata.js and adapts index.html and js/{app,chart-view,datafeed,env,
+markets,search}.js for local navigation, market data and run replay.
+
+The distribution retains the TradingView Lightweight Charts attribution,
+the bundled library and its Apache 2.0 license in vendor/wickline/vendor.
+https://www.tradingview.com/lightweight-charts/

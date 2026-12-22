@@ -51,6 +51,7 @@
         <div class="heading">
           <h1 id="pageTitle">Strategy backtest</h1>
           <div id="testActions" class="actions">
+            <a class="secondary" href="/wickline/">Wickline</a>
             <a class="secondary" href="/live" style="display:inline-flex;align-items:center">Live charts →</a>
             <a class="secondary" href="/flow" style="display:inline-flex;align-items:center">Order flow</a>
             <button id="compare" class="secondary" disabled>
@@ -212,7 +213,9 @@
               <div id="metrics"></div>
               <section class="panel performance">
                 <div class="row charthead">
-                  <h2>Performance</h2>
+                  <div class="performance-title"><h2>Performance</h2>
+                    <a class="link" id="wicklineRun" target="_blank" rel="noopener">Open in Wickline ↗</a>
+                  </div>
                   <div id="tabs" class="segment">
                     <button data-chart="price">Technical chart</button
                     ><button data-chart="equity" class="active">Equity</button

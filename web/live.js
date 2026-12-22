@@ -163,6 +163,9 @@ async function readResponse(res, fallback) {
 }
 
 async function loadCandles() {
+  $("wicklineLive").href = "/wickline/#" + new URLSearchParams({
+    s: "STRATA:" + state.symbol, tf: state.interval,
+  });
   if (state.data?.symbol !== state.symbol || state.data?.interval !== state.interval) {
     resetChart();
     $("noticeBanner").hidden = true;
@@ -436,11 +439,18 @@ function setupTimer() {
 async function init() {
   const res = await fetch("/api/live/catalog");
   state.catalog = await readResponse(res, "Could not load markets. Please refresh.");
+  const params = new URLSearchParams(location.search);
+  const selected = state.catalog.instruments.find((i) => i.symbol === params.get("symbol")) ||
+    state.catalog.instruments.find((i) => i.symbol === state.symbol);
+  state.symbol = selected.symbol;
+  const interval = params.get("interval");
+  if (["5m", "15m", "1h", "1d"].includes(interval) ||
+      (interval === "1m" && selected.provider === "binance")) state.interval = interval;
   renderPicker();
   renderTimeframes();
   renderStrategies();
-  renderCapChips("INR");
-  $("btCapital").value = 100000;
+  renderCapChips(selected.currency);
+  $("btCapital").value = selected.default_capital;
 
   $("refreshBtn").addEventListener("click", loadCandles);
   $("showEma").addEventListener("change", drawChart);

@@ -77,6 +77,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
 app.state.monitor_path = None
 recorder = Recorder(ROOT / "data" / "market-recordings.sqlite3")
 app.mount("/static", StaticFiles(directory=ROOT / "web"), name="static")
+app.mount("/wickline", StaticFiles(directory=ROOT / "vendor/wickline", html=True), name="wickline")
 
 
 @app.middleware("http")
@@ -89,6 +90,20 @@ async def headers(request: Request, call_next):
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
     )
+    # Only Wickline's own page needs its static-site market connections. Its
+    # bundled meta policy restricts page scripts, workers and WebSocket venues.
+    if request.url.path in ("/wickline/", "/wickline/index.html"):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; worker-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+            "connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:*; "
+            "object-src 'none'; base-uri 'none'; form-action 'self'"
+        )
+    elif request.url.path == "/wickline/js/script-worker.js":
+        # Upstream's isolated JS strategy worker. No outbound network access.
+        response.headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self' 'unsafe-eval'"
+    elif request.url.path.startswith("/wickline/") and request.url.path.endswith(".mjs"):
+        response.headers["Content-Type"] = "text/javascript"
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -349,6 +364,14 @@ def download():
             "qa/README.md",
             "web/*",
             "web/intraday/*",
+            "vendor/wickline/index.html",
+            "vendor/wickline/favicon.svg",
+            "vendor/wickline/css/*.css",
+            "vendor/wickline/data/*.json",
+            "vendor/wickline/js/*.js",
+            "vendor/wickline/js/lang/*.js",
+            "vendor/wickline/vendor/*.mjs",
+            "vendor/wickline/vendor/LICENSE*.txt",
             "data/entries.csv.gz",
             "data/kraken-xau.json.gz",
             "examples/*.csv",
@@ -456,6 +479,31 @@ def get_run(obj, key):
     if key not in obj.runs:
         raise ValueError("Run expired. Run the backtest again.")
     return obj.runs[key][:3]
+
+
+@app.get("/api/run/{key}/wickline")
+def wickline_run(key: str, obj: Session = Depends(session)):
+    """Chart a frozen run without restoring it or replacing the current CSV."""
+    with obj.lock:
+        cfg, rows, name = get_run(obj, key)
+        if cfg.interval == "tick":
+            raise ValueError("Wickline needs time-based bars. Select a candle interval in Strata.")
+        if cfg.market == "NIFTY" and any(r.opening is None or r.high is None for r in rows):
+            raise ValueError("Wickline needs index_open, index_high and index_low for NIFTY candles.")
+        result = simulate(cfg, rows)
+        return dict(
+            symbol=cfg.symbol,
+            market=cfg.market,
+            interval=cfg.interval,
+            strategy=cfg.strategy,
+            source=name,
+            offset=19800 if cfg.market == "NIFTY" else 0,
+            bars=[
+                [point[0], *point[4:8], getattr(row, "volume", None)]
+                for point, row in zip(result["curve"], rows, strict=True)
+            ],
+            fills=[e for e in result["events"] if e["side"] in ("Buy", "Sell")],
+        )
 
 
 @app.get("/api/run/{key}")

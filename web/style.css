@@ -2035,3 +2035,7 @@ form > div {
   .top nav .studyNav { font-size:0; gap:0 }
   .top nav .studyNav:before { content:'Study'; font-size:12px }
 }
+
+.performance-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.performance-title .link { font-size: 12px; white-space: nowrap; }
+#testActions { flex-wrap: wrap; }

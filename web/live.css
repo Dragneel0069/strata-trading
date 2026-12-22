@@ -414,3 +414,4 @@ header nav a {
   .live-layout .card { padding: 14px; }
   .tf-seg button { padding-inline: 8px; }
 }
+#wicklineLive { width: auto; align-items: center; white-space: nowrap; }

@@ -376,6 +376,12 @@ function busy(active) {
 }
 function setRun(value) {
   run = value;
+  const wickline = $('wicklineRun');
+  wickline.hidden = value.config.interval === 'tick' ||
+    value.curve.some((r) => r[4] == null || r[5] == null || r[6] == null);
+  wickline.href = '/wickline/#' + new URLSearchParams({
+    s: 'STRATA:' + value.config.symbol + '@' + value.id, tf: value.config.interval,
+  });
   init.runs = value.runs;
   init.csv = value.csv ?? init.csv;
   config = { ...value.config };
@@ -475,6 +481,7 @@ async function restore(key) {
     revealResults();
   } catch (e) {
     error(e.message);
+    if (!run) $('empty').textContent = 'Run unavailable. Start a new backtest to view results.';
   } finally {
     busy(false);
   }
@@ -530,7 +537,9 @@ async function boot() {
   busy(false);
   $('empty').hidden = false;
   $('empty').innerHTML = icon('chart-spline') + '<h2>Loading market history…</h2>';
-  if (init.runs.length) await restore(init.runs[0].id);
+  const requested = new URLSearchParams(location.search).get('run');
+  if (requested && /^[a-f0-9]{32}$/.test(requested)) await restore(requested);
+  else if (init.runs.length) await restore(init.runs[0].id);
   else await submit(true);
 }
 boot().catch((e) => {

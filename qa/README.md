@@ -96,3 +96,18 @@ python -m unittest discover -s tests -v
 ```
 
 For a manual outage check, run `python -m execution.cli --db data/heartbeat.sqlite3 alerts --broker zerodha --watch` in another terminal alongside the disposable continuous paper monitor above. Stop only that test monitor. Wait for a Stopped record, restart it against the same database and confirm the next Healthy record. No entry plan is loaded, so Review remains visible.
+
+## Wickline
+
+Run the adapter checks with Node 24 or Node 22 with `--experimental-default-type=module`. Start the local simulated market fixture in the project environment, then run the Chromium check in another terminal.
+
+```sh
+node qa/wickline.mjs
+python -m qa.live_fixture
+```
+
+```sh
+python qa/wickline.py browser-evidence
+```
+
+The browser check uses the loopback fixture on port 3845, blocks external browser quotes, and checks a NIFTY run, marker visibility at the replay cursor, MACD, a local indicator script, both return links, the market list, search, every Strata symbol and narrow screens. The quotes are synthetic. Stop the fixture with Ctrl+C.
