@@ -12,6 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import kraken_feed as feed
 from .engine import Bar, Settings, Signals
+from .kraken_spot import backoff
+from .kraken_transport import KrakenUnavailable
 from .patterns import pattern_votes
 from .quant import ENTRY_TIMES, LabConfig, Pattern, consensus
 from .strategies import PRICE_STRATEGIES, PriceStrategy
@@ -21,6 +23,12 @@ CAPITAL = 10000
 CACHE = feed.ARCHIVE.with_name("kraken-cache.json.gz")
 _lock = threading.Lock()
 _refreshed = None
+_refresh_error = None
+_refresh_failures = 0
+
+
+class RefreshUnavailable(ValueError):
+    pass
 
 
 class Replay(BaseModel):
@@ -72,6 +80,7 @@ def info():
     end = date.fromisoformat(max(saved["days"]))
     start = max(end - timedelta(days=365), feed.FIRST)
     return {
+        "data_status": "REPLAY",
         "first": min(saved["days"]),
         "last": str(end),
         "updated": saved["updated"],
@@ -83,8 +92,10 @@ def info():
 
 def refresh():
     """Synchronize recent closed sessions only. Leave the verified archive intact on failure."""
-    global _refreshed
+    global _refreshed, _refresh_error, _refresh_failures
     with _lock:
+        if _refresh_error and time.monotonic() < _refresh_error[0]:
+            raise RefreshUnavailable(_refresh_error[1])
         if _refreshed is not None and time.monotonic() - _refreshed < 60:
             return dict(
                 info(), notice="Checked within the last minute. Showing the latest validated data."
@@ -104,6 +115,12 @@ def refresh():
                 day = start + timedelta(days=offset)
                 try:
                     added[str(day)] = feed.download(day, rates)
+                except KrakenUnavailable as error:
+                    if error.status in (400, 404):
+                        failed.append(str(day))
+                    else:
+                        # A transport denial or throttle applies to all requested days.
+                        raise
                 except (OSError, KeyError, ValueError, TypeError, IndexError):
                     failed.append(str(day))
             if not added:
@@ -118,10 +135,17 @@ def refresh():
             CACHE.with_suffix(".tmp").replace(CACHE)
             db.update(days=merged, updated=updated)
             _refreshed = time.monotonic()
-        except (OSError, KeyError, ValueError, TypeError, IndexError):
-            raise ValueError(
-                "Kraken data could not be verified. The previous snapshot is still available."
-            ) from None
+            _refresh_error = None
+            _refresh_failures = 0
+        except (OSError, KeyError, ValueError, TypeError, IndexError) as error:
+            _refresh_failures += 1
+            retry = backoff(_refresh_failures, minimum=10)
+            message = "Kraken data could not be verified. The previous snapshot is still available."
+            if isinstance(error, KrakenUnavailable):
+                retry = max(retry, error.retry)
+                message += " " + str(error)
+            _refresh_error = (time.monotonic() + retry, message)
+            raise RefreshUnavailable(message) from None
         msg = f"Checked {len(added)} complete session(s) with Kraken."
         if failed:
             msg += " Could not verify " + ", ".join(failed) + "."

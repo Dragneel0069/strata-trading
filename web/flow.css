@@ -173,10 +173,9 @@
   margin: 15px 0;
   font-size: 13px;
 }
-#matrix svg {
+#matrix .delta-chart {
   display: block;
   width: 100%;
-  min-width: 560px;
   height: 255px;
 }
 #player {

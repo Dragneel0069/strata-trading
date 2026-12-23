@@ -7,7 +7,9 @@ import os
 import re
 import sys
 import traceback
+from datetime import datetime, timedelta
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
@@ -344,6 +346,99 @@ def technical():
 
 
 @test
+def chart_controls():
+    goto("/backtest", "#results")
+    click("[data-chart=price]")
+    click("#changeTimeframe")
+    expect(q("#interval")).to_be_focused()
+    chart = q("#chart")
+    box = chart.bounding_box()
+    x, y = box["x"] + box["width"] * .52, box["y"] + 75
+    p.mouse.move(x, y)
+    p.mouse.wheel(0, -160)
+    check("#legend", "60 / 75")
+    p.mouse.move(x - 1, y)
+    before = check("#tip")
+    p.mouse.down()
+    p.mouse.move(x + 120, y, steps=6)
+    p.mouse.up()
+    p.mouse.move(x, y)
+    assert check("#tip") != before
+
+    def tool(name):
+        return p.get_by_role("button", name=name, exact=True)
+
+    tool("Level").click()
+    p.mouse.click(x, y)
+    expect(q(".chart-drawings line")).to_have_count(1)
+    tool("Trend line").click()
+    p.mouse.click(x - 40, y + 25)
+    p.mouse.click(x + 45, y - 25)
+    expect(q(".chart-drawings line")).to_have_count(2)
+    tool("Undo drawing").click()
+    expect(q(".chart-drawings line")).to_have_count(1)
+    tool("Fit").click()
+    check("#legend", "75 / 75")
+    expect(q(".chart-drawings line")).to_have_count(1)
+
+    goto("/kraken", "#rows tr")
+    click("#restart")
+    position = check("#position", "Flat")
+    select("#chartInterval", "15")
+    expect(q("#chart")).to_have_attribute("aria-label", re.compile("15-minute"))
+    q("#chart").hover(position={"x": 45, "y": 55})
+    check("#tooltip", "Forming")
+    assert q("#seek").input_value() == "0"
+    assert check("#position") == position
+    click("#endbar")
+    select("#chartInterval", "30")
+    expect(q("#chart")).to_have_attribute("aria-label", re.compile("30-minute"))
+    tool("Zoom in").click()
+    tool("Fit").click()
+    check("#position", "Exit")
+
+
+@test
+def live_chart_fixture():
+    def market_bars(route):
+        interval = parse_qs(urlsplit(route.request.url).query)["interval"][0]
+        step = int(interval.removesuffix("m"))
+        start = datetime(2026, 12, 18, 9, 15)
+        candles = [
+            {"t": (start + timedelta(minutes=step * i)).isoformat(),
+             "o": 25000 + i, "h": 25003 + i, "l": 24998 + i, "c": 25001 + i, "v": 100 + i}
+            for i in range(18)
+        ]
+        route.fulfill(json={
+            "symbol": "NIFTY", "interval": interval, "label": "NIFTY 50", "group": "India",
+            "hours": "IST", "decimals": 2, "currency": "INR", "source": "QA fixture",
+            "last_price": candles[-1]["c"], "change": 17, "change_pct": 0.068,
+            "session_high": max(c["h"] for c in candles), "session_low": candles[0]["l"],
+            "updated_at": "18 Dec 2026 10:40 IST", "is_live": False, "data_status": "SIMULATED",
+            "closed_bars": len(candles) - 1, "candles": candles, "snapshot": "fixture",
+            "ema_fast": [c["c"] for c in candles], "ema_slow": [c["o"] for c in candles],
+        })
+    p.route("**/api/live/candles?*", market_bars)
+    goto("/live", "#tfGroup button")
+    check("#sSource", "QA fixture")
+    check("#liveBadgeText", "SIMULATED")
+    click("#toggleAuto")
+    canvas = q("#liveCanvas")
+    canvas.hover(position={"x": canvas.bounding_box()["width"] - 80, "y": 95})
+    check("#chartTooltip", "Forming")
+    p.get_by_role("button", name="Level", exact=True).click()
+    canvas.click(position={"x": 180, "y": 95})
+    expect(q(".chart-drawings line")).to_have_count(1)
+    p.get_by_role("button", name="15M", exact=True).click()
+    expect(p.get_by_role("button", name="15M", exact=True)).to_have_attribute("aria-pressed", "true")
+    check("#sSource", "QA fixture")
+    expect(q(".chart-drawings line")).to_have_count(1)
+    p.get_by_role("button", name="Zoom in", exact=True).click()
+    p.get_by_role("button", name="Latest", exact=True).click()
+    p.get_by_role("button", name="Fit", exact=True).click()
+
+
+@test
 def live():
     goto("/live", "#marketPicker button")
     check("#lastPrice", "₹")
@@ -390,7 +485,7 @@ def live():
     check("#btError", "capital")
     p.route("**/api/live/candles?*", lambda r: r.fulfill(status=503, body="Unavailable"))
     click(".sym-btn", 0)
-    check("#liveBadgeText", "Offline")
+    check("#liveBadgeText", "DISCONNECTED")
     assert q("#lastPrice").inner_text() == "—"
     expect(q("#runBtBtn")).to_be_disabled()
     assert q("#liveCanvas").evaluate("c=>!c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean)")
@@ -1438,7 +1533,7 @@ def structure():
     click("#overlay")
     for tf in ["15", "30", "60", "5"]:
         select("#tf", tf)
-        q("#plot svg").hover()
+        q("#plot .desk-price").hover()
         check("#readout", "IST")
     for minutes in ["10", "15", "30", "60", "5"]:
         select("#period", minutes)
@@ -1523,7 +1618,7 @@ def structure():
     check("#method", "three bars")
     select("#source", "sample")
     check("#note", "Generated example")
-    click("#plot svg")
+    click("#plot .desk-price")
     assert int(q("#seek").input_value()) < 71
     click("#end")
 
@@ -1548,7 +1643,7 @@ def flow():
     click("#delta")
     select("#bucket", "300")
     check("#legend", "Cumulative")
-    expect(q("#matrix svg")).to_be_visible()
+    expect(q("#matrix .delta-chart")).to_be_visible()
     snap("flow-delta")
     click("#footprint")
     check("#legend", "Sell / Buy")
@@ -1627,7 +1722,7 @@ def live_tape():
     check("#status", "Stopped")
     select("#library", key)
     check("#title", "Kraken spot")
-    check("#quality", "replay")
+    check("#quality", "REPLAY")
     check("#overview", "Point of control")
     snap("kraken-stopped")
 

@@ -30,7 +30,7 @@ assert.equal(frozen.strataMarkers[0].text, 'CE');
 assert.equal(frozen.fillsAt.get(bars[0].time), 'Buy 100 CE @ 8');
 let label;
 frozen.subscribe({status: (s) => label = s});
-assert.equal(label, 'Backtest');
+assert.equal(label, 'REPLAY');
 await assert.rejects(new StrataFeed('NIFTY@' + id, tfById('1m')).loadInitial(), /5m/);
 run.interval = '1m';
 await assert.rejects(new StrataFeed('NIFTY@' + id, tfById('1M')).loadInitial(), /1m/);
@@ -50,7 +50,7 @@ const candle = (await live.loadInitial()).bars;
 assert.deepEqual(candle, [{ time: bars[0].time, utcTime: bars[0].utcTime,
   open:100, high:105, low:99, close:103, volume:75 }]);
 live.subscribe({status: (s) => label = s});
-assert.equal(label, 'Last session');
+assert.equal(label, 'STALE');
 live.close();
 console.log('PASS Strata feed, session aggregation, IST/UTC, frozen fills, timeframe validation');
 
@@ -72,6 +72,6 @@ assert.equal(result.bars[0].utcTime, Date.parse('2026-12-17T00:00Z') / 1000);
 assert.equal(result.bars[0].time - result.bars[0].utcTime, 19800);
 assert.equal(result.bars[0].volume, 27);
 crypto.subscribe({status: (s) => label = s});
-assert.equal(label, 'polling');
+assert.equal(label, 'LIVE');
 crypto.close();
 console.log('PASS crypto UTC aggregation, polling and metadata');

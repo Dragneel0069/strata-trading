@@ -1,3 +1,4 @@
+import { chartTools } from './chart-tools.js';
 import { rules } from './rules.js';
 export { strategies } from './rules.js';
 export const $ = (id) => document.getElementById(id);
@@ -40,11 +41,7 @@ let current,
   focus = 0,
   priceStyle = 'candles',
   ind = { ema: true, sma20: false, bb: false, rsi: true },
-  viewStart = 0,
-  viewEnd = 0,
-  dragging = false,
-  dragX = 0,
-  dragStartIdx = 0;
+  selection;
 
 const green = '#009a78',
   red = '#df5363',
@@ -148,19 +145,6 @@ function syncToolbar() {
   }
 }
 
-function clampView(total) {
-  if (total <= 0) return [0, 0];
-  if (viewEnd <= 0 || viewEnd > total) viewEnd = total;
-  const minSpan = Math.min(total, 15);
-  if (viewStart < 0) viewStart = 0;
-  if (viewEnd - viewStart < minSpan) viewStart = Math.max(0, viewEnd - minSpan);
-  if (viewEnd > total) {
-    viewEnd = total;
-    viewStart = Math.max(0, total - minSpan);
-  }
-  return [viewStart, viewEnd];
-}
-
 function plot() {
   resetTip();
   syncToolbar();
@@ -184,13 +168,13 @@ function plot() {
   const bbAll = isPrice && ind.bb ? calcBollinger(allCloses, 20, 2) : null;
   const rsiAll = isPrice && ind.rsi ? calcRSI(allCloses, 14) : null;
 
-  let startIdx = 0,
-    endIdx = curve.length;
-  if (isPrice) {
-    [startIdx, endIdx] = clampView(curve.length);
-  } else if (focus) {
-    startIdx = Math.max(0, curve.length - focus);
+  const view = chartTools(chart, plot, { controlIds: { in: 'zoomIn', out: 'zoomOut', fit: 'zoomReset' } });
+  view.range(curve.length, selection + ":" + kind);
+  if (focus !== null) {
+    view.trailing(focus);
+    focus = null;
   }
+  const [startIdx, endIdx] = view.visible();
   // A manual pan or zoom need not match any of the trailing range presets.
   for (const button of $('range').querySelectorAll('[data-n]')) {
     const span = Number(button.dataset.n) || curve.length;
@@ -295,6 +279,11 @@ function plot() {
   const y = (v) => b - ((b - t) * (v - low)) / (high - low || 1);
   const line = (x1, y1, x2, y2, stroke, more = '') =>
     `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${stroke}" ${more}/>`;
+
+  view.coordinates({
+    width: w, height: h, left: l, right, top: t, bottom: b,
+    x: (i) => x(i - startIdx), y, value: (py) => low + (b - py) / (b - t) * (high - low),
+  });
 
   let svg = `<defs><linearGradient id="wash" x1="0" y1="${isDD ? 1 : 0}" x2="0" y2="${isDD ? 0 : 1}"><stop stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity=".015"/></linearGradient></defs>`;
 
@@ -477,30 +466,9 @@ function plot() {
 
   // Interactive hover crosshair + drag pan + wheel zoom
   chart.onpointerleave = () => {
-    dragging = false;
     resetTip();
   };
-  chart.onpointerdown = (e) => {
-    if (!isPrice) return;
-    dragging = true;
-    dragX = e.clientX;
-    dragStartIdx = startIdx;
-    chart.setPointerCapture?.(e.pointerId);
-  };
-  chart.onpointerup = () => {
-    dragging = false;
-  };
   chart.onpointermove = (e) => {
-    if (dragging && isPrice) {
-      const span = endIdx - startIdx;
-      const dx = e.clientX - dragX;
-      const barShift = Math.round((-dx / (right - l)) * span);
-      let ns = Math.max(0, Math.min(curve.length - span, dragStartIdx + barShift));
-      viewStart = ns;
-      viewEnd = ns + span;
-      plot();
-      return;
-    }
     const px = e.clientX - chart.getBoundingClientRect().left;
     const i = Math.max(
       0,
@@ -557,52 +525,13 @@ function plot() {
       ) + 'px';
     tip.style.top = '12px';
   };
-
-  chart.onwheel = (e) => {
-    if (!isPrice || curve.length <= 15) return;
-    e.preventDefault();
-    const span = endIdx - startIdx;
-    const factor = e.deltaY < 0 ? 0.78 : 1.28;
-    const newSpan = Math.max(15, Math.min(curve.length, Math.round(span * factor)));
-    const rect = chart.getBoundingClientRect();
-    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - l) / (right - l)));
-    const anchor = startIdx + frac * span;
-    viewStart = Math.round(anchor - frac * newSpan);
-    viewEnd = viewStart + newSpan;
-    if (viewStart < 0) {
-      viewStart = 0;
-      viewEnd = newSpan;
-    }
-    if (viewEnd > curve.length) {
-      viewEnd = curve.length;
-      viewStart = Math.max(0, curve.length - newSpan);
-    }
-    plot();
-  };
-}
-
-function zoomBy(factor) {
-  if (!current?.curve.length) return;
-  const total = current.curve.length;
-  const [s, e] = clampView(total);
-  const span = e - s;
-  const newSpan = Math.max(15, Math.min(total, Math.round(span * factor)));
-  const mid = (s + e) / 2;
-  viewStart = Math.max(0, Math.round(mid - newSpan / 2));
-  viewEnd = Math.min(total, viewStart + newSpan);
-  viewStart = Math.max(0, viewEnd - newSpan);
-  plot();
 }
 
 export function renderChart(data, reset = false) {
   current = data;
   if (reset) {
+    selection = (selection || 0) + 1;
     focus = 0;
-    viewStart = 0;
-    viewEnd = data.curve.length;
-  } else if (focus) {
-    viewStart = Math.max(0, data.curve.length - focus);
-    viewEnd = data.curve.length;
   }
   const ranges = [30, 90, 180].filter((n) => n < data.curve.length);
   $('range').innerHTML = [...ranges, 0]
@@ -614,9 +543,7 @@ export function renderChart(data, reset = false) {
   $('range').onclick = (e) => {
     if (e.target.dataset.n != null) {
       focus = +e.target.dataset.n;
-      viewStart = focus ? Math.max(0, current.curve.length - focus) : 0;
-      viewEnd = current.curve.length;
-      renderChart(current);
+      plot();
     }
   };
   plot();
@@ -625,6 +552,7 @@ export function renderChart(data, reset = false) {
 $('tabs').onclick = (e) => {
   const button = e.target.closest('[data-chart]');
   if (!button) return;
+  if (kind !== button.dataset.chart) focus = 0;
   kind = button.dataset.chart;
   for (const item of $('tabs').children) item.classList.toggle('active', item === button);
   plot();
@@ -647,14 +575,4 @@ if ($('techToolbar')) {
     }
   };
 }
-if ($('zoomIn')) $('zoomIn').onclick = () => zoomBy(0.7);
-if ($('zoomOut')) $('zoomOut').onclick = () => zoomBy(1.4);
-if ($('zoomReset'))
-  $('zoomReset').onclick = () => {
-    focus = 0;
-    viewStart = 0;
-    viewEnd = current?.curve.length || 0;
-    renderChart(current);
-  };
-
 new ResizeObserver(plot).observe($('plot'));

@@ -69,9 +69,13 @@ async def lifespan(_):
         except Exception:
             pass
 
+    live_feed.start_spot()
     threading.Thread(target=warm, daemon=True).start()
-    yield
-    recorder.stop.set()
+    try:
+        yield
+    finally:
+        recorder.stop.set()
+        live_feed.stop_spot()
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
@@ -145,7 +149,10 @@ def live_catalog():
 
 @app.get("/api/live/candles")
 def live_candles(symbol: str = "NIFTY", interval: str = "5m"):
-    return live_feed.fetch_live_candles(symbol, interval)
+    try:
+        return live_feed.fetch_live_candles(symbol, interval)
+    except live_feed.LiveFeedUnavailable as error:
+        return JSONResponse({"error": str(error), "data_status": "DISCONNECTED"}, status_code=503)
 
 
 @app.get("/api/live/backtest")
@@ -381,7 +388,10 @@ def kraken_run(config: kraken.Replay, obj: Session = Depends(session)):
 @app.post("/api/kraken/refresh")
 def kraken_check(obj: Session = Depends(session)):
     with obj.lock:
-        return kraken.refresh()
+        try:
+            return kraken.refresh()
+        except kraken.RefreshUnavailable as error:
+            return JSONResponse({"error": str(error), "data_status": "REPLAY"}, status_code=503)
 
 
 @app.get("/source.zip")

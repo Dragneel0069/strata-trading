@@ -402,6 +402,10 @@ function collapse(value) {
     intervals[config.interval];
 }
 $('collapse').onclick = () => collapse(!document.querySelector('aside').classList.contains('collapsed'));
+$('changeTimeframe').onclick = () => {
+  collapse(false);
+  $('interval').focus();
+};
 function quantLink(c) {
   const fxPairs = ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD', 'USDINR'];
   const link = $('openQuant');

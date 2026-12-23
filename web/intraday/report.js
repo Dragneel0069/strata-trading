@@ -36,6 +36,7 @@ const stat = (m, k) => summary.find((r) => r.market === m && r.key === k);
 const profitable = (m) => rows(m).filter((r) => r.category !== 'Control' && r.net > 0).length;
 const blocks = (rows) =>
   rows.map(([key, v, c]) => `<div><span>${key}</span><b class="${cls(c)}">${v}</b></div>`).join('');
+let studyTools;
 let mode = 0,
   base,
   days,
@@ -189,7 +190,13 @@ $('finding').textContent =
 if (location.protocol === 'file:')
   document.querySelectorAll('a[href$=".zip"]').forEach((a) => (a.hidden = true));
 switchAsset('NIFTY');
-new ResizeObserver(() => chart()).observe($('svg'));
+new ResizeObserver(chart).observe($('svg'));
+if (location.protocol !== 'file:') {
+  import('../chart-tools.js').then(({ chartTools }) => {
+    studyTools = chartTools($('svg'), chart);
+    chart();
+  });
+}
 
 function chart() {
   const svg = $('svg'),
@@ -202,12 +209,18 @@ function chart() {
   $('tip').hidden = true;
   if (w <= 0) return;
   const a = [base, ...line],
-    min = Math.min(...a),
-    max = Math.max(...a),
+    [start, end] = studyTools?.range(a.length, symbol() + ':' + $('rule').value + ':' + mode) ?? [0, a.length],
+    shown = a.slice(start, end),
+    min = Math.min(...shown),
+    max = Math.max(...shown),
     pad = (max - min) * 0.08 || 10;
-  const x = (i) => left + ((right - left) * i) / line.length;
+  const x = (i) => left + ((right - left) * (i - start)) / (shown.length - 1 || 1);
   const y = (v) => bottom - ((bottom - top) * (v - min + pad)) / (max - min + 2 * pad);
-  const path = a.map((v, i) => (i ? 'H' + x(i) + 'V' : 'M' + left + ' ') + y(v)).join('');
+  studyTools?.coordinates({
+    width: w, height: h, left, right, top, bottom, x, y,
+    value: (py) => min - pad + (bottom - py) * (max - min + 2 * pad) / (bottom - top),
+  });
+  const path = shown.map((v, i) => (i ? 'H' + x(start + i) + 'V' : 'M' + left + ' ') + y(v)).join('');
   const color = a.at(-1) > base ? '#00826b' : '#ca4d55';
   const labels = Array.from({ length: 5 }, (_, i) => {
     const v = min + ((max - min) * i) / 4;
@@ -215,28 +228,27 @@ function chart() {
   }).join('');
   const cols = w < 540 ? 3 : 6;
   const dates = Array.from({ length: cols + 1 }, (_, i) => {
-    const k = Math.round((i * (line.length - 1)) / cols);
+    const k = Math.max(0, start + Math.round((i * (shown.length - 1)) / cols) - 1);
     return `<text x="${x(k + 1)}" y="${h - 8}" text-anchor="${i === 0 ? 'start' : i === cols ? 'end' : 'middle'}">${date(days[k])}</text>`;
   }).join('');
   let marker = raw
     .map((v, i) =>
-      v[1] === -1
+      v[1] === -1 && i + 1 >= start && i + 1 < end
         ? '<path d="M' + x(i + 1) + ' ' + (bottom - 4) + 'v4" stroke="#bd6c12" stroke-width="2"/>'
         : '',
     )
     .join('');
-  if (halt) {
+  if (halt && days.indexOf(halt) + 1 >= start && days.indexOf(halt) + 1 < end) {
     const xx = x(days.indexOf(halt) + 1);
     marker += `<path d="M${xx} 5V${bottom}" stroke="#b7641f" stroke-dasharray="3,3"/><text x="${xx + (xx > right - 72 ? -6 : 6)}" text-anchor="${xx > right - 72 ? 'end' : 'start'}" y="12" style="fill:#95501d">Halt</text>`;
   }
-  svg.innerHTML = `<defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${color}" stop-opacity=".18"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs>${labels}${dates}<path d="M${left} ${y(base)}H${right}" stroke="#8997a7" stroke-dasharray="5,4"/><path d="${path}V${bottom}H${left}Z" fill="url(#fill)"/><path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${marker}<g id="cross" visibility="hidden"><path d="M0 ${top}V${bottom}" stroke="#6e7484"/><circle r="4" fill="${color}" /></g>`;
+  svg.innerHTML = `<defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${color}" stop-opacity=".18"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs>${labels}${dates}${y(base) >= top && y(base) <= bottom ? `<path d="M${left} ${y(base)}H${right}" stroke="#8997a7" stroke-dasharray="5,4"/>` : ''}<path d="${path}V${bottom}H${left}Z" fill="url(#fill)"/><path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${marker}<g id="cross" visibility="hidden"><path d="M0 ${top}V${bottom}" stroke="#6e7484"/><circle r="4" fill="${color}" /></g>`;
   svg.onpointermove = (e) => {
     const i = Math.max(
-      0,
+      Math.max(0, start - 1),
       Math.min(
-        Math.round(((e.clientX - svg.getBoundingClientRect().left - left) / (right - left)) * line.length) -
-          1,
-        line.length - 1,
+        start + Math.round(((e.clientX - svg.getBoundingClientRect().left - left) / (right - left)) * (shown.length - 1)) - 1,
+        end - 2,
       ),
     );
     $('cross').setAttribute('visibility', 'visible');

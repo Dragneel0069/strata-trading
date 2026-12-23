@@ -6,14 +6,14 @@ import math
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 
 from .engine import Bar
+from .kraken_transport import get_json
 
 IST = timezone(timedelta(hours=5, minutes=30))
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "data" / "kraken-xau.json.gz"
-HOST = "https://futures.kraken.com"
+HOST = "futures.kraken.com"
 SYMBOL = "PF_XAUUSD"
 FIRST = date(2026, 8, 6)  # Listed on 5 August after the IST study window.
 STEP = 300000
@@ -31,12 +31,8 @@ def latest(now):
 
 
 def get(path, **params):
-    req = Request(
-        HOST + path + "?" + urlencode(params),
-        headers={"User-Agent": "Strata-Research/1.0", "Accept": "application/json"},
-    )
-    with urlopen(req, timeout=12) as response:
-        return json.load(response), response.headers.get("Next-Continuation-Token")
+    data, headers = get_json(HOST, path + "?" + urlencode(params), timeout=12)
+    return data, headers.get("Next-Continuation-Token")
 
 
 def number(x):

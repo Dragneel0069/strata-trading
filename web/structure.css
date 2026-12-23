@@ -100,3 +100,5 @@
 #news article p {font-size:13px; color:var(--ink); margin:4px 0}
 #news small {color:var(--muted)}
 .desk .buttons a.secondary {display:inline-flex;align-items:center}
+
+#plot .desk-price[hidden] {display:none}

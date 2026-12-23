@@ -4,11 +4,6 @@
   flex-direction: column;
   gap: 16px;
 }
-.live-sub {
-  color: var(--muted);
-  margin-top: 4px;
-  font-size: 14px;
-}
 .card {
   background: #fff;
   border: var(--border);
@@ -339,17 +334,6 @@ header nav a {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-.verdict {
-  font-weight: 680;
-  font-size: 14px;
-}
-.verdict.up { color: var(--green); }
-.verdict.down { color: var(--red); }
-.plain-text {
-  font-size: 12.5px;
-  color: var(--text);
-  line-height: 1.45;
 }
 .bt-stats {
   display: grid;

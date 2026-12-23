@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/static/style.css" />
     <link rel="stylesheet" href="/static/live.css" />
     <script type="module" src="/static/live.js"></script>
+    <link rel="stylesheet" href="/static/chart-tools.css" />
   </head>
   <body>
     <header>
@@ -33,11 +34,10 @@
       <div class="heading">
         <div>
           <h1>Live charts</h1>
-          <p class="live-sub">Pick a market, watch real-time candles, and test simple strategies in plain English — no real money at risk.</p>
         </div>
         <div class="actions">
           <a class="secondary wide-link" id="wicklineLive" href="/wickline/" target="_blank" rel="noopener">Wickline ↗</a>
-          <button id="toggleGuide" class="secondary" type="button">New to charts?</button>
+          <button id="toggleGuide" class="secondary" type="button">Chart guide</button>
           <button id="toggleAuto" class="secondary active-toggle" type="button">Auto-refresh: ON (15s)</button>
           <button id="refreshBtn" class="primary" type="button">Refresh now</button>
         </div>
@@ -54,8 +54,8 @@
             <p>When the <span class="dot-blue"></span> fast line crosses <b>above</b> the <span class="dot-amber"></span> slow line, short-term momentum is pointing up. Crossing below suggests cooling momentum.</p>
           </div>
           <div>
-            <strong>Safe practice first</strong>
-            <p>Use the <b>Test a strategy</b> panel on the right to see how a rule performed on the completed candles shown here. Always test in paper mode before risking live funds.</p>
+            <strong>Completed candles</strong>
+            <p>The backtest uses completed candles from the loaded snapshot. The latest candle may still be forming.</p>
           </div>
         </div>
       </section>
@@ -75,12 +75,12 @@
               </div>
               <div class="big-price-row">
                 <span id="lastPrice" class="big-price">—</span>
-                <span id="priceChange" class="price-change" title="Change from the first visible close">—</span>
+                <span id="priceChange" class="price-change" title="Change from the first close in the loaded snapshot">—</span>
               </div>
             </div>
             <div class="tf-controls">
               <div id="tfGroup" class="segment tf-seg"></div>
-              <label class="ema-toggle"><input type="checkbox" id="showEma" checked /> Trend lines (EMA 5/13)</label>
+              <label class="ema-toggle"><input type="checkbox" id="showEma" checked /> EMA 5/13</label>
             </div>
           </div>
 
@@ -88,7 +88,7 @@
             <span>Session High: <b id="sHigh">—</b></span>
             <span>Session Low: <b id="sLow">—</b></span>
             <span>Source: <b id="sSource">—</b></span>
-            <span>Fetched: <b id="sUpdated">—</b></span>
+            <span>Data received: <b id="sUpdated">—</b></span>
           </div>
 
           <div class="canvas-wrap">
@@ -97,6 +97,7 @@
           </div>
 
           <div class="chart-legend">
+            <span>Times in IST</span>
             <span><i class="sw-green"></i>Up candle</span>
             <span><i class="sw-red"></i>Down candle</span>
             <span><i class="sw-fast"></i>EMA 5 (fast)</span>
@@ -107,28 +108,27 @@
         </section>
 
         <aside class="card bt-card">
-          <h2>Test a strategy on this chart</h2>
+          <h2>Simulated snapshot backtest</h2>
           <p class="muted-sm">Uses completed candles only. Simulates long positions with 95% of capital, 1 bp slippage and fees of 2 bp per side (5 bp for crypto). Index trades are hypothetical.</p>
 
           <label for="btStrategy">Strategy</label>
           <div class="select"><select id="btStrategy" class="full-select"></select></div>
           <p id="strategyBlurb" class="blurb"></p>
 
-          <label for="btCapital">Starting practice money</label>
+          <label for="btCapital">Starting capital</label>
           <input id="btCapital" type="number" min="100" max="10000000000" step="any" value="100000" class="full-input" />
           <div id="capChips" class="chip-row"></div>
 
-          <button id="runBtBtn" disabled class="primary wide-btn" type="button">Run on live chart</button>
+          <button id="runBtBtn" disabled class="primary wide-btn" type="button">Run backtest</button>
 
           <p id="btError" role="alert" class="error" hidden></p>
           <div id="btResult" class="bt-result" hidden>
-            <div id="btVerdict" class="verdict"></div>
-            <p id="btPlain" class="plain-text"></p>
+            <p id="btPlain" class="muted-sm" hidden></p>
             <div class="bt-stats">
               <div><span>Net P&amp;L</span><b id="btNet">—</b></div>
               <div><span>Return</span><b id="btPct">—</b></div>
               <div><span>Win rate</span><b id="btWin">—</b></div>
-              <div><span>Worst dip</span><b id="btDd">—</b></div>
+              <div><span>Max drawdown</span><b id="btDd">—</b></div>
               <div><span>Trades</span><b id="btTrades">—</b></div>
               <div><span>Candles</span><b id="btBars">—</b></div>
             </div>

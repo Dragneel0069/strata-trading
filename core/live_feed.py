@@ -12,6 +12,8 @@ from uuid import uuid4
 from nautilus_trader.indicators import ExponentialMovingAverage
 
 from .engine import Bar, Settings, simulate
+from .kraken_spot import MINUTES as KRAKEN_MINUTES, PAIRS as KRAKEN_PAIRS, SpotFeed, rest_bars
+from .kraken_transport import public_error
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -140,6 +142,37 @@ LIVE_INSTRUMENTS = {
         "hours": "Crypto · live 24/7",
     },
 }
+
+# Kraken USD spot pairs are separate from Binance USDT and Kraken gold futures.
+for pair in KRAKEN_PAIRS:
+    LIVE_INSTRUMENTS["KRAKEN_" + pair.split("/")[0] + "USD"] = {
+        "label": pair,
+        "group": "Kraken spot",
+        "provider": "kraken",
+        "ticker": pair,
+        "currency": "USD",
+        "market": "Crypto",
+        "default_capital": 1000,
+        "decimals": 2,
+        "hours": "Kraken Spot · 24/7",
+    }
+
+_spot = SpotFeed()
+
+
+def start_spot():
+    global _spot
+    if _spot.stop.is_set():
+        _spot = SpotFeed()
+
+
+def stop_spot():
+    _spot.close()
+
+
+class LiveFeedUnavailable(ValueError):
+    pass
+
 
 FRIENDLY_STRATEGIES = {
     "ema": {
@@ -306,6 +339,24 @@ def _try_kite_candles(meta: dict, interval: str, http_fn=None) -> tuple[list[dic
         )
 
 
+def _kraken_snapshot(meta, interval, http_fn):
+    minutes = KRAKEN_MINUTES[interval]
+    if http_fn is None:
+        feed = _spot.snapshot(meta["ticker"], minutes)
+    else:
+        rows = rest_bars(meta["ticker"], minutes, request=lambda host, path: (http_fn("https://" + host + path), {}))
+        feed = dict(rows=rows, closed=len(rows) - 1, status="STALE", notice="REST snapshot only.")
+    candles = []
+    for row in feed["rows"]:
+        row = row.copy()
+        local = datetime.fromtimestamp(row.pop("timestamp"), IST)
+        row["t"] = local.date().isoformat() if interval == "1d" else local.replace(tzinfo=None).isoformat()
+        candles.append(row)
+    metadata = {key: value for key, value in feed.items() if key not in ("rows", "closed", "status", "notice")}
+    metadata["data_status"] = feed["status"]
+    return candles, feed["closed"], feed["notice"], metadata
+
+
 def fetch_live_candles(
     symbol: str,
     interval: str = "5m",
@@ -324,59 +375,76 @@ def fetch_live_candles(
     cache_key = (sym, interval)
     if use_cache and http_fn is None:
         hit = _CACHE.get(cache_key)
-        if hit and time.time() - hit[0] < 12.0:
+        if meta["provider"] != "kraken" and hit and time.time() - hit[0] < 12.0:
             return hit[1]
 
-    notice = None
-    candles = None
-    if meta.get("kite_token"):
-        candles, notice = _try_kite_candles(meta, interval, http_fn=http_fn)
-    try:
-        if candles:
-            source = "Zerodha Kite"
-        else:
-            fetch = _fetch_binance if meta["provider"] == "binance" else _fetch_yahoo
-            candles, source = fetch(meta, interval, http_fn=http_fn)
-        if not candles:
-            raise ValueError("Empty response")
-        trimmed = candles[-180:]
-        previous = None
-        for c in trimmed:
-            _bar(c)
-            if previous is not None and c["t"] <= previous:
-                raise ValueError("Out-of-order bars")
-            previous = c["t"]
-    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError):
-        raise ValueError("Market data unavailable. Retry or choose another instrument.") from None
-
-    # Chart prices may include a forming bar. Freeze completion at capture time.
     now = time.time()
-    step = _INTERVAL_SEC[interval]
-    latest = trimmed[-1]["timestamp"]
-    is_live = 0 <= now - latest < 2 * step
-    closed = 0
-    for c in trimmed:
-        start = c.pop("timestamp")
-        end = start + step
-        if meta["market"] == "NSE":
-            session_end = datetime.fromtimestamp(start, IST).replace(
-                hour=15, minute=30, second=0, microsecond=0
-            ).timestamp()
-            end = min(end, session_end)
-        if end <= now:
-            closed += 1
+    metadata = {}
+    if meta["provider"] == "kraken":
+        trimmed, closed, notice, metadata = _kraken_snapshot(meta, interval, http_fn)
+        candles = trimmed
+        is_live = metadata["data_status"] == "LIVE"
+        source = "Kraken Spot · WebSocket v2 / REST"
+    else:
+        notice = None
+        candles = None
+        if meta.get("kite_token"):
+            candles, notice = _try_kite_candles(meta, interval, http_fn=http_fn)
+        provider = meta["provider"]
+        source = "Zerodha Kite"
+        host = "data-api.binance.vision" if provider == "binance" else "query1.finance.yahoo.com"
+        try:
+            if not candles:
+                fetch = _fetch_binance if provider == "binance" else _fetch_yahoo
+                candles, source = fetch(meta, interval, http_fn=http_fn)
+            if not candles:
+                raise ValueError("Empty response")
+            trimmed = [c.copy() for c in candles[-180:]]
+            previous = None
+            for candle in trimmed:
+                _bar(candle)
+                if previous is not None and candle["t"] <= previous:
+                    raise ValueError("Out-of-order bars")
+                previous = candle["t"]
+        except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError) as error:
+            detail = public_error(error, host)
+            raise LiveFeedUnavailable("Market data unavailable. " + str(detail)) from None
+
+        step = _INTERVAL_SEC[interval]
+        is_live = 0 <= now - trimmed[-1]["timestamp"] < 2 * step
+        closed = 0
+        for candle in trimmed:
+            start = candle.pop("timestamp")
+            end = start + step
+            if meta["market"] == "NSE":
+                session_end = datetime.fromtimestamp(start, IST).replace(
+                    hour=15, minute=30, second=0, microsecond=0
+                ).timestamp()
+                end = min(end, session_end)
+            if end <= now:
+                closed += 1
+        metadata["data_status"] = "LIVE" if is_live else "STALE"
 
     closes = [c["c"] for c in trimmed]
-    first_close = closes[0]
-    last_close = closes[-1]
-    change = last_close - first_close
-    change_pct = (change / first_close * 100.0) if first_close else 0.0
-
-    # Today/session high & low (latest date prefix)
-    latest_day = trimmed[-1]["t"][:10]
-    day_bars = [c for c in candles if c["t"].startswith(latest_day)] or trimmed
+    last_close = closes[-1] if closes else None
+    change = last_close - closes[0] if closes else None
+    change_pct = change / closes[0] * 100 if closes and closes[0] else None
+    latest_day = trimmed[-1]["t"][:10] if trimmed else None
+    day_bars = [c for c in candles if latest_day and c["t"].startswith(latest_day)]
+    session_high = max((c["h"] for c in day_bars), default=None)
+    session_low = min((c["l"] for c in day_bars), default=None)
+    snapshot = uuid4().hex
+    if meta["provider"] == "kraken" and use_cache and http_fn is None:
+        hit = _CACHE.get(cache_key)
+        if hit and trimmed[:closed] == hit[1]["candles"][:hit[1]["closed_bars"]]:
+            snapshot = hit[1]["snapshot"]
+    received = now
+    if meta["provider"] == "kraken":
+        ages = [metadata[name] for name in ("rest_age", "stream_age") if metadata.get(name) is not None]
+        received = now - min(ages) if ages else None
     payload = {
-        "snapshot": uuid4().hex,
+        **metadata,
+        "snapshot": snapshot,
         "closed_bars": closed,
         "symbol": sym,
         "label": meta["label"],
@@ -390,12 +458,15 @@ def fetch_live_candles(
         "source": source,
         "is_live": is_live,
         "notice": notice,
-        "last_price": round(last_close, meta["decimals"]),
-        "change": round(change, meta["decimals"]),
-        "change_pct": round(change_pct, 2),
-        "session_high": round(max(c["h"] for c in day_bars), meta["decimals"]),
-        "session_low": round(min(c["l"] for c in day_bars), meta["decimals"]),
-        "updated_at": datetime.now(IST).strftime("%d %b %Y, %H:%M:%S IST"),
+        "last_price": round(last_close, meta["decimals"]) if last_close is not None else None,
+        "change": round(change, meta["decimals"]) if change is not None else None,
+        "change_pct": round(change_pct, 2) if change_pct is not None else None,
+        "session_high": round(session_high, meta["decimals"]) if session_high is not None else None,
+        "session_low": round(session_low, meta["decimals"]) if session_low is not None else None,
+        "updated_at": (
+            datetime.fromtimestamp(received, IST).strftime("%d %b %Y, %H:%M:%S IST")
+            if received is not None else None
+        ),
         "candles": trimmed,
         "ema_fast": compute_ema(closes, 5),
         "ema_slow": compute_ema(closes, 13),

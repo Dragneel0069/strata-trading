@@ -65,6 +65,8 @@ class DataIntegrity(TestCase):
         old = saved["updated"]
         with (
             patch.object(kr, "_refreshed", None),
+            patch.object(kr, "_refresh_error", None),
+            patch.object(kr, "_refresh_failures", 0),
             patch.object(feed, "funding", side_effect=OSError("no network")),
         ):
             with self.assertRaisesRegex(ValueError, "previous snapshot"):

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/static/style.css" />
     <link rel="stylesheet" href="/static/kraken.css" />
     <script type="module" src="/static/kraken.js"></script>
+    <link rel="stylesheet" href="/static/chart-tools.css" />
   </head>
   <body>
     <header>
@@ -84,6 +85,15 @@
                 </button>
               </div>
             </div>
+            <div class="actions">
+              <label for="chartInterval">Chart timeframe</label>
+              <select id="chartInterval">
+                <option value="5">5 min</option>
+                <option value="15">15 min</option>
+                <option value="30">30 min</option>
+                <option value="60">1 hour</option>
+              </select>
+            </div>
             <div id="ohlc"></div>
             <div id="frame">
               <svg
@@ -95,7 +105,7 @@
             </div>
             <div class="chartKey">
               <span><i></i>Taker buys</span><span><i></i>Taker sells</span
-              ><span id="bandKey"><i></i>Prior 10-bar range</span><span>IST</span>
+              ><span id="bandKey"><i></i>Prior 10 × 5-min range</span><span>IST</span>
             </div>
             <div class="transport">
               <div class="track">

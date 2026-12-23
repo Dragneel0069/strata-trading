@@ -121,7 +121,8 @@ export class StrataFeed {
         bars = aggregateUtc(utc, this.tf).map((b) => ({ ...b, time:b.time + offset }));
       }
     }
-    this.status = data.is_live ? 'polling' : 'Last session';
+    this.status = data.data_status || (data.is_live ? 'LIVE' : 'STALE');
+    this.pollMs = this.symbol.startsWith('KRAKEN_') ? 2000 : 15000;
     return { bars, meta: {
       symbol: this.symbol, name: data.label, precision:data.decimals, currency:data.currency,
       exchange: data.source, tzOffset:offset, type: crypto ? 'crypto' : 'stock',
@@ -131,7 +132,7 @@ export class StrataFeed {
   async loadOlder() { return []; }
 
   subscribe(cb) {
-    cb.status(this.run ? 'Backtest' : this.status);
+    cb.status(this.run ? 'REPLAY' : this.status);
     if (this.run) return;
     const signal = this.controller.signal;
     const poll = async () => {
@@ -139,11 +140,11 @@ export class StrataFeed {
         const {bars} = await this.loadMarket();
         if (!signal.aborted) { cb.bars(bars); cb.status(this.status); }
       } catch {
-        if (!signal.aborted) cb.status('reconnecting');
+        if (!signal.aborted) cb.status('DISCONNECTED');
       }
-      if (!signal.aborted) this.timer = setTimeout(poll, 15000);
+      if (!signal.aborted) this.timer = setTimeout(poll, this.pollMs);
     };
-    this.timer = setTimeout(poll, 15000);
+    this.timer = setTimeout(poll, this.pollMs);
   }
 
   close() {

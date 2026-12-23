@@ -1,3 +1,4 @@
+import { chartTools } from './chart-tools.js';
 // Pointwise percentile fan. Every path starts at the same normalized capital.
 const $ = (id) => document.getElementById(id);
 const keys = ['paths', 'horizon', 'block', 'threshold', 'seed'];
@@ -18,41 +19,48 @@ export function riskDialog({ sid, csv, metric, num, pct }) {
       height = svg.clientHeight;
     if (!result || !dialog.open || width < 130 || !height) return;
     const bands = [{ session: 0, p05: 100, p50: 100, p95: 100 }, ...result.bands];
-    const min = Math.min(...bands.map((b) => b.p05)),
-      max = Math.max(...bands.map((b) => b.p95));
+    const view = chartTools(svg, plot);
+    const [start, end] = view.range(bands.length, result);
+    const visible = bands.slice(start, end);
+    const min = Math.min(...visible.map((b) => b.p05)),
+      max = Math.max(...visible.map((b) => b.p95));
     const step = Math.max((max - min) / 4, 0.01);
     const left = width > 520 ? 58 : 43,
       right = width - 12,
       top = 16,
       base = height - 32;
-    const x = (i) => left + ((right - left) * i) / (bands.length - 1);
+    const x = (i) => left + ((right - left) * (i - start)) / (visible.length - 1);
     const y = (v) => base - ((base - top) * (v - min)) / (4 * step);
-    const line = (field, rows = bands) =>
+    view.coordinates({
+      width, height, left, right, top, bottom: base, x, y,
+      value: (py) => min + (base - py) / (base - top) * 4 * step,
+    });
+    const line = (field, rows = visible) =>
       rows.map((b) => x(b.session).toFixed(2) + ',' + y(b[field]).toFixed(2)).join(' ');
     let html = '';
     for (let i = 0; i <= 4; i++) {
       const val = min + step * i;
       html += `<path d="M${left} ${y(val)}H${right}" stroke="#e5ebed"/><text x="${left - 7}" y="${y(val) + 4}" text-anchor="end">${num(val, step >= 2 ? 0 : 2)}</text>`;
     }
-    const ticks = Math.min(width < 480 ? 3 : 6, bands.length - 1);
+    const ticks = Math.min(width < 480 ? 3 : 6, visible.length - 1);
     for (let i = 0; i <= ticks; i++) {
-      const d = Math.round(((bands.length - 1) * i) / ticks);
-      html += `<text x="${x(d)}" y="${height - 6}" text-anchor="${i === ticks ? 'end' : i ? 'middle' : 'start'}">${i === 0 ? 'Start' : d}</text>`;
+      const d = start + Math.round(((visible.length - 1) * i) / ticks);
+      html += `<text x="${x(d)}" y="${height - 6}" text-anchor="${i === ticks ? 'end' : i ? 'middle' : 'start'}">${d === 0 ? 'Start' : d}</text>`;
     }
-    html += `<polygon points="${line('p95')} ${line('p05', [...bands].reverse())}" fill="#d6f2e8"/>
-  <path d="M${left} ${y(100)}H${right}" stroke="#768492" stroke-dasharray="4 4"/>
+    html += `<polygon points="${line('p95')} ${line('p05', [...visible].reverse())}" fill="#d6f2e8"/>
+  ${y(100) >= top && y(100) <= base ? `<path d="M${left} ${y(100)}H${right}" stroke="#768492" stroke-dasharray="4 4"/>` : ''}
   <polyline points="${line('p50')}" fill="none" stroke="#008568" stroke-width="2.5"/>
   <g id="riskCursor"></g>`;
     svg.innerHTML = html;
     tip.hidden = true;
     svg.onpointermove = (e) => {
-      const i = Math.max(
+      const i = start + Math.max(
         0,
         Math.min(
-          bands.length - 1,
+          visible.length - 1,
           Math.round(
             ((e.clientX - svg.getBoundingClientRect().left - left) / (right - left)) *
-              (bands.length - 1),
+              (visible.length - 1),
           ),
         ),
       );

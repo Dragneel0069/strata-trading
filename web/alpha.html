@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="stylesheet" href="/static/chart-tools.css" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Alpha Engine · Strata</title>
     <link rel="icon" href="/static/mark.svg" />
@@ -93,7 +94,7 @@
             <div class="panel reportHead" id="headline"></div>
             <div class="tabs" id="tabs" aria-label="Report sections">
               <button data-tab="review">Validation</button>
-              <button data-tab="trials">Research loop</button>
+              <button data-tab="trials">Search results</button>
               <button data-tab="decay">Signal decay</button>
               <button data-tab="trades">Trades</button>
               <button data-tab="paper">Paper monitor</button>
@@ -106,31 +107,31 @@
     <dialog id="method">
       <form method="dialog">
         <div class="row spread">
-          <h2>How the engine works</h2>
+          <h2>Search and validation method</h2>
           <button>Close</button>
         </div>
       </form>
-      <h3>01 · Generate</h3>
+      <h3>Candidate generation</h3>
       <p>
         Each family starts with three parameter sets. EMA plus channel and RSI plus Bollinger also
         test agreement when both families are selected. Each pair requires both votes on the same
         bar. EMA labels show fast / slow, RSI shows period / lower / upper, channel shows period and
         Bollinger shows period / width.
       </p>
-      <h3>02 · Refine</h3>
+      <h3>Parameter search</h3>
       <p>
         The first half of development data drives the search. Rank by net return minus maximum
         drawdown in percentage points, with at least eight trades. Compare candidates on common
         priced dates. Vary the top three lookbacks, shortening sparse rules and lengthening ones
         whose gains vanished after costs. Later rounds use smaller changes.
       </p>
-      <h3>03 · Walk forward</h3>
+      <h3>Walk-forward test</h3>
       <p>
         Before each window, re-rank the generated pool on all earlier data. Only the chosen
         candidate counts in the next window. The final ranking uses all development sessions. The
         winner can differ from earlier selections.
       </p>
-      <h3>04 · Validate once</h3>
+      <h3>Holdout test</h3>
       <p>
         Only the locked winner sees the final holdout. The score counts equally weighted checks. All
         seven must pass. The cost scenario scales recorded fees and slippage on the same fills and
@@ -142,7 +143,7 @@
         NIFTY trades one nearest-expiry ATM option lot. FX uses approximately USD 9,500 of exposure
         and gold uses one ounce. All trades are simulated. Drawdown uses end-of-session equity.
       </p>
-      <h3>05 · Track</h3>
+      <h3>Paper journal</h3>
       <p>
         Log subsequent paper results manually. Reports and journal entries stay in this browser.
         Overlap warnings use previous Alpha Engine runs in this browser and server session. Other

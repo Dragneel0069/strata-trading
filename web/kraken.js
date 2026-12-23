@@ -72,7 +72,7 @@ function lock(busy) {
   $('settings').inert = busy;
 }
 function updated() {
-  $('asof').textContent = 'PF_XAUUSD · Verified through ' + dt(info.last) + ' · 15:15 IST exit';
+  $('asof').textContent = 'REPLAY · PF_XAUUSD · Verified through ' + dt(info.last) + ' · 15:15 IST exit';
 }
 async function run(cfg, keepDate) {
   stop();
@@ -306,8 +306,10 @@ function draw() {
     bar,
     result.config.rules.includes('channel'),
     price,
+    Number($('chartInterval').value),
   );
 }
+$('chartInterval').onchange = draw;
 new ResizeObserver(draw).observe($('chart'));
 const pair = (k, v, c = '', total = false) =>
   `<div class="krow ${total ? 'total' : ''}"><span>${k}</span><b class="${c}">${v}</b></div>`;

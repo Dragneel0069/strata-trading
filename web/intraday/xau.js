@@ -17,6 +17,7 @@ const dt = (s, year = true) =>
     timeZone: 'UTC',
   });
 const split = days.findIndex((d) => d > '2026-09-18');
+let goldTools;
 let active = 0,
   page = 0,
   series = [],
@@ -84,21 +85,27 @@ function plot() {
   const l = w < 500 ? 59 : 72,
     r = w - 10,
     b = h - 30;
-  const min = Math.min(...series),
-    max = Math.max(...series);
+  const [start, end] = goldTools?.range(series.length, active) ?? [0, series.length];
+  const shown = series.slice(start, end);
+  const min = Math.min(...shown), max = Math.max(...shown);
   const raw = Math.max(1, (max - min) / 4.5);
   const scale = 10 ** Math.floor(Math.log10(raw));
   const tick = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((t) => t * scale >= raw) * scale;
   const low = Math.floor(min / tick) * tick - (min === max ? 2 * tick : 0),
     high = Math.ceil(max / tick) * tick + (min === max ? 2 * tick : 0);
-  const x = (j) => l + ((r - l) * j) / n,
+  const x = (j) => l + ((r - l) * (j - start)) / (shown.length - 1 || 1),
     y = (v) => 10 + ((b - 10) * (high - v)) / (high - low);
-  let html = `<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#008568" stop-opacity=".18"/><stop offset="100%" stop-color="#008568" stop-opacity=".01"/></linearGradient></defs><rect x="${x(split)}" y="10" width="${r - x(split)}" height="${b - 10}" fill="#f4f5ff"/>`;
+  goldTools?.coordinates({
+    width: w, height: h, left: l, right: r, top: 10, bottom: b, x, y,
+    value: (py) => high - (py - 10) * (high - low) / (b - 10),
+  });
+  const splitX = Math.max(l, Math.min(r, x(split)));
+  let html = `<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#008568" stop-opacity=".18"/><stop offset="100%" stop-color="#008568" stop-opacity=".01"/></linearGradient></defs><rect x="${splitX}" y="10" width="${r - splitX}" height="${b - 10}" fill="#f4f5ff"/>`;
   for (let v = low; v <= high; v += tick)
     html += `<path stroke="#e4e9ec" d="M${l} ${y(v)}H${r}"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end">$${v.toLocaleString('en-US')}</text>`;
   const labels = w > 600 ? 6 : w > 380 ? 4 : 3;
   for (let k = 0; k < labels; k++) {
-    const j = Math.round((k * (n - 1)) / (labels - 1));
+    const j = Math.max(0, start + Math.round((k * (shown.length - 1)) / (labels - 1)) - 1);
     html += `<text text-anchor="${k === labels - 1 ? 'end' : k ? 'middle' : 'start'}" x="${x(j + 1)}" y="${h - 6}">${dt(days[j], false)}</text>`;
   }
   function path(a, z) {
@@ -107,14 +114,14 @@ function plot() {
       .map((v, j) => (j ? 'L' : 'M') + x(a + j).toFixed(1) + ' ' + y(v).toFixed(1))
       .join(' ');
   }
-  html += `<path stroke="#a1a9b5" stroke-dasharray="4 4" d="M${l} ${y(10000)}H${r}M${x(split)} 10V${b}"/><path fill="url(#shade)" d="${path(0, split)}V${b}H${l}Z"/><path fill="none" stroke="#008568" stroke-width="2" d="${path(0, split)}"/><path fill="none" stroke="#5667cb" stroke-width="2" d="${path(split, n)}"/><g id="pointer"></g>`;
+  html += `<path stroke="#a1a9b5" stroke-dasharray="4 4" d="M${l} ${y(10000)}H${r}M${splitX} 10V${b}"/><path fill="url(#shade)" d="${start <= split ? path(start, Math.min(split, end - 1)) + `V${b}H${l}Z` : ''}"/><path fill="none" stroke="#008568" stroke-width="2" d="${start <= split ? path(start, Math.min(split, end - 1)) : ''}"/><path fill="none" stroke="#5667cb" stroke-width="2" d="${end > split ? path(Math.max(start, split), end - 1) : ''}"/><g id="pointer"></g>`;
   svg.innerHTML = html;
   const tip = $('tip');
   tip.hidden = true;
   svg.onpointermove = (e) => {
     const j = Math.max(
-      1,
-      Math.min(n, Math.round(((e.clientX - svg.getBoundingClientRect().left - l) * n) / (r - l))),
+      Math.max(1, start),
+      Math.min(end - 1, start + Math.round(((e.clientX - svg.getBoundingClientRect().left - l) * (shown.length - 1)) / (r - l))),
     );
     $('pointer').innerHTML =
       `<path d="M${x(j)} 10V${b}" stroke="#8298a7"/><circle cx="${x(j)}" cy="${y(series[j])}" r="4" fill="#193347"/>`;
@@ -210,3 +217,9 @@ $('leader').onclick = () => {
 };
 select(0);
 new ResizeObserver(plot).observe($('chart'));
+if (location.protocol !== 'file:') {
+  import('../chart-tools.js').then(({ chartTools }) => {
+    goldTools = chartTools($('chart'), plot);
+    plot();
+  });
+}

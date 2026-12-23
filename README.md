@@ -34,7 +34,7 @@ Keep the local server bound to 127.0.0.1. This is a single-user application with
 
 Start Strata as above and open [Wickline](http://127.0.0.1:3000/wickline/). Strata serves the bundled Wickline browser app from the same Python process. No Node install or separate Wickline account is required.
 
-- **Live charts** opens the selected symbol and interval in Wickline via **Wickline ↗**. Use the Strata market picker, search for a symbol with the Strata badge, or choose **Markets → Strata markets** in the sidebar. The sidebar compares the latest daily close with the previous one. The active market chart requests fresh data every 15 seconds. Quotes can be delayed or from the last session.
+- **Live charts** opens the selected symbol and interval in Wickline via **Wickline ↗**. Use the Strata market picker, search for a symbol with the Strata badge, or choose **Markets → Strata markets** in the sidebar. The sidebar compares the latest daily close with the previous one. The active market chart requests fresh data every 15 seconds, or every two seconds for Kraken Spot. Quotes can be delayed or from the last session.
 - **Backtester → Performance → Open in Wickline** opens the candles and simulated fills from that run. For NIFTY options the candles show the index. Arrows show buys and sells, with CE or PE labels. Hover over a candle for strike and fill price. Use **Replay** to step through without seeing future fills. **Backtester** returns to that run.
 - A run keeps its original interval. Tick data and incomplete index OHLC cannot be charted this way. Runs stay in the same browser workspace for up to eight recent results and expire after two hours of inactivity or a server restart. Reopen a run from Backtester if a saved link expires.
 - Strata live charts support 5m, 15m, 1h and daily data, plus 1m for crypto. Wickline builds other compatible intervals from the available history. **Live charts** returns to the underlying Strata interval. Intraday Strata market labels use IST for NSE and crypto, UTC for FX and gold. Frozen runs use the original backtest clock.
@@ -111,6 +111,48 @@ The **Broker ledger** tab is disconnected by default. For broker-fed paper testi
 Open **Monitor → Recovery drill** to try a lost quote, an expired heartbeat, a restart and a daily loss halt in an isolated paper ledger. Use **Broker ledger → Alerts only** to inspect a connected monitor. Export checks, monitor history and orders independently. The browser remains read-only for broker activity.
 
 The `preflight` command checks local configuration and risk limits. An optional `--probe` reads broker account status. A separate `alerts --watch` process detects outages even when the execution process has stopped. See the [risk checks and recovery runbook](AUTOMATION.md#phase-7--broker-readiness-and-risk-checks).
+
+## Kraken market data and cloud access
+
+In **Live charts**, choose BTC/USD, ETH/USD or SOL/USD under **Kraken spot**. These
+are Kraken USD spot instruments. Binance USDT pairs and Kraken gold perpetual
+replay are separate markets. A shared server-side connection subscribes to
+Kraken's public OHLC WebSocket v2. The browser polls Strata every two seconds.
+Strata backfills and caches recent OHLC data via REST. Backtests use only
+REST-confirmed candles and exclude Kraken's final uncommitted row.
+
+**LIVE** requires a current WebSocket update for the requested Kraken pair and
+interval. **STALE** means the connection has no fresh market update.
+**DISCONNECTED** indicates a connection or subscription failure, or a connection
+still being established. The last real candles can remain visible, with their
+status and source shown. **SIMULATED** identifies generated demo data or simulated
+fills. **REPLAY** identifies historical market data being played back. A live
+connection failure never loads demo data.
+
+Restricted cloud environments need outbound TCP 443 through the configured proxy
+for these hosts. All requests below are public and require no API keys.
+
+| Host | Purpose |
+| --- | --- |
+| `ws.kraken.com` | HTTPS CONNECT and WebSocket upgrade for `wss://ws.kraken.com/v2` |
+| `api.kraken.com` | Spot REST OHLC backfill and order-flow Trades/Depth reads |
+| `futures.kraken.com` | Gold perpetual replay refresh using mark and trade candles, executions and funding |
+| `query1.finance.yahoo.com` | Existing chart feed for indices, equities, gold and FX |
+| `data-api.binance.vision` | Existing Binance crypto charts |
+
+In Codex Cloud environment settings, keep restricted Internet access and existing
+presets enabled, add the required hosts to the allowlist, and apply the settings
+to the running chat. A CONNECT 403 with no upstream HTTP status means the proxy
+denied the tunnel. An upstream HTTP error after CONNECT 200 comes from the
+destination or its edge. Keep TLS verification enabled.
+
+From an environment with those routes enabled, run the real API probe against the
+running app. It requires a current market update, validated OHLC history and a
+successful derivatives funding response.
+
+```bash
+python -m qa.kraken_live_probe --app http://127.0.0.1:3000
+```
 
 ## Kraken replay
 

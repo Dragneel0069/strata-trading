@@ -1,3 +1,4 @@
+import { chartTools } from './chart-tools.js';
 // Reports are local. No execution or broker APIs are used on this page.
 const $ = (id) => document.getElementById(id);
 const esc = (value) =>
@@ -292,32 +293,72 @@ function csv(name, rows) {
   );
 }
 
+let equityPlots = [];
+const equityResize = new ResizeObserver((entries) => {
+  for (const { target } of entries) equityRedraw.get(target)?.();
+});
+const equityRedraw = new WeakMap();
 function equity(values, days, initial) {
-  const all = [initial, ...values],
-    valid = all.filter((n) => n != null);
-  const min = Math.min(...valid),
-    max = Math.max(...valid);
-  const x = (i) => 10 + (780 * i) / (all.length - 1),
-    y = (v) => (max === min ? 92 : 166 - (147 * (v - min)) / (max - min));
-  let path = '',
-    dots = '',
-    prev = null;
-  all.forEach((value, i) => {
-    if (value == null) {
-      dots += `<line x1="${x(i)}" x2="${x(i)}" y1="175" y2="183" stroke="#ca8830" stroke-width="3"/>`;
-    } else {
-      path += `${prev == null ? 'M' : 'L'}${x(i)} ${y(value)} `;
-      dots += `<circle cx="${x(i)}" cy="${y(value)}" r="2.3"><title>${i ? day(days[i - 1]) : 'Initial'} · ${money(value)}</title></circle>`;
+  const index = equityPlots.push({ values, days, initial }) - 1;
+  return `<div class="equity-figure"><div class="legend"></div>
+    <div><svg class="chart" data-equity="${index}" role="img" aria-label="Equity curve with gaps for unpriced trades"></svg></div>
+    <div class="legend" aria-live="polite"></div></div>`;
+}
+function bindEquity(svg, { values, days, initial }) {
+  const all = [initial, ...values];
+  const label = (index) => index ? day(days[index - 1]) : 'Initial';
+  const figure = svg.closest('.equity-figure');
+  const [legend, readout] = figure.querySelectorAll('.legend');
+  const view = chartTools(svg, draw);
+  function draw() {
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (width < 100 || height < 100) return;
+    const [start, end] = view.range(all.length, all);
+    const known = all.slice(start, end).filter(Number.isFinite);
+    const min = known.length ? Math.min(...known) : initial;
+    const max = known.length ? Math.max(...known) : initial;
+    const padding = (max - min) * 0.1 || Math.max(1, Math.abs(initial) * 0.01);
+    const low = min - padding;
+    const high = max + padding;
+    const left = 10, right = width - 10, top = 16, bottom = height - 25;
+    const x = (i) => left + (right - left) * (i - start) / (end - start - 1 || 1);
+    const y = (v) => bottom - (v - low) / (high - low) * (bottom - top);
+    view.coordinates({
+      width, height, left, right, top, bottom, x, y,
+      value: (py) => low + (bottom - py) / (bottom - top) * (high - low),
+    });
+    let path = '';
+    let marks = '';
+    let previous = null;
+    for (let i = start; i < end; i++) {
+      const value = all[i];
+      if (value == null) {
+        marks += `<line x1="${x(i)}" x2="${x(i)}" y1="${bottom + 3}" y2="${bottom + 11}" stroke="#ca8830" stroke-width="3"/>`;
+      } else {
+        path += `${previous == null ? 'M' : 'L'}${x(i)} ${y(value)} `;
+        marks += `<circle cx="${x(i)}" cy="${y(value)}" r="2.3"/>`;
+      }
+      previous = value;
     }
-    prev = value;
-  });
-  const ink = valid.at(-1) < initial ? '#bd4051' : '#00866c';
-  return `<div class="legend"><span>High ${money(max)}</span><span>Starting equity ${money(initial)}</span></div>
-    <svg class="chart" viewBox="0 0 800 190" role="img" aria-label="Equity curve. Gaps are unpriced trades.">
-    ${[18, 55, 92, 129, 166].map((v) => `<path d="M10 ${v} H790" stroke="#e3ecef"/>`).join('')}
-    <path d="M10 ${y(initial)} H790" stroke="#869ba8" stroke-dasharray="6 5"/>
-    <path d="${path}" stroke="${ink}" stroke-width="3" fill="none"/><g fill="${ink}">${dots}</g></svg>
-    <div class="legend"><span>${day(days[0])}</span><span>Low ${money(min)}</span><span>${day(days.at(-1))}</span></div>`;
+    const ink = all.filter(Number.isFinite).at(-1) < initial ? '#bd4051' : '#00866c';
+    svg.innerHTML = `${[0, .25, .5, .75, 1].map((f) => {
+      const at = top + f * (bottom - top);
+      return `<path d="M${left} ${at}H${right}" stroke="#e3ecef"/>`;
+    }).join('')}<path d="${path}" stroke="${ink}" stroke-width="2" fill="none"/><g fill="${ink}">${marks}</g>`;
+    legend.textContent = `High ${money(max)} · Low ${money(min)} · Starting equity ${money(initial)}`;
+    const reset = () => { readout.textContent = `${label(start)} – ${label(end - 1)}`; };
+    reset();
+    svg.onpointermove = (event) => {
+      const px = event.clientX - svg.getBoundingClientRect().left;
+      const i = Math.min(end - 1, Math.max(start, Math.round(start + (px - left) / (right - left) * (end - start - 1))));
+      readout.textContent = label(i) + ' · ' + (all[i] == null ? 'Unpriced' : money(all[i]));
+    };
+    svg.onpointerleave = reset;
+  }
+  equityRedraw.set(svg, draw);
+  equityResize.observe(svg);
+  draw();
 }
 function review() {
   const r = active,
@@ -543,7 +584,12 @@ function renderTab(key) {
   document
     .querySelectorAll('[data-tab]')
     .forEach((el) => el.setAttribute('aria-pressed', el.dataset.tab === key));
+  equityResize.disconnect();
+  equityPlots = [];
   $('view').innerHTML = tabs[key]();
+  for (const svg of $('view').querySelectorAll('[data-equity]')) {
+    bindEquity(svg, equityPlots[Number(svg.dataset.equity)]);
+  }
   if ($('fillCsv')) $('fillCsv').onclick = () => csv('fills', active.ledger);
   if ($('gapCsv'))
     $('gapCsv').onclick = () =>

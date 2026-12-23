@@ -1,0 +1,41 @@
+.chart-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-block: .45rem;
+}
+.chart-tools button {
+  border: 1px solid #ccd6df;
+  border-radius: 4px;
+  background: #fff;
+  color: #263747;
+  padding: .3rem .55rem;
+  font: inherit;
+  font-size: .75rem;
+  cursor: pointer;
+}
+.chart-tools button[aria-pressed="true"] {
+  border-color: #00765f;
+  background: #e8f5f0;
+  color: #005948;
+}
+.chart-tools button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+.chart-tool-status { font-size: .75rem; }
+.chart-surface { position: relative; }
+.chart-interactive { touch-action: pan-y; }
+.chart-interactive.chart-drawing-mode { cursor: crosshair; }
+.chart-surface > svg.chart-drawings {
+  position: absolute;
+  max-width: 100%;
+  max-height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.chart-drawings line {
+  stroke: #7350b5;
+  stroke-width: 1.6;
+}

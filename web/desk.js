@@ -1,3 +1,4 @@
+import { chartTools } from './chart-tools.js';
 import {aggregate, chainStats, decisions, flow, sample, structure, validate} from './structure.js';
 
 const $ = id => document.getElementById(id);
@@ -31,17 +32,29 @@ const note=(t,error=false)=>{ $('note').textContent=t; $('note').className=error
 function plot(frames,orders,chain) {
   const el=$('plot'), interval=+$('tf').value, marks=$('overlay').checked;
   const bars=structure(aggregate(frames,interval));
+  const scope = source() + ':' + $('day').value;
+  if (!el.querySelector('.desk-price')) {
+    el.innerHTML = '<svg class="desk-price" role="img"></svg><p class="empty" hidden></p>';
+  }
+  const surface = el.querySelector('.desk-price');
+  const info = el.querySelector('p');
+  const view = chartTools(surface, () => plot(frames, orders, chain));
+  surface.hidden = !bars.length;
+  info.hidden = Boolean(bars.length);
+  const [start, end] = view.range(bars.length, scope, scope + ':' + interval, { retainDrawings: true });
+  const visible = bars.slice(start, end);
   const w=el.clientWidth||720,h=el.clientHeight||288;
-  el.onpointermove=el.onpointerleave=el.onclick=null;
+  surface.onpointermove=surface.onpointerleave=surface.onclick=null;
   $('readout').textContent='';
   if (!bars.length) {
-    el.innerHTML=empty('No completed '+interval+'-minute candle yet.');
+    view.coordinates(null);
+    info.textContent = 'No completed '+interval+'-minute candle yet.';
     return;
   }
-  const highs=bars.map(b=>b.high), lows=bars.map(b=>b.low);
+  const highs=visible.map(b=>b.high), lows=visible.map(b=>b.low);
   const levels=marks?[chain?.putWall,chain?.callWall].filter(Number.isFinite):[];
   const hi=Math.max(...highs,...levels),lo=Math.min(...lows,...levels),range=hi-lo||1;
-  const gap=(w-72)/bars.length,x=i=>60+gap*(i+.5), y=v=>24+(hi-v)*(h-65)/range;
+  const gap=(w-72)/visible.length,x=i=>60+gap*(i-start+.5), y=v=>24+(hi-v)*(h-65)/range;
   const width=Math.max(1,Math.min(13,gap*.6));
   let svg='';
   for(let i=0;i<=4;i++){
@@ -60,10 +73,11 @@ function plot(frames,orders,chain) {
   for(const v of levels)
     svg+=`<path d="M56 ${y(v)}H${w}" stroke="#9055bd" stroke-dasharray="5 4"/>`;
   for (const [name,col] of [['fast','#3568b9'],['slow','#c78931']]) {
-    const points=bars.map((b,i)=>b[name]==null?'':x(i)+','+y(b[name])).join(' ').trim();
+    const points=visible.map((b,i)=>b[name]==null?'':x(i+start)+','+y(b[name])).join(' ').trim();
     if(points) svg+=`<polyline fill="none" stroke="${col}" stroke-width="1.5" points="${points}"/>`;
   }
-  for(const [i,b] of bars.entries()){
+  for(const [j,b] of visible.entries()){
+    const i = start + j;
     const mid=x(i), col=b.close>=b.open?'#008568':'#d94657';
     const action=orders[i];
     svg+=`<path stroke="${col}" d="M${mid} ${y(b.high)}V${y(b.low)}"/>
@@ -74,21 +88,28 @@ function plot(frames,orders,chain) {
     }
     if (marks) {
       for (const m of b.marks) {
-        if(m.label==='High'||m.label==='Low') svg+=`<circle cx="${x(m.at)}" cy="${y(m.level)}" r="3" fill="#684dac"/>`;
+        if((m.label==='High'||m.label==='Low') && m.at >= start) svg+=`<circle cx="${x(m.at)}" cy="${y(m.level)}" r="3" fill="#684dac"/>`;
         if (/^(BOS|CHoCH)/.test(m.label)) svg+=`<path d="M${Math.max(57,mid-40)} ${y(m.level)}H${mid}" stroke="#5c4faa" stroke-width="2"/>`;
       }
     }
-    if (i%Math.max(1,Math.ceil(60/gap))===0 && mid<w-13)
+    if (j%Math.max(1,Math.ceil(60/gap))===0 && mid<w-13)
       svg+=`<text x="${mid}" y="${h-6}" text-anchor="middle">${b.time}</text>`;
   }
-  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="NIFTY ${interval}-minute candles">${svg}</svg>`;
+  el.querySelector('.desk-price').setAttribute('aria-label', `NIFTY ${interval}-minute candles`);
+  el.querySelector('.desk-price').setAttribute('viewBox', `0 0 ${w} ${h}`);
+  el.querySelector('.desk-price').innerHTML = svg;
+  view.coordinates({
+    width: w, height: h, left: 60, right: w-12, top: 24, bottom: h-41,
+    x, y, value: (py) => hi - (py-24)*range/(h-65),
+    keys: bars.map((b) => Number(b.time.slice(0, 2)) * 60 + Number(b.time.slice(3, 5))),
+  });
   const read=b=>$('readout').textContent=b.time+' IST · O '+fmt(b.open)+'   H '+fmt(b.high)+'   L '+fmt(b.low)+'   C '+fmt(b.close)+
     (b.marks.length?' · '+b.marks.map(m=>m.label).join(' / '):'');
-  const locate=e=>Math.max(0,Math.min(bars.length-1,Math.floor((e.clientX-el.getBoundingClientRect().left-60)/gap)));
-  read(bars.at(-1));
-  el.onpointermove=e=>read(bars[locate(e)]);
-  el.onpointerleave=()=>read(bars.at(-1));
-  el.onclick=e=>seek((locate(e)+1)*interval/5-1);
+  const locate=e=>Math.max(start,Math.min(end-1,start+Math.floor((e.clientX-el.getBoundingClientRect().left-60)/gap)));
+  read(visible.at(-1));
+  surface.onpointermove=e=>read(bars[locate(e)]);
+  surface.onpointerleave=()=>read(visible.at(-1));
+  surface.onclick=e=>seek((locate(e)+1)*interval/5-1);
 }
 
 function options(c, frame) {
@@ -178,7 +199,7 @@ function render() {
   const display=stale?'WAIT':signal.action;
   const liveMode=isKite()&&current();
   const state=liveMode?(stale?'Stale · no current signal':'Kite · closed candles'):
-    data.synthetic?'Generated demo · simulated data':source()==='archive'?'Archive · index only':'Historical replay';
+    data.synthetic?'Generated demo · SIMULATED data':source()==='archive'?'Archive · index only · REPLAY':'Historical replay · REPLAY';
   $('desk').hidden=false;
   $('stamp').textContent=state+' · '+data.day+' · '+bar.time+' IST';
   $('sync').textContent=(watch?'Watching every 20s · '+(audio?.state==='running'?'Sound on':'Sound unavailable')+' · ':'')+

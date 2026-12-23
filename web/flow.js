@@ -1,3 +1,4 @@
+import { chartTools } from './chart-tools.js';
 import { chainStats, validate as validateSession } from './structure.js';
 import { analyse, validate, demo } from './tape.js';
 const $ = (id) => document.getElementById(id);
@@ -57,22 +58,47 @@ function plot(a) {
   const panel = $('matrix'),
     size = step();
   if (view === 'delta') {
-    $('legend').textContent = 'Cumulative buyer minus seller volume · starts from zero in this window';
+    $('legend').textContent = 'Cumulative buyer minus seller volume · from replay window start';
     if (a.delta == null) {
       panel.innerHTML = empty('Classified trades are required for volume delta.');
       return;
     }
-    const vs = [0, ...a.bars.map((b) => b.cvd)],
-      hi = Math.max(...vs),
-      lo = Math.min(...vs);
-    const y = (v) => 215 - (185 * (v - lo)) / (hi - lo || 1),
-      x = (i) => 112 + (i / (vs.length - 1)) * 758;
-    const points = vs.map((v, i) => x(i) + ',' + y(v)).join(' ');
-    panel.innerHTML = `<svg viewBox="0 0 900 255" role="img" aria-label="Cumulative volume delta">
-    <line x1="105" x2="875" y1="${y(0)}" y2="${y(0)}" stroke="#a5b1bc" stroke-dasharray="4 4"/>
+    if (!panel.querySelector('.delta-chart')) {
+      panel.innerHTML = '<div><svg class="delta-chart" role="img" aria-label="Cumulative volume delta"></svg></div>';
+    }
+    const svg = panel.querySelector('.delta-chart');
+    const chart = chartTools(svg, () => plot(a));
+    const barScope = [selected(), events[0]?.t, stored?.offset, $('bucket').value].join(':');
+    const vs = [0, ...a.bars.map((b) => b.cvd)];
+    const [start, end] = chart.range(vs.length, barScope);
+    const width = svg.clientWidth;
+    if (width < 200) return;
+    const left = 83, right = width - 20, top = 30, bottom = 215;
+    const visible = vs.slice(start, end);
+    const hi = Math.max(...visible), lo = Math.min(...visible);
+    const range = hi - lo || 1;
+    const y = (v) => bottom - ((bottom - top) * (v - lo)) / range;
+    const x = (i) => left + ((i - start) / (visible.length - 1 || 1)) * (right - left);
+    const time = (i) => ist(a.bars[Math.max(0, i - 1)].at);
+    const points = visible.map((v, i) => x(i + start) + ',' + y(v)).join(' ');
+    chart.coordinates({
+      width, height: 255, left, right, top, bottom, x, y,
+      value: (py) => lo + (bottom - py) / (bottom - top) * range,
+    });
+    svg.setAttribute('viewBox', `0 0 ${width} 255`);
+    svg.innerHTML = `
+    ${lo <= 0 && hi >= 0 ? `<line x1="${left}" x2="${right}" y1="${y(0)}" y2="${y(0)}" stroke="#a5b1bc" stroke-dasharray="4 4"/>` : ''}
     <polyline points="${points}" fill="none" stroke="${a.delta < 0 ? '#d94657' : '#008568'}" stroke-width="2.5"/>
     <g fill="#566578" font-size="13"><text x="2" y="30">${n(hi, 4)}</text><text x="2" y="219">${n(lo, 4)}</text>
-    <text x="110" y="244">${ist(a.bars[0].at)}</text><text x="870" y="244" text-anchor="end">${ist(a.bars.at(-1).at)}</text></g></svg>`;
+    <text x="${left}" y="244">${time(start)}</text><text x="${right}" y="244" text-anchor="end">${time(end - 1)}</text>
+    <text class="delta-readout" x="${left}" y="15"></text></g>`;
+    svg.onpointermove = (event) => {
+      const px = event.clientX - svg.getBoundingClientRect().left;
+      const i = Math.min(end - 1, Math.max(start,
+        Math.round(start + (px - left) / (right - left) * (visible.length - 1))));
+      svg.querySelector('.delta-readout').textContent = time(i) + ' IST · ' + n(vs[i], 4);
+    };
+    svg.onpointerleave = () => { svg.querySelector('.delta-readout').textContent = ''; };
     return;
   }
   const book = view === 'heatmap';
@@ -137,7 +163,9 @@ function render() {
     : selected() === 'file'
       ? 'Imported replay'
       : 'Generated demo · synthetic trades and depth';
-  $('title').textContent = label;
+  const followsRecording = Boolean(follow && stored && active === stored.run.id);
+  const status = followsRecording ? '' : selected() === 'demo' ? 'SIMULATED' : 'REPLAY';
+  $('title').textContent = status ? status + ' · ' + label : label;
   if (!events.length) {
     $('quality').textContent = 'No observations yet. Waiting for feed data.';
     return;
@@ -147,9 +175,10 @@ function render() {
   const at = prefix.at(-1).t,
     age = Math.max(0, Math.floor((Date.now() - at) / 1000));
   const timeState =
-    follow && active === stored?.run.id
-      ? (age > 45 ? ' · Stale' : '') + ' · last event ' + age + 's ago'
-      : ' · replay';
+    followsRecording
+      ? (stored.message?.startsWith('Feed unavailable') ? ' · DISCONNECTED' :
+          age > 45 ? ' · STALE' : ' · LIVE') + ' · last event ' + age + 's ago'
+      : ' · ' + status;
   $('quality').textContent =
     stamp(prefix[0].t) +
     ' – ' +
@@ -533,4 +562,8 @@ work(async () => {
   const data = await api('/read');
   if (data.active) await read(String(data.active));
   else listSessions(data, 'demo');
+});
+
+window.addEventListener('resize', () => {
+  if (view === 'delta' && events.length) render();
 });

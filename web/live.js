@@ -1,9 +1,11 @@
+import { chartTools } from './chart-tools.js';
 const state = {
   catalog: null,
   symbol: "NIFTY",
   interval: "5m",
   autoRefresh: true,
   timer: null,
+  receivedAt: 0,
   data: null,
   markers: [],
   hoverIdx: null,
@@ -74,6 +76,7 @@ function renderPicker() {
         if (item.provider === "yahoo" && state.interval === "1m") state.interval = "5m";
         renderPicker();
         renderTimeframes();
+        setupTimer();
         loadCandles();
       });
       g.appendChild(btn);
@@ -84,13 +87,14 @@ function renderPicker() {
 
 function renderTimeframes() {
   const meta = state.catalog.instruments.find((i) => i.symbol === state.symbol);
-  const tfs = meta && meta.provider === "binance" ? ["1m", "5m", "15m", "1h", "1d"] : ["5m", "15m", "1h", "1d"];
+  const tfs = meta && meta.provider !== "yahoo" ? ["1m", "5m", "15m", "1h", "1d"] : ["5m", "15m", "1h", "1d"];
   const host = $("tfGroup");
   host.innerHTML = "";
   for (const tf of tfs) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = tf.toUpperCase();
+    btn.setAttribute("aria-pressed", String(tf === state.interval));
     if (tf === state.interval) btn.className = "active";
     btn.addEventListener("click", () => {
       state.interval = tf;
@@ -142,13 +146,14 @@ function clearResult() {
   state.markers = [];
   $("btResult").hidden = true;
   $("btError").hidden = true;
-  $("runBtBtn").disabled = !state.data;
-  $("runBtBtn").textContent = "Run on live chart";
+  $("runBtBtn").disabled = !state.data?.closed_bars;
+  $("runBtBtn").textContent = "Run backtest";
   drawChart();
 }
 
 function resetChart() {
   state.data = null;
+  liveView.coordinates(null);
   state.hoverIdx = null;
   $("chartTooltip").hidden = true;
   $("liveCanvas").getContext("2d").clearRect(0, 0, $("liveCanvas").width, $("liveCanvas").height);
@@ -169,12 +174,11 @@ async function loadCandles() {
   if (state.data?.symbol !== state.symbol || state.data?.interval !== state.interval) {
     resetChart();
     $("noticeBanner").hidden = true;
+    setFeedStatus("DISCONNECTED");
   }
   if (state.controller) state.controller.abort();
   state.controller = new AbortController();
   const myReq = ++state.reqId;
-  const badge = $("liveBadge");
-  $("liveBadgeText").textContent = "Updating…";
   try {
     const res = await fetch(
       `/api/live/candles?symbol=${encodeURIComponent(state.symbol)}&interval=${encodeURIComponent(state.interval)}`,
@@ -184,6 +188,7 @@ async function loadCandles() {
     if (myReq !== state.reqId) return;
     const previous = state.data;
     state.data = data;
+    state.receivedAt = performance.now();
     // A tick within the forming candle does not change a completed-bar replay.
     if (!previous || previous.source !== data.source ||
         JSON.stringify(previous.candles.slice(0, previous.closed_bars)) !==
@@ -198,18 +203,18 @@ async function loadCandles() {
     $("symHours").textContent = data.hours;
     $("lastPrice").textContent = fmtPrice(data.last_price, data.decimals, data.currency);
 
+    $("runBtBtn").disabled = !data.closed_bars || Boolean(state.backtest);
     const up = data.change >= 0;
     const chEl = $("priceChange");
     chEl.className = "price-change " + (up ? "up" : "down");
-    chEl.textContent = `${up ? "▲" : "▼"} ${up ? "+" : ""}${data.change.toFixed(data.decimals)} (${up ? "+" : ""}${data.change_pct.toFixed(2)}%)`;
+    chEl.textContent = data.change == null ? "—" : `${up ? "▲" : "▼"} ${up ? "+" : ""}${data.change.toFixed(data.decimals)} (${up ? "+" : ""}${data.change_pct.toFixed(2)}%)`;
 
     $("sHigh").textContent = fmtPrice(data.session_high, data.decimals, data.currency);
     $("sLow").textContent = fmtPrice(data.session_low, data.decimals, data.currency);
     $("sSource").textContent = data.source;
-    $("sUpdated").textContent = data.updated_at;
+    $("sUpdated").textContent = data.updated_at ?? "—";
 
-    badge.className = "pill live-pill" + (data.is_live ? "" : " paused");
-    $("liveBadgeText").textContent = data.is_live ? "Recent data" : "Last session";
+    refreshFeedStatus();
 
     const notice = $("noticeBanner");
     if (data.notice) {
@@ -223,12 +228,13 @@ async function loadCandles() {
     if (err.name === "AbortError" || myReq !== state.reqId) return;
     resetChart();
     $("lastPrice").textContent = "—";
-    badge.className = "pill live-pill paused";
-    $("liveBadgeText").textContent = "Offline";
+    setFeedStatus("DISCONNECTED");
     $("noticeBanner").textContent = err.message;
     $("noticeBanner").hidden = false;
   }
 }
+
+const liveView = chartTools($("liveCanvas"), drawChart);
 
 function drawChart() {
   const data = state.data;
@@ -247,7 +253,8 @@ function drawChart() {
   const volH = 54;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB - volH;
-  const candles = data.candles;
+  const [start, end] = liveView.range(data.candles.length, data.symbol, data.symbol + data.interval, { retainDrawings: true });
+  const candles = data.candles.slice(start, end);
   const n = candles.length;
 
   let lo = Math.min(...candles.map((c) => c.l));
@@ -259,6 +266,14 @@ function drawChart() {
 
   const xOf = (i) => padL + ((i + 0.5) / n) * plotW;
   const yOf = (p) => padT + (1 - (p - lo) / (hi - lo)) * plotH;
+  liveView.coordinates({
+    width: W, height: H, left: padL, right: W - padR, top: padT, bottom: padT + plotH,
+    x: (i) => xOf(i - start), y: yOf, value: (y) => hi - (y - padT) / plotH * (hi - lo),
+    keys: data.candles.map((c) => Date.parse(
+      c.t.length === 10 ? c.t + "T00:00:00+05:30" :
+        /(?:Z|[+-]\d{2}:\d{2})$/.test(c.t) ? c.t : c.t + "+05:30",
+    )),
+  });
   const step = plotW / n;
   const bodyW = Math.max(2, Math.min(11, step * 0.68));
 
@@ -322,8 +337,8 @@ function drawChart() {
       }
       ctx.stroke();
     };
-    drawLine(data.ema_fast, "#2563eb");
-    drawLine(data.ema_slow, "#d97706");
+    drawLine(data.ema_fast.slice(start, end), "#2563eb");
+    drawLine(data.ema_slow.slice(start, end), "#d97706");
   }
 
   // Last price dashed line + pill
@@ -367,8 +382,8 @@ function drawChart() {
   }
 
   // Crosshair
-  if (state.hoverIdx != null && state.hoverIdx >= 0 && state.hoverIdx < n) {
-    const x = xOf(state.hoverIdx);
+  if (state.hoverIdx != null && state.hoverIdx >= start && state.hoverIdx < end) {
+    const x = xOf(state.hoverIdx - start);
     ctx.strokeStyle = "#18243344";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -383,7 +398,7 @@ async function runQuickBacktest() {
   clearResult();
   const capital = $("btCapital").valueAsNumber;
   if (!Number.isFinite(capital) || capital < 100 || capital > 1e10) {
-    $("btError").textContent = "Practice capital must be between 100 and 10,000,000,000.";
+    $("btError").textContent = "Starting capital must be between 100 and 10,000,000,000.";
     $("btError").hidden = false;
     return;
   }
@@ -403,10 +418,9 @@ async function runQuickBacktest() {
     if (controller.signal.aborted) return;
     state.markers = data.markers || [];
 
-    const v = $("btVerdict");
-    v.textContent = data.verdict;
-    v.className = "verdict " + (data.stats.net > 0 ? "up" : data.stats.net < 0 ? "down" : "");
-    $("btPlain").textContent = data.plain_english;
+    const detail = $("btPlain");
+    detail.hidden = data.stats.trades > 0;
+    detail.textContent = data.stats.trades ? "" : data.verdict;
     const sym = data.currency_symbol;
     $("btNet").textContent = `${data.stats.net >= 0 ? "+" : ""}${sym}${data.stats.net.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
     $("btPct").textContent = fmtSignedPct(data.stats.pct);
@@ -424,16 +438,30 @@ async function runQuickBacktest() {
     if (state.backtest === controller) {
       state.backtest = null;
       btn.disabled = false;
-      btn.textContent = "Run on live chart";
+      btn.textContent = "Run backtest";
     }
   }
 }
 
+function setFeedStatus(status) {
+  $("liveBadge").className = "pill live-pill" + (status === "LIVE" ? "" : " paused");
+  $("liveBadgeText").textContent = status;
+}
+
+function refreshFeedStatus() {
+  const data = state.data;
+  if (!data) return;
+  const status = data.data_status ?? (data.is_live ? "LIVE" : "STALE");
+  const age = (performance.now() - state.receivedAt) / 1000 + (data.stream_age ?? 0);
+  setFeedStatus(status === "LIVE" && age >= 60 ? "STALE" : status);
+}
+
 function setupTimer() {
   if (state.timer) clearInterval(state.timer);
-  if (state.autoRefresh) {
-    state.timer = setInterval(loadCandles, 15000);
-  }
+  const venue = state.catalog.instruments.find((item) => item.symbol === state.symbol).provider;
+  const seconds = venue === "kraken" ? 2 : 15;
+  $("toggleAuto").textContent = state.autoRefresh ? `Auto-refresh: ON (${seconds}s)` : "Auto-refresh: PAUSED";
+  if (state.autoRefresh) state.timer = setInterval(loadCandles, seconds * 1000);
 }
 
 async function init() {
@@ -445,7 +473,7 @@ async function init() {
   state.symbol = selected.symbol;
   const interval = params.get("interval");
   if (["5m", "15m", "1h", "1d"].includes(interval) ||
-      (interval === "1m" && selected.provider === "binance")) state.interval = interval;
+      (interval === "1m" && selected.provider !== "yahoo")) state.interval = interval;
   renderPicker();
   renderTimeframes();
   renderStrategies();
@@ -463,24 +491,24 @@ async function init() {
   });
   $("toggleAuto").addEventListener("click", () => {
     state.autoRefresh = !state.autoRefresh;
-    $("toggleAuto").textContent = state.autoRefresh ? "Auto-refresh: ON (15s)" : "Auto-refresh: PAUSED";
     $("toggleAuto").classList.toggle("active-toggle", state.autoRefresh);
     setupTimer();
   });
 
   const canvas = $("liveCanvas");
-  canvas.addEventListener("mousemove", (e) => {
+  canvas.addEventListener("pointermove", (e) => {
     if (!state.data || !state.data.candles.length) return;
     const rect = canvas.getBoundingClientRect();
     const plotW = rect.width - 10 - 74;
     const relX = e.clientX - rect.left - 10;
-    const idx = Math.floor((relX / plotW) * state.data.candles.length);
-    if (idx >= 0 && idx < state.data.candles.length) {
+    const [start, end] = liveView.visible();
+    const idx = start + Math.floor((relX / plotW) * (end - start));
+    if (idx >= start && idx < end) {
       state.hoverIdx = idx;
       const c = state.data.candles[idx];
       const d = state.data.decimals;
       const tip = $("chartTooltip");
-      tip.innerHTML = `<b>${fmtTime(c.t, state.data.interval)}</b><br/>O ${c.o.toFixed(d)} · H ${c.h.toFixed(d)}<br/>L ${c.l.toFixed(d)} · C ${c.c.toFixed(d)}`;
+      tip.innerHTML = `<b>${fmtTime(c.t, state.data.interval)}${idx >= state.data.closed_bars ? " · Forming" : ""}</b><br/>O ${c.o.toFixed(d)} · H ${c.h.toFixed(d)}<br/>L ${c.l.toFixed(d)} · C ${c.c.toFixed(d)}`;
       tip.hidden = false;
       drawChart();
     }
@@ -494,10 +522,11 @@ async function init() {
 
   await loadCandles();
   setupTimer();
+  setInterval(refreshFeedStatus, 1000);
 }
 
 init().catch((err) => {
-  $("liveBadgeText").textContent = "Offline";
+  setFeedStatus("DISCONNECTED");
   $("noticeBanner").textContent = err.message;
   $("noticeBanner").hidden = false;
   $("refreshBtn").onclick = () => location.reload();
